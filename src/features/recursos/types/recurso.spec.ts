@@ -10,12 +10,11 @@ describe('recurso type labels', () => {
     describe('STATUS_RECURSO_LABELS', () => {
         it('deve mapear todos os valores de StatusRecurso para labels em PT-BR', () => {
             expect(STATUS_RECURSO_LABELS['AVAILABLE']).toBe('Disponível');
-            expect(STATUS_RECURSO_LABELS['WAITING']).toBe('Aguardando');
             expect(STATUS_RECURSO_LABELS['ALLOCATED']).toBe('Alocado');
         });
 
-        it('deve cobrir todos os 3 status possíveis', () => {
-            expect(Object.keys(STATUS_RECURSO_LABELS)).toHaveLength(3);
+        it('deve cobrir todos os 2 status possíveis', () => {
+            expect(Object.keys(STATUS_RECURSO_LABELS)).toHaveLength(2);
         });
     });
 

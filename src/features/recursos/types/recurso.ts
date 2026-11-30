@@ -1,4 +1,4 @@
-export type StatusRecurso = "AVAILABLE" | "WAITING" | "ALLOCATED";
+export type StatusRecurso = "AVAILABLE" | "ALLOCATED";
 
 export type StatusMatricula =
   | "NOT_REQUIRED"
@@ -95,7 +95,6 @@ export interface RecursoFilterParams {
 
 export const STATUS_RECURSO_LABELS: Record<StatusRecurso, string> = {
   AVAILABLE: "Disponível",
-  WAITING: "Aguardando",
   ALLOCATED: "Alocado",
 };
 

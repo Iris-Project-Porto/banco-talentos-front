@@ -54,9 +54,9 @@ describe("Componente RecursosFilters", () => {
         render(<RecursosFilters {...defaultProps} onChange={onChange} />);
 
         const selects = screen.getAllByRole("combobox");
-        fireEvent.change(selects[0], { target: { value: "WAITING" } });
+        fireEvent.change(selects[0], { target: { value: "AVAILABLE" } });
 
-        expect(onChange).toHaveBeenCalledWith("statusRecurso", "WAITING");
+        expect(onChange).toHaveBeenCalledWith("statusRecurso", "AVAILABLE");
     });
 
     it("deve chamar onApply ao clicar em Filtrar", () => {

@@ -52,7 +52,6 @@ export const REGISTRATION_STATUS_OPTIONS = [
 
 export const RESOURCE_STATUS_LABELS: Record<string, string> = {
     AVAILABLE: "Disponível",
-    WAITING: "Aguardando",
     ALLOCATED: "Alocado",
 };
 

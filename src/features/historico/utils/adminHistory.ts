@@ -124,7 +124,6 @@ export const ENUM_TRANSLATIONS: Record<string, string> = {
     "DESIRABLE": "Desejável",
 
     "AVAILABLE": "Disponível",
-    "WAITING": "Aguardando",
     "ALLOCATED": "Alocado",
 
     "FRONTEND": "Frontend",

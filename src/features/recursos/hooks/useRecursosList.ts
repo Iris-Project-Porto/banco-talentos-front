@@ -9,21 +9,10 @@ import type { StatusRecurso } from "../types/recurso";
 import { RECURSOS_PAGE_SIZE } from "../utils/profileFilterOptions";
 
 export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
-    if (
-        profile.resourceStatus === "AVAILABLE" ||
-        profile.resourceStatus === "WAITING" ||
+    return profile.resourceStatus === "AVAILABLE" ||
         profile.resourceStatus === "ALLOCATED"
-    ) {
-        return profile.resourceStatus;
-    }
-
-    if (!profile.registrationStatus || profile.registrationStatus === "NOT_REQUIRED") {
-        return "AVAILABLE";
-    }
-    if (profile.registrationStatus === "RELEASED") {
-        return "ALLOCATED";
-    }
-    return "WAITING";
+        ? profile.resourceStatus
+        : "AVAILABLE";
 }
 
 function matchesBooleanFilter(value: boolean | null | undefined, filter: string): boolean {
