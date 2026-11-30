@@ -54,7 +54,6 @@ describe("Hook useRecursosList", () => {
             name: "Ana Costa",
             email: "ana@vilt-group.com",
             status: "ACTIVE",
-            resourceStatus: "WAITING",
             registrationStatus: "REQUESTED_VIA_TICKET",
             projectManagerName: "João Pedro",
             allocationProjectId: undefined,
@@ -157,12 +156,12 @@ describe("Hook useRecursosList", () => {
         await waitFor(() => expect(result.current.isLoading).toBe(false));
 
         act(() => {
-            result.current.setFilter("statusRecurso", "WAITING");
+            result.current.setFilter("statusRecurso", "AVAILABLE");
         });
         act(() => {
             result.current.applyFilters();
         });
-        expect(result.current.profiles).toHaveLength(1);
+        expect(result.current.profiles).toHaveLength(2);
 
         act(() => {
             result.current.clearFilters();
@@ -186,18 +185,14 @@ describe("Hook useRecursosList", () => {
 
 describe("deriveStatusRecurso", () => {
     it("deve preferir resourceStatus persistido", () => {
-        expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", resourceStatus: "WAITING" })).toBe("WAITING");
+        expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", resourceStatus: "AVAILABLE" })).toBe("AVAILABLE");
         expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", resourceStatus: "ALLOCATED" })).toBe("ALLOCATED");
     });
 
-    it("deve derivar da matrícula quando resourceStatus estiver ausente (RN003)", () => {
-        expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", registrationStatus: "NOT_REQUIRED" })).toBe(
-            "AVAILABLE",
-        );
-        expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", registrationStatus: "REQUESTED_VIA_TICKET" })).toBe(
-            "WAITING",
-        );
-        expect(deriveStatusRecurso({ id: "3", status: "ACTIVE", registrationStatus: "RELEASED" })).toBe("ALLOCATED");
+    it("deve usar AVAILABLE quando resourceStatus estiver ausente", () => {
+        expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", registrationStatus: "NOT_REQUIRED" })).toBe("AVAILABLE");
+        expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", registrationStatus: "REQUESTED_VIA_TICKET" })).toBe("AVAILABLE");
+        expect(deriveStatusRecurso({ id: "3", status: "ACTIVE", registrationStatus: "RELEASED" })).toBe("AVAILABLE");
     });
 });
 
@@ -207,7 +202,7 @@ describe("hasProfileFilters", () => {
     });
 
     it("deve retornar true quando houver algum filtro preenchido", () => {
-        expect(hasProfileFilters({ ...EMPTY_PROFILE_FILTERS, statusRecurso: "WAITING" })).toBe(true);
+        expect(hasProfileFilters({ ...EMPTY_PROFILE_FILTERS, statusRecurso: "AVAILABLE" })).toBe(true);
         expect(hasProfileFilters({ ...EMPTY_PROFILE_FILTERS, nome: "  Ana  " })).toBe(true);
     });
 });

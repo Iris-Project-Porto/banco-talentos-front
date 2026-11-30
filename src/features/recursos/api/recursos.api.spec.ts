@@ -90,7 +90,7 @@ describe('recursosApi', () => {
 
     describe('atualizarMatricula', () => {
         it('deve chamar PATCH /v1/admin/resources/:id/matricula com o novo status', async () => {
-            vi.mocked(http.patch).mockResolvedValueOnce({ data: { ...mockRecurso, statusMatricula: 'REQUESTED_VIA_TICKET', statusRecurso: 'WAITING' } });
+            vi.mocked(http.patch).mockResolvedValueOnce({ data: { ...mockRecurso, statusMatricula: 'REQUESTED_VIA_TICKET', statusRecurso: 'AVAILABLE' } });
 
             const result = await recursosApi.atualizarMatricula('uuid-1', 'REQUESTED_VIA_TICKET');
 
