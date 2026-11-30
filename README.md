@@ -54,7 +54,7 @@ Consulta do ciclo de vida dos recursos com filtros por status, matrícula, geren
 Seção dedicada para visualização e acesso à URL dos formulários customizados gerados pelo *Central de Recursos Form Builder* (Next.js) através de um iFrame embutido.
 
 **Perfis diferenciados por papel:**
-- **Admin / Recrutador** — acesso global à Central de Recursos (cadastro e consulta de recursos), Vagas, Projetos, Squads, Skills, Fila de Revisão, Usuários Pendentes e Dashboards com KPIs.
+- **Admin / Recrutador** — acesso global à Central de Recursos (cadastro e consulta de recursos), Vagas, Projetos, Squads, Skills, Fila de Revisão e Dashboards com KPIs.
 - **Recurso (Talento)** — sidebar com "Meu Perfil" e "Meu Histórico". No primeiro acesso, é direcionado a criar o perfil; depois pode visualizar e editar seus dados.
 
 **Autenticação completa e segura**
@@ -205,7 +205,6 @@ src/
 │   │   ├── BancoTalentos.tsx      # Listagem e cadastro de recursos
 │   │   ├── TalentoDetalhe.tsx     # Perfil completo de um talento
 │   │   ├── FilaRevisao.tsx        # Currículos aguardando aprovação
-│   │   ├── UsuariosPendentes.tsx  # Usuários aguardando liberação de acesso
 │   │   ├── Projetos.tsx           # Gestão de projetos
 │   │   ├── ProjetoForm.tsx        # Cadastro e edição de projeto
 │   │   ├── Squads.tsx             # Gestão de squads
@@ -255,7 +254,6 @@ src/
 | `/admin/talentos` | `BancoTalentos` | 🔒 Admin |
 | `/admin/talentos/:id` | `TalentoDetalhe` | 🔒 Admin |
 | `/admin/fila` | `FilaRevisao` | 🔒 Admin |
-| `/admin/usuarios` | `UsuariosPendentes` | 🔒 Admin |
 | `/admin/projetos` | `Projetos` | 🔒 Admin |
 | `/admin/projetos/novo` | `ProjetoForm` | 🔒 Admin |
 | `/admin/projetos/:id/editar` | `ProjetoForm` | 🔒 Admin |

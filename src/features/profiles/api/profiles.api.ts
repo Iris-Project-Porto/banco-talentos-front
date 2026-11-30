@@ -31,8 +31,4 @@ export const profilesApi = {
         http.put(`/v1/admin/profiles/${profileId}/equipments/${equipmentId}`, data).then((r) => r.data),
     deleteEquipment: (profileId: string, equipmentId: string) =>
         http.delete(`/v1/admin/profiles/${profileId}/equipments/${equipmentId}`).then((r) => r.data),
-
-    getPendingUsers: (page = 0, size = 20) => http.get(`/v1/admin/users/pending?page=${page}&size=${size}`).then((r) => r.data),
-    approveUser: (id: string) => http.post(`/v1/admin/users/${id}/approve`).then((r) => r.data),
-    rejectUser: (id: string) => http.post(`/v1/admin/users/${id}/reject`).then((r) => r.data),
 };
