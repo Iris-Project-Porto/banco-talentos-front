@@ -38,7 +38,6 @@ const ALOC_LABEL: Record<string, string> = {
 
 const RESOURCE_STATUS_TAG: Record<string, "status-success" | "status-info" | "status-warning"> = {
   AVAILABLE: "status-success",
-  WAITING: "status-warning",
   ALLOCATED: "status-info",
 };
 
