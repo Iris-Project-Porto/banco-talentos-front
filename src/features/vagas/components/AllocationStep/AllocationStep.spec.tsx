@@ -379,6 +379,53 @@ describe("AllocationStep Component", () => {
                 expect(screen.getByText("Docker")).toBeInTheDocument();
             });
         });
+
+        it("deve aplicar a cor correta no percentual de match conforme as faixas (vermelho, amarelo e verde)", () => {
+            const matchesByRange: Match[] = [
+                { ...mockMatches[0], id: "low-1", name: "Candidato Baixo", matchScore: 25, rankingScore: 3 },
+                { ...mockMatches[0], id: "mid-1", name: "Candidato Médio", matchScore: 50, rankingScore: 2 },
+                { ...mockMatches[0], id: "high-1", name: "Candidato Alto", matchScore: 85, rankingScore: 1 },
+            ];
+
+            renderWithClient(
+                <AllocationStep
+                    vaga={mockVaga}
+                    selectedMatches={matchesByRange}
+                    onConfirm={vi.fn()}
+                />
+            );
+
+            expect(screen.getByText("25% Match")).toHaveClass("text-red-500");
+            expect(screen.getByText("50% Match")).toHaveClass("text-yellow-500");
+            expect(screen.getByText("85% Match")).toHaveClass("text-emerald-500");
+        });
+
+        it("deve destacar em verde as skills do candidato relacionadas à vaga e manter as demais no formato padrão", async () => {
+            renderWithClient(
+                <AllocationStep
+                    vaga={mockVaga}
+                    selectedMatches={[mockMatches[0]]}
+                    onConfirm={vi.fn()}
+                />
+            );
+
+            await waitFor(() => {
+                expect(screen.getByText("GraphQL")).toBeInTheDocument();
+            });
+
+            // "React" está em mockVaga.skills -> deve ficar destacada em verde e aparecer primeiro
+            const reactTag = screen.getByText("React");
+            expect(reactTag).toHaveClass("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+
+            // "GraphQL" e "Docker" não estão em mockVaga.skills -> mantêm o formato padrão de Tag
+            const graphqlTag = screen.getByText("GraphQL");
+            expect(graphqlTag).toHaveClass("bg-slate-100", "text-slate-600");
+
+            // Verifica que "React" aparece antes de "GraphQL" no container de skills
+            const skillsContainer = reactTag.parentElement!;
+            const skillLabels = Array.from(skillsContainer.children).map((el) => el.textContent);
+            expect(skillLabels.indexOf("React")).toBeLessThan(skillLabels.indexOf("GraphQL"));
+        });
     });
 });
 
