@@ -160,9 +160,7 @@ export function useTalentoDetalhe(id: string | undefined) {
     if (!id) return;
 
     const registrationRequired = form.registrationStatus !== "NOT_REQUIRED";
-    // Mesma regra de visibilidade da aba + seções em TalentoDetalheCorporativaTab
-    const projectSectionsVisible =
-      profile?.registrationStatus !== "NOT_REQUIRED" && registrationRequired;
+    const projectSectionsVisible = registrationRequired;
 
     if (projectSectionsVisible) {
       if (!form.contractingArea?.trim()) {

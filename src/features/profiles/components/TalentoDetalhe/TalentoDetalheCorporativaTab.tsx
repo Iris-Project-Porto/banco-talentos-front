@@ -1,5 +1,5 @@
 import { FloatingActionButton } from "@/components/ui";
-import type { ProfileFormState, UserProfile } from "../../types/profile";
+import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
 import { CorporateCard } from "./CorporateCard";
 import { MatriculaStatusFields } from "./MatriculaStatusFields";
@@ -9,7 +9,6 @@ import { TechnicalProposalSection } from "./TechnicalProposalSection";
 
 interface Props {
     profileId: string;
-    profile: UserProfile | null;
     form: ProfileFormState;
     updateField: ProfileFormUpdater;
     saving: boolean;
@@ -18,7 +17,6 @@ interface Props {
 
 export function TalentoDetalheCorporativaTab({
     profileId,
-    profile,
     form,
     updateField,
     saving,
@@ -31,7 +29,6 @@ export function TalentoDetalheCorporativaTab({
             <CorporateCard title="Matrícula e Status Geral">
                 <MatriculaStatusFields
                     form={form}
-                    resourceStatus={profile?.resourceStatus}
                     updateField={updateField}
                 />
             </CorporateCard>
