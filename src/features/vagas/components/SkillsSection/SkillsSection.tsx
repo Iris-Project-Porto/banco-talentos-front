@@ -209,16 +209,6 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                         disabled={totalWeight >= 100}
                         className="text-blue-600 border-blue-600 hover:bg-blue-50"
                     >
-                        Selecionar Skill
-                    </Button>
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setIsSkillModalOpen(true)}
-                        disabled={totalWeight >= 100}
-                        className="text-blue-600 border-blue-600 hover:bg-blue-50"
-                    >
                         + Adicionar Skill
                     </Button>
                 </div>
