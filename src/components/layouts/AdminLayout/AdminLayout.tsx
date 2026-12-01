@@ -9,6 +9,7 @@ const staticNavItems = [
   { to: "/admin/dashboard", label: "Dashboard" },
   { to: "/admin/fila", label: "Fila de revisão", showPendingBadge: true },
   { to: "/admin/talentos", label: "Recursos" },
+  { to: "/admin/usuarios", label: "Usuários" },
   { to: "/admin/skills", label: "Skills" },
   { to: "/admin/vagas", label: "Vagas" },
   { to: "/admin/projetos", label: "Projetos" },
