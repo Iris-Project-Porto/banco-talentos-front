@@ -12,6 +12,8 @@ interface Props {
     updateField: ProfileFormUpdater;
 }
 
+const READONLY_FIELD_CLASS = "bg-slate-50 text-slate-500 cursor-not-allowed";
+
 export function ProjectDataSection({ form, updateField }: Props) {
     const { data: projectsPage } = useQuery({
         queryKey: ["projects-active-options"],
@@ -25,7 +27,7 @@ export function ProjectDataSection({ form, updateField }: Props) {
 
     const projectOptions = useMemo(
         () => [
-            { value: "", label: "Selecione" },
+            { value: "", label: "Não vinculado" },
             ...(projectsPage?.content ?? []).map((p: { id: string; name: string }) => ({
                 value: p.id,
                 label: p.name,
@@ -36,7 +38,7 @@ export function ProjectDataSection({ form, updateField }: Props) {
 
     const squadOptions = useMemo(
         () => [
-            { value: "", label: loadingSquads ? "Carregando..." : "Selecione" },
+            { value: "", label: loadingSquads ? "Carregando..." : "Não vinculado" },
             ...(squadsPage?.content ?? []).map((s: { id: string; name: string }) => ({
                 value: s.id,
                 label: s.name,
@@ -75,24 +77,28 @@ export function ProjectDataSection({ form, updateField }: Props) {
                     onChange={(v) => updateField("portoOnboarding", v)}
                 />
                 <Input
-                    label="Gerente de Projeto *"
+                    label="Gerente de Projeto"
                     value={form.projectManagerName}
-                    onChange={(e) => updateField("projectManagerName", e.target.value)}
-                    placeholder="Nome do gerente"
+                    placeholder="Não vinculado"
+                    readOnly
+                    disabled
+                    className={READONLY_FIELD_CLASS}
                 />
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Select
-                    label="Projeto *"
+                    label="Projeto"
                     value={form.allocationProjectId}
-                    onChange={(e) => updateField("allocationProjectId", e.target.value)}
                     options={projectOptions}
+                    disabled
+                    className={READONLY_FIELD_CLASS}
                 />
                 <Select
-                    label="Squad *"
+                    label="Squad"
                     value={form.allocationSquadId}
-                    onChange={(e) => updateField("allocationSquadId", e.target.value)}
                     options={squadOptions}
+                    disabled
+                    className={READONLY_FIELD_CLASS}
                 />
             </div>
         </>
