@@ -26,7 +26,7 @@ export function MatriculaStatusFields({ form, resourceStatus, updateField }: Pro
                     className="cursor-default bg-slate-50 text-slate-700"
                 />
                 <Select
-                    label="Status da Matrícula *"
+                    label="Status da Matrícula"
                     value={form.registrationStatus}
                     onChange={(e) => updateField("registrationStatus", e.target.value)}
                     options={REGISTRATION_STATUS_OPTIONS}
@@ -34,13 +34,13 @@ export function MatriculaStatusFields({ form, resourceStatus, updateField }: Pro
                 {showRegistrationDetails && (
                     <>
                         <Input
-                            label="Data da Solicitação *"
+                            label="Data da Solicitação"
                             type="date"
                             value={form.registrationRequestedAt}
                             onChange={(e) => updateField("registrationRequestedAt", e.target.value)}
                         />
                         <Input
-                            label="Nº da Matrícula *"
+                            label="Nº da Matrícula"
                             value={form.registrationNumber}
                             onChange={(e) => updateField("registrationNumber", e.target.value)}
                             placeholder="Nº da Matrícula"
@@ -50,7 +50,7 @@ export function MatriculaStatusFields({ form, resourceStatus, updateField }: Pro
             </div>
             {showRegistrationDetails && (
                 <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-medium text-slate-600">Observações da Matrícula *</span>
+                    <span className="text-xs font-medium text-slate-600">Observações da Matrícula</span>
                     <textarea
                         className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"
                         value={form.registrationNotes}
