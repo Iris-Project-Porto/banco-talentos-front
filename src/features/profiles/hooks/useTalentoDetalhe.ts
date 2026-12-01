@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
 import type { StackItem } from "../components/StackInput/StackInput";
 import { SOFTSKILLS_LIST } from "../profile";
 import { profilesApi } from "../api/profiles.api";
@@ -48,7 +47,6 @@ function emptyToNull(value: string) {
 }
 
 export function useTalentoDetalhe(id: string | undefined) {
-  const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [stacks, setStacks] = useState<StackItem[]>([]);
   const queryClient = useQueryClient();
@@ -137,18 +135,12 @@ export function useTalentoDetalhe(id: string | undefined) {
     }: {
       id: string;
       payload: any;
-      activate: boolean;
     }) => profilesApi.updateProfile(id, payload),
     onSuccess: (updated, variables) => {
       setProfile(updated);
       queryClient.invalidateQueries({ queryKey: ["talento", variables.id] });
       queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] });
-      queryClient.invalidateQueries({ queryKey: ["profiles-pendentes"] });
       toast.success("Dados salvos com sucesso.");
-
-      if (variables.activate) {
-        navigate("/admin/fila");
-      }
     },
     onError: () => {
       toast.error(
@@ -156,7 +148,7 @@ export function useTalentoDetalhe(id: string | undefined) {
       );
     },
   });
-  const handleSave = async (activate = false) => {
+  const handleSave = async () => {
     if (!id) return;
 
     const registrationRequired = form.registrationStatus !== "NOT_REQUIRED";
@@ -244,9 +236,9 @@ export function useTalentoDetalhe(id: string | undefined) {
         type: "SOFT",
         proficiencyLevel: s.level,
       })),
-      status: activate ? "ACTIVE" : profile?.status,
+      status: profile?.status,
     };
-    saveMutation.mutate({ id, payload, activate });
+    saveMutation.mutate({ id, payload });
   };
 
   return {

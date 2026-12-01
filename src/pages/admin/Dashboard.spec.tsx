@@ -28,7 +28,7 @@ describe("Atalho de recursos disponíveis no Dashboard", () => {
     it("deve abrir Recursos com Disponível selecionado e aplicado, permitindo limpar o filtro", async () => {
         const profiles: UserProfile[] = [
             { id: "1", name: "Carlos Ramos", status: "ACTIVE", resourceStatus: "AVAILABLE", allocationStatus: "Disponível (Bench)" },
-            { id: "2", name: "Ana Costa", status: "ACTIVE", resourceStatus: "WAITING" },
+            { id: "2", name: "Ana Costa", status: "ACTIVE", resourceStatus: "ALLOCATED" },
             { id: "3", name: "Rui Santos", status: "ACTIVE", resourceStatus: "ALLOCATED", allocationStatus: "Alocado Integral (100%)" },
         ];
         const data = { content: profiles, totalElements: 3, totalPages: 1 };
@@ -54,7 +54,9 @@ describe("Atalho de recursos disponíveis no Dashboard", () => {
             </QueryClientProvider>,
         );
 
-        await user.click(await screen.findByRole("link", { name: /Recursos Disponíveis/i }));
+        const recursosLink = await screen.findByRole("link", { name: /Recursos Disponíveis/i });
+        expect(screen.queryByRole("link", { name: /Aguardando revisão/i })).not.toBeInTheDocument();
+        await user.click(recursosLink);
 
         expect(screen.getByDisplayValue("Disponível")).toBeInTheDocument();
         expect(await screen.findByText("Carlos Ramos")).toBeInTheDocument();

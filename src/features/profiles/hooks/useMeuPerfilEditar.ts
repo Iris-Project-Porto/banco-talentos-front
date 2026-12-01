@@ -120,7 +120,7 @@ export function useMeuPerfilEditar() {
             queryClient.setQueryData(["meu-perfil"], updated);
             toast.success(
                 isFirstSubmit
-                    ? "Perfil criado e enviado para revisão."
+                    ? "Perfil salvo com sucesso."
                     : "Perfil atualizado com sucesso.",
             );
             navigate("/meu-perfil");

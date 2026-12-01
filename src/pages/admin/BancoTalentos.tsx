@@ -14,7 +14,8 @@ export default function BancoTalentos() {
     mutationFn: (payload: ResourceCreatePayload) => recursosApi.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] });
-      queryClient.invalidateQueries({ queryKey: ["profiles-pendentes"] });
+      queryClient.invalidateQueries({ queryKey: ["profiles-todos"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-data"] });
       setCreateModalOpen(false);
       toast.success("Recurso cadastrado com sucesso! Um e-mail com as credenciais foi enviado.");
     },

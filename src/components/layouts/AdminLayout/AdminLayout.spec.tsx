@@ -22,12 +22,6 @@ vi.mock('@/features/auth', () => ({
     }),
 }));
 
-vi.mock('@/features/profiles', () => ({
-    profilesApi: {
-        getPendentes: vi.fn().mockResolvedValue({ totalElements: 3, content: [] }),
-    },
-}));
-
 function renderLayout() {
     const queryClient = new QueryClient({
         defaultOptions: { queries: { retry: false } },
@@ -57,7 +51,7 @@ describe('AdminLayout Component', () => {
         renderLayout();
 
         expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Fila de revisão').length).toBeGreaterThan(0);
+        expect(screen.queryByText('Fila de revisão')).not.toBeInTheDocument();
         expect(screen.getAllByText('Recursos').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Usuários').length).toBeGreaterThan(0);
 
@@ -66,12 +60,10 @@ describe('AdminLayout Component', () => {
         expect(screen.getAllByText('Histórico').length).toBeGreaterThan(0);
     });
 
-    it('deve exibir o badge de pendentes na Fila de revisão', async () => {
+    it('não deve exibir contador de perfis pendentes', () => {
         renderLayout();
 
-        await waitFor(() => {
-            expect(screen.getAllByText('3 pendentes').length).toBeGreaterThan(0);
-        });
+        expect(screen.queryByText(/pendentes/i)).not.toBeInTheDocument();
     });
 
     it('deve invocar o logout e reencaminhar para /login ao clicar no botão "Sair"', async () => {

@@ -20,7 +20,7 @@ export function ProfileReadOnly({ profile }: { profile: UserProfile }) {
             <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6">
                 <div className="flex items-center justify-between mb-1">
                     <h2 className="text-base font-semibold text-gray-900" style={{ fontFamily: "var(--font-syne)" }}>
-                        {isAtivo ? "Seu perfil está ativo na central de recursos" : "Perfil enviado - aguardando revisão do RH"}
+                        {isAtivo ? "Seu perfil está ativo na central de recursos" : "Seu perfil na central de recursos"}
                     </h2>
                     <div className="flex items-center gap-2">
                         {ns && nivel && (
@@ -28,12 +28,11 @@ export function ProfileReadOnly({ profile }: { profile: UserProfile }) {
                                 {nivel}
                             </span>
                         )}
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${isAtivo ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
-                            {isAtivo ? "Ativo" : "Em análise"}
+                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${isAtivo ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}`}>
+                            {isAtivo ? "Ativo" : "Não ativo"}
                         </span>
                     </div>
                 </div>
-                {!isAtivo && <p className="text-sm text-gray-400 mt-1">O RH irá revisar suas respostas e ativar seu perfil em breve.</p>}
             </div>
 
             <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
