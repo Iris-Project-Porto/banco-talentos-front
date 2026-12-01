@@ -18,14 +18,8 @@ export function RecursosList() {
         isLoading,
         isError,
         skillParam,
-        clearSkillFilter,
         projects,
     } = useRecursosList();
-
-    function handleClearFilters() {
-        clearFilters();
-        if (skillParam) clearSkillFilter();
-    }
 
     return (
         <>
@@ -34,7 +28,7 @@ export function RecursosList() {
                 projects={projects}
                 onChange={setFilter}
                 onApply={applyFilters}
-                onClear={handleClearFilters}
+                onClear={clearFilters}
             />
 
             {skillParam && (
@@ -42,7 +36,7 @@ export function RecursosList() {
                     <span className="text-sm font-semibold">Skill: {skillParam}</span>
                     <button
                         type="button"
-                        onClick={handleClearFilters}
+                        onClick={clearFilters}
                         className="transition-colors hover:text-pink-dark"
                         title="Remover filtro"
                     >

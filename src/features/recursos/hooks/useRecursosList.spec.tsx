@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import { useRecursosList, hasProfileFilters, deriveStatusRecurso } from "./useRecursosList";
 import { profilesApi } from "@/features/profiles";
 import { projectsApi } from "@/features/projects/api/projects.api";
@@ -181,6 +181,68 @@ describe("Hook useRecursosList", () => {
 
         expect(result.current.skillParam).toBe("React");
         expect(profilesApi.getAtivos).toHaveBeenCalledWith(0, 1000, "React");
+    });
+
+    it("deve aplicar Disponível automaticamente ao abrir a URL do Dashboard", async () => {
+        const { result } = renderHook(() => useRecursosList(), {
+            wrapper: wrapperFactory(["/admin/talentos?statusRecurso=AVAILABLE"]),
+        });
+
+        expect(result.current.filters.statusRecurso).toBe("AVAILABLE");
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
+        expect(result.current.totalElements).toBe(1);
+    });
+
+    it("deve ignorar um status inválido na URL", async () => {
+        const { result } = renderHook(() => useRecursosList(), {
+            wrapper: wrapperFactory(["/admin/talentos?statusRecurso=INVALID"]),
+        });
+
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(result.current.filters.statusRecurso).toBe("");
+        expect(result.current.totalElements).toBe(3);
+    });
+
+    it("deve acompanhar o status da URL sem remontar a lista e voltar à primeira página", async () => {
+        const { result } = renderHook(() => ({
+            ...useRecursosList(),
+            navigate: useNavigate(),
+        }), { wrapper: wrapperFactory() });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+        act(() => result.current.setPage(1));
+        act(() => result.current.navigate("/admin/talentos?statusRecurso=AVAILABLE"));
+
+        expect(result.current.filters.statusRecurso).toBe("AVAILABLE");
+        expect(result.current.page).toBe(0);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
+
+        act(() => result.current.navigate("/admin/talentos"));
+        expect(result.current.filters.statusRecurso).toBe("");
+        expect(result.current.totalElements).toBe(3);
+    });
+
+    it("deve atualizar o status aplicado na URL e limpar status e skill juntos", async () => {
+        const { result } = renderHook(() => ({
+            ...useRecursosList(),
+            search: useLocation().search,
+        }), {
+            wrapper: wrapperFactory(["/admin/talentos?statusRecurso=AVAILABLE&skill=React&origem=dashboard"]),
+        });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+        act(() => result.current.setFilter("statusRecurso", "WAITING"));
+        expect(result.current.profiles[0].name).toBe("Carlos Ramos");
+        act(() => result.current.applyFilters());
+        expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("WAITING");
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa"]);
+
+        act(() => result.current.clearFilters());
+        expect(result.current.filters).toEqual(EMPTY_PROFILE_FILTERS);
+        expect(result.current.skillParam).toBe("");
+        expect(result.current.search).toBe("?origem=dashboard");
+        await waitFor(() => expect(result.current.totalElements).toBe(3));
     });
 });
 

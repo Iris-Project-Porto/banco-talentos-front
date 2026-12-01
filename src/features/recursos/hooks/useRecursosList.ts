@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { profilesApi, type UserProfile } from "@/features/profiles";
@@ -6,7 +6,7 @@ import { projectsApi } from "@/features/projects/api/projects.api";
 import type { ProfileListFilters } from "../types/profileFilters";
 import { EMPTY_PROFILE_FILTERS } from "../types/profileFilters";
 import type { StatusRecurso } from "../types/recurso";
-import { RECURSOS_PAGE_SIZE } from "../utils/profileFilterOptions";
+import { RECURSOS_PAGE_SIZE, STATUS_RECURSO_FILTER_OPTIONS } from "../utils/profileFilterOptions";
 
 export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
     if (
@@ -89,10 +89,20 @@ export function hasProfileFilters(filters: ProfileListFilters): boolean {
 export function useRecursosList() {
     const [searchParams, setSearchParams] = useSearchParams();
     const skillParam = searchParams.get("skill") || "";
+    const statusParam = STATUS_RECURSO_FILTER_OPTIONS.find(
+        (option) => option.value === searchParams.get("statusRecurso"),
+    )?.value || "";
+    const initialFilters = { ...EMPTY_PROFILE_FILTERS, statusRecurso: statusParam };
 
-    const [filters, setFilters] = useState<ProfileListFilters>({ ...EMPTY_PROFILE_FILTERS });
-    const [applied, setApplied] = useState<ProfileListFilters>({ ...EMPTY_PROFILE_FILTERS });
+    const [filters, setFilters] = useState<ProfileListFilters>(initialFilters);
+    const [applied, setApplied] = useState<ProfileListFilters>(initialFilters);
     const [page, setPage] = useState(0);
+
+    useEffect(() => {
+        setFilters((prev) => ({ ...prev, statusRecurso: statusParam }));
+        setApplied((prev) => ({ ...prev, statusRecurso: statusParam }));
+        setPage(0);
+    }, [statusParam]);
 
     const catalogQuery = useQuery({
         queryKey: ["profiles-catalog", skillParam],
@@ -154,10 +164,21 @@ export function useRecursosList() {
     function applyFilters() {
         setPage(0);
         setApplied({ ...filters });
+        const params = new URLSearchParams(searchParams);
+        if (filters.statusRecurso) {
+            params.set("statusRecurso", filters.statusRecurso);
+        } else {
+            params.delete("statusRecurso");
+        }
+        setSearchParams(params, { replace: true });
     }
 
     function clearFilters() {
         replaceFilters({ ...EMPTY_PROFILE_FILTERS });
+        const params = new URLSearchParams(searchParams);
+        params.delete("statusRecurso");
+        params.delete("skill");
+        setSearchParams(params, { replace: true });
     }
 
     function clearSkillFilter() {
