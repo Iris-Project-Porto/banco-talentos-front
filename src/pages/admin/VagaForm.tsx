@@ -27,7 +27,6 @@ export default function VagaForm() {
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["vagas"] });
-            toast.success("Vaga salva com sucesso!");
         },
         onError: (error) => {
             toast.error(
