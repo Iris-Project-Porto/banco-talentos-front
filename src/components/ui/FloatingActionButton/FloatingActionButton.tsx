@@ -38,7 +38,7 @@ export function FloatingActionButton({
         <button
             type={type}
             disabled={disabled || loading}
-            className={`${positionClasses} inline-flex items-center gap-2.5 rounded-full px-6 py-3.5 text-sm font-semibold shadow-lg transition-all hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses} ${className}`}
+            className={`${positionClasses} inline-flex items-center gap-2.5 rounded-lg px-6 py-3.5 text-sm font-semibold shadow-lg transition-all hover:shadow-xl active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses} ${className}`}
             {...props}
         >
             {iconPosition === "left" && renderedIcon}
