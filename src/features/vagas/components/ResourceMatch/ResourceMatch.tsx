@@ -8,7 +8,7 @@ import { SummaryMatchModal } from "../SummaryMatchModal/SummaryMatchModal";
 import { useQuery } from "@tanstack/react-query";
 import { vagasApi } from "../../api/vagas.api";
 
-const MATCH_PAGE_SIZE = 5;
+const MATCH_PAGE_SIZE = 10;
 
 interface Props {
     vagaId?: string;
@@ -26,6 +26,7 @@ export function MatchResources({
     isAdvancing = false,
 }: Props) {
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(MATCH_PAGE_SIZE);
     const [search, setSearch] = useState("");
     const [squad, setSquad] = useState<MatchSquadFilter>("all");
     const [availability, setAvailability] = useState<MatchAvailabilityFilter>("all");
@@ -57,11 +58,11 @@ export function MatchResources({
         isLoading,
         isError,
     } = useQuery({
-        queryKey: ["vagas", vagaId, "matches", page, trimmedSearch, availability],
+        queryKey: ["vagas", vagaId, "matches", page, pageSize, trimmedSearch, availability],
         queryFn: () =>
             vagasApi.getMatches(vagaId!, {
                 page,
-                size: MATCH_PAGE_SIZE,
+                size: pageSize,
                 search: trimmedSearch || undefined,
                 availability: availability !== "all" ? availability : undefined,
             }),
@@ -75,6 +76,12 @@ export function MatchResources({
     }, [candidatesData?.content, squad]);
 
     const totalPages = candidatesData?.totalPages ?? 1;
+    const totalElements = candidatesData?.totalElements ?? 0;
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     const selectedIds = useMemo(() => (selectedMatches || []).map((m) => m.id), [selectedMatches]);
 
@@ -171,6 +178,9 @@ export function MatchResources({
                             currentPage={page}
                             totalPages={totalPages}
                             onPageChange={setPage}
+                            totalItems={totalElements}
+                            pageSize={pageSize}
+                            onPageSizeChange={setPageSize}
                         />
                     </div>
 

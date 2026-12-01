@@ -12,8 +12,6 @@ interface Props {
   isEdit: boolean;
 }
 
-const PAGE_SIZE = 7;
-
 type ModalState =
   | { type: "select" }
   | { type: "remove"; squad: Squad };
@@ -24,10 +22,11 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
     useWatch<ProjectEditFormInput, "squads">({ name: "squads" }) ?? [];
   const [modal, setModal] = useState<ModalState | null>(null);
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSizeState] = useState(10);
 
   const { content: paginatedSquads, totalPages } = useMemo(
-    () => paginateLocally(selectedSquads, page, PAGE_SIZE),
-    [selectedSquads, page],
+    () => paginateLocally(selectedSquads, page, pageSize),
+    [selectedSquads, page, pageSize],
   );
 
   useEffect(() => {
@@ -37,6 +36,11 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
   }, [page, totalPages]);
 
   const closeModal = () => setModal(null);
+
+  function setPageSize(size: number) {
+    setPage(0);
+    setPageSizeState(size);
+  }
 
   function confirmRemoveSquad() {
     if (modal?.type !== "remove") return;
@@ -98,6 +102,9 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
             currentPage={page}
             totalPages={totalPages}
             onPageChange={setPage}
+            totalItems={selectedSquads.length}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
             className="mt-0 pt-0 border-t-0"
           />
         </div>

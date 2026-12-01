@@ -11,6 +11,7 @@ export default function Squads() {
     const [search, setSearch] = useState("");
     const [statusType, setStatusType] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(10);
     const viewActive = statusType === "ACTIVE";
 
     useEffect(() => {
@@ -43,15 +44,21 @@ export default function Squads() {
     });
 
     const { data, isLoading } = useQuery({
-        queryKey: ["squads", statusType, page, search],
+        queryKey: ["squads", statusType, page, pageSize, search],
         queryFn: () =>
             statusType === "ACTIVE"
-                ? squadsApi.getActive({ page, size: 10, search, sort: "createdAt,desc" })
-                : squadsApi.getInactive({ page, size: 10, search, sort: "createdAt,desc" }),
+                ? squadsApi.getActive({ page, size: pageSize, search, sort: "createdAt,desc" })
+                : squadsApi.getInactive({ page, size: pageSize, search, sort: "createdAt,desc" }),
     });
 
     const squads: Squad[] = data?.content || [];
     const totalPages = data?.totalPages || 1;
+    const totalElements = data?.totalElements || 0;
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     function handleClearFilters() {
         setSearch("");
@@ -198,6 +205,9 @@ export default function Squads() {
                         currentPage={page}
                         totalPages={totalPages}
                         onPageChange={setPage}
+                        totalItems={totalElements}
+                        pageSize={pageSize}
+                        onPageSizeChange={setPageSize}
                     />
                 </div>
             )}

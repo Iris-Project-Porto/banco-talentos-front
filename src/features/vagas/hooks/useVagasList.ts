@@ -6,6 +6,7 @@ import type { VagaFiltersParams } from "../types/types";
 export function useVagasList() {
   const [viewActive, setViewActive] = useState(true);
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSizeState] = useState(10);
   
   const [filters, setFilters] = useState<VagaFiltersParams>({});
   const [appliedFilters, setAppliedFilters] = useState<VagaFiltersParams>({});
@@ -26,14 +27,14 @@ export function useVagasList() {
   };
 
   const { data: activeData, isLoading: loadingActive, isError: errorActive } = useQuery({
-    queryKey: ['vagas', 'active', page, appliedFilters],
-    queryFn: () => vagasApi.getActive(page, 20, appliedFilters),
+    queryKey: ['vagas', 'active', page, pageSize, appliedFilters],
+    queryFn: () => vagasApi.getActive(page, pageSize, appliedFilters),
     enabled: viewActive,
   });
 
   const { data: inactiveData, isLoading: loadingInactive, isError: errorInactive } = useQuery({
-    queryKey: ['vagas', 'inactive', page, appliedFilters],
-    queryFn: () => vagasApi.getInactive(page, 20, appliedFilters),
+    queryKey: ['vagas', 'inactive', page, pageSize, appliedFilters],
+    queryFn: () => vagasApi.getInactive(page, pageSize, appliedFilters),
     enabled: !viewActive,
   });
 
@@ -51,6 +52,11 @@ export function useVagasList() {
   setViewActive(isActive);
   setPage(0);
 };
+
+  function setPageSize(size: number) {
+    setPage(0);
+    setPageSizeState(size);
+  }
 
   const currentData = viewActive ? activeData : inactiveData;
   const isLoading = viewActive ? loadingActive : loadingInactive;
@@ -70,6 +76,8 @@ export function useVagasList() {
     setViewActive: handleViewActiveChange,
     page,
     setPage,
+    pageSize,
+    setPageSize,
     filters,
     setFilter,
     applyFilters,
