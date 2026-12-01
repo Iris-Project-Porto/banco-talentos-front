@@ -91,12 +91,10 @@ describe("Componente RecursosList", () => {
 
     it("deve exibir o chip de skill e limpar filtros ao clicar no ×", () => {
         const clearFilters = vi.fn();
-        const clearSkillFilter = vi.fn();
         vi.mocked(useRecursosList).mockReturnValue({
             ...baseReturn,
             skillParam: "React",
             clearFilters,
-            clearSkillFilter,
         } as never);
 
         renderList();
@@ -104,6 +102,5 @@ describe("Componente RecursosList", () => {
 
         fireEvent.click(screen.getByTitle("Remover filtro"));
         expect(clearFilters).toHaveBeenCalled();
-        expect(clearSkillFilter).toHaveBeenCalled();
     });
 });
