@@ -164,21 +164,6 @@ export function useTalentoDetalhe(id: string | undefined) {
     const projectSectionsVisible =
       profile?.registrationStatus !== "NOT_REQUIRED" && registrationRequired;
 
-    if (registrationRequired) {
-      if (!form.registrationNumber?.trim()) {
-        toast.error("Informe o Nº da Matrícula.");
-        return;
-      }
-      if (!form.registrationRequestedAt?.trim()) {
-        toast.error("Informe a Data da Solicitação.");
-        return;
-      }
-      if (!form.registrationNotes?.trim()) {
-        toast.error("Informe as Observações da Matrícula.");
-        return;
-      }
-    }
-
     if (projectSectionsVisible) {
       if (!form.contractingArea?.trim()) {
         toast.error("Informe a Área Contratante.");
