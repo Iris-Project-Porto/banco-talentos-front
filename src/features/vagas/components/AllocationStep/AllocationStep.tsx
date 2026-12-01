@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Avatar, FloatingActionButton, Input, Tag } from "@/components/ui";
+import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/components/ui";
 import { profilesApi } from "@/features/profiles";
 import { isResourceAllocated, type Match } from "../../types/types";
 
@@ -56,7 +56,7 @@ function extractSkillNames(
         .filter(Boolean);
 }
 
-function CandidateSkills({ match }: { match: Match }) {
+function CandidateSkills({ match, vagaSkillSet }: { match: Match; vagaSkillSet: Set<string> }) {
     const { data: profile, isLoading } = useQuery({
         queryKey: ["profiles", match.id],
         queryFn: () => profilesApi.getProfileById(match.id),
@@ -70,18 +70,40 @@ function CandidateSkills({ match }: { match: Match }) {
     const allSkills = profileSkillNames.length > 0 ? profileSkillNames : mainSkillNames;
     const uniqueSkills = Array.from(new Set(allSkills));
 
+    const isRelatedToVaga = (skillName: string) => {
+        const normalized = skillName.trim().toLowerCase();
+        if (vagaSkillSet.size > 0) {
+            return vagaSkillSet.has(normalized);
+        }
+        return mainSkillNames.some((ms) => ms.trim().toLowerCase() === normalized);
+    };
+
+    const orderedSkills = [
+        ...uniqueSkills.filter(isRelatedToVaga),
+        ...uniqueSkills.filter((skill) => !isRelatedToVaga(skill)),
+    ];
+
     return (
         <div className="mt-3">
             <p className="text-xs text-slate-400 font-medium mb-1.5">Skills do Candidato</p>
-            {isLoading && uniqueSkills.length === 0 ? (
+            {isLoading && orderedSkills.length === 0 ? (
                 <span className="text-xs text-slate-400">Carregando skills...</span>
-            ) : uniqueSkills.length > 0 ? (
+            ) : orderedSkills.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5">
-                    {uniqueSkills.map((skill) => (
-                        <Tag key={skill} kind="skill">
-                            {skill}
-                        </Tag>
-                    ))}
+                    {orderedSkills.map((skill) =>
+                        isRelatedToVaga(skill) ? (
+                            <span
+                                key={skill}
+                                className="inline-flex items-center text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-sm px-2 py-0.5 font-medium"
+                            >
+                                {skill}
+                            </span>
+                        ) : (
+                            <Tag key={skill} kind="skill">
+                                {skill}
+                            </Tag>
+                        )
+                    )}
                 </div>
             ) : (
                 <span className="text-xs text-slate-400">Nenhuma skill informada</span>
@@ -97,6 +119,13 @@ export function AllocationStep({
     saving = false,
 }: AllocationStepProps) {
     const today = new Date().toISOString().slice(0, 10);
+
+    const vagaSkillSet = useMemo(() => {
+        const names = (vaga.skills || [])
+            .map((s) => s.name?.trim().toLowerCase())
+            .filter((name): name is string => Boolean(name));
+        return new Set(names);
+    }, [vaga.skills]);
 
     const sortedMatches = useMemo(() => {
         return [...selectedMatches].sort((a, b) => {
@@ -357,7 +386,7 @@ export function AllocationStep({
                                                 </div>
                                             </div>
                                             <div className="flex flex-col items-end gap-1 shrink-0">
-                                                <span className="text-sm font-bold text-emerald-600">
+                                                <span className={`text-sm font-bold ${getProgressColor(match.matchScore)}`}>
                                                     {match.matchScore}% Match
                                                 </span>
                                                 {isAllocated && (
@@ -368,7 +397,7 @@ export function AllocationStep({
                                             </div>
                                         </div>
 
-                                        <CandidateSkills match={match} />
+                                        <CandidateSkills match={match} vagaSkillSet={vagaSkillSet} />
                                     </div>
 
                                     <div
