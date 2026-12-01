@@ -1,7 +1,7 @@
 import { Button, FloatingActionButton, Input, Select, Section } from "@/components/ui";
 import { AREA_OPTIONS, EXPERIENCE_OPTIONS, NIVEL_OPTIONS } from "../../profile";
 import type { ProfileFormState, UserProfile } from "../../types/profile";
-import { ContactAddressFields, type ProfileFormUpdater } from "./ContactAddressFields";
+import type { ProfileFormUpdater } from "./ContactAddressFields";
 import { MatriculaStatusFields } from "./MatriculaStatusFields";
 
 interface Props {
@@ -61,9 +61,6 @@ export function TalentoDetalheDadosTab({
                         className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-pink-400"
                     />
                 </div>
-            </Section>
-            <Section title="Contato e Endereço">
-                <ContactAddressFields form={form} updateField={updateField} />
             </Section>
             <Section title="Links">
                 <Input

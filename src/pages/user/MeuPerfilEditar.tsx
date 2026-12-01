@@ -7,13 +7,12 @@ import {
     AREA_OPTIONS,
     EXPERIENCE_OPTIONS,
     useMeuPerfilEditar,
-    ContactAddressFields,
     ProfileTabButton,
 } from "@/features/profiles";
 import { useQuery } from "@tanstack/react-query";
 import { skillsApi } from "@/features/skills";
 
-type Tab = "identificacao" | "skills" | "contato" | "links";
+type Tab = "identificacao" | "skills" | "links";
 
 export default function MeuPerfilEditar() {
     const navigate = useNavigate();
@@ -87,8 +86,8 @@ export default function MeuPerfilEditar() {
                 </h1>
                 <p className="mt-1 text-sm text-slate-400">
                     {isFirstSubmit
-                        ? "Este é o seu primeiro contato. Preencha identificação, skills, contato e links."
-                        : "Atualize identificação, skills, contato e links."}
+                        ? "Este é o seu primeiro contato. Preencha identificação, skills e links."
+                        : "Atualize identificação, skills e links."}
                 </p>
             </div>
 
@@ -98,9 +97,6 @@ export default function MeuPerfilEditar() {
                 </ProfileTabButton>
                 <ProfileTabButton active={tab === "skills"} onClick={() => setTab("skills")}>
                     Skills
-                </ProfileTabButton>
-                <ProfileTabButton active={tab === "contato"} onClick={() => setTab("contato")}>
-                    Contato e Endereço
                 </ProfileTabButton>
                 <ProfileTabButton active={tab === "links"} onClick={() => setTab("links")}>
                     Links
@@ -168,14 +164,6 @@ export default function MeuPerfilEditar() {
                             skills={softSkillsList}
                             placeholder="Ex: Comunicação Assertiva, Trabalho em equipe e colaboração..."
                         />
-                    </Section>
-                </div>
-            )}
-
-            {tab === "contato" && (
-                <div className="flex max-w-3xl flex-col gap-4">
-                    <Section title="Contato e Endereço">
-                        <ContactAddressFields form={form} updateField={updateField} />
                     </Section>
                 </div>
             )}

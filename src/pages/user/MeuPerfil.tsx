@@ -52,7 +52,7 @@ export default function MeuPerfil() {
         ) : (
           <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center">
             <p className="mb-4 text-sm text-slate-500">
-              Seu perfil ainda não foi criado. Preencha identificação, skills, contato e links.
+              Seu perfil ainda não foi criado. Preencha identificação, skills e links.
             </p>
             <Link to="/meu-perfil/editar">
               <Button type="button" variant="primary">
