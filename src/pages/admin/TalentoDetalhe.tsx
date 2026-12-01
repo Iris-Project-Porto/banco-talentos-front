@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import {
   useTalentoDetalhe,
-    ProfileTabButton,
-    TalentoDetalheHeader,
-    TalentoDetalheDadosTab,
-    TalentoDetalheSkillsTab,
-    TalentoDetalheCorporativaTab,
+  ProfileTabButton,
+  TalentoDetalheHeader,
+  TalentoDetalheDadosTab,
+  TalentoDetalheSkillsTab,
+  TalentoDetalheCorporativaTab,
 } from "@/features/profiles";
 
 type Tab = "dados" | "skills" | "corporativa";
@@ -16,27 +16,17 @@ export default function TalentoDetalhe() {
   const { id } = useParams<{ id: string }>();
 
   const {
-        profile,
-        form,
-        stacks,
-        saving,
-        loading,
-        setStacks,
-        updateField,
-        handleSave,
+    profile,
+    form,
+    stacks,
+    saving,
+    loading,
+    setStacks,
+    updateField,
+    handleSave,
   } = useTalentoDetalhe(id);
 
   const [tab, setTab] = useState<Tab>("dados");
-
-  const showInformacoesRecurso = Boolean(
-    profile?.registrationStatus && profile.registrationStatus !== "NOT_REQUIRED",
-  );
-
-  useEffect(() => {
-    if (!showInformacoesRecurso && tab === "corporativa") {
-      setTab("dados");
-    }
-  }, [showInformacoesRecurso, tab]);
 
   if (loading || !profile) {
     return <p className="text-gray-400 text-sm">Carregando...</p>;
@@ -57,53 +47,49 @@ export default function TalentoDetalhe() {
         </Link>
       </div>
 
-            <TalentoDetalheHeader profile={profile} form={form} isPendente={isPendente} />
+      <TalentoDetalheHeader profile={profile} form={form} isPendente={isPendente} />
 
       <div className="flex border-b border-slate-200 -mb-2">
-                <ProfileTabButton active={tab === "dados"} onClick={() => setTab("dados")}>
+        <ProfileTabButton active={tab === "dados"} onClick={() => setTab("dados")}>
           Dados Básicos
-                </ProfileTabButton>
-                <ProfileTabButton active={tab === "skills"} onClick={() => setTab("skills")}>
+        </ProfileTabButton>
+        <ProfileTabButton active={tab === "skills"} onClick={() => setTab("skills")}>
           Skills
-                </ProfileTabButton>
-                {showInformacoesRecurso && (
-                    <ProfileTabButton active={tab === "corporativa"} onClick={() => setTab("corporativa")}>
-                        Informações do Recurso
-                    </ProfileTabButton>
-                )}
-            </div>
+        </ProfileTabButton>
+        <ProfileTabButton active={tab === "corporativa"} onClick={() => setTab("corporativa")}>
+          Informações do Recurso
+        </ProfileTabButton>
+      </div>
 
-            {tab === "dados" && (
-                <TalentoDetalheDadosTab
-                    form={form}
-                    profile={profile}
-                    updateField={updateField}
-                    isPendente={isPendente}
-                    saving={saving}
-                    onSave={handleSave}
-                />
-            )}
+      {tab === "dados" && (
+        <TalentoDetalheDadosTab
+          form={form}
+          updateField={updateField}
+          isPendente={isPendente}
+          saving={saving}
+          onSave={handleSave}
+        />
+      )}
 
       {tab === "skills" && (
-                <TalentoDetalheSkillsTab
-                    form={form}
-                    stacks={stacks}
-                    setStacks={setStacks}
-                    onSoftSkillsChange={(softSkills) => updateField("softSkills", softSkills)}
-                    saving={saving}
-                    onSave={() => handleSave(false)}
-                />
-            )}
+        <TalentoDetalheSkillsTab
+          form={form}
+          stacks={stacks}
+          setStacks={setStacks}
+          onSoftSkillsChange={(softSkills) => updateField("softSkills", softSkills)}
+          saving={saving}
+          onSave={() => handleSave(false)}
+        />
+      )}
 
-            {tab === "corporativa" && showInformacoesRecurso && (
-                <TalentoDetalheCorporativaTab
-                    profileId={id!}
-                    profile={profile}
-                    form={form}
-                    updateField={updateField}
-                    saving={saving}
-                    onSave={() => handleSave(false)}
-                />
+      {tab === "corporativa" && (
+        <TalentoDetalheCorporativaTab
+          profileId={id!}
+          form={form}
+          updateField={updateField}
+          saving={saving}
+          onSave={() => handleSave(false)}
+        />
       )}
     </div>
   );
