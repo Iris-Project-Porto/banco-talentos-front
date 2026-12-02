@@ -138,7 +138,7 @@ export function useMeuPerfilEditar() {
         if (hardSkills.length === 0) {
             toast.error("Adicione pelo menos uma hard skill.");
             return;
-        } 
+        }
 
         saveMutation.mutate({
             ...form,
