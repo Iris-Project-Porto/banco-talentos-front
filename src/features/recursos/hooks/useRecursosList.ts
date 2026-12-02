@@ -98,13 +98,15 @@ export function useRecursosList() {
         queryKey: ["profiles-catalog", skillParam],
         queryFn: () => profilesApi.getAtivos(0, 1000, skillParam || undefined),
         placeholderData: keepPreviousData,
-        staleTime: 60_000,
+        staleTime: 0,
+        refetchOnMount: "always",
     });
 
     const projectsQuery = useQuery({
         queryKey: ["projects-active-filter"],
         queryFn: () => projectsApi.getActive({ page: 0, size: 200 }),
-        staleTime: 60_000,
+        staleTime: 0,
+        refetchOnMount: "always",
     });
 
     const allProfiles = useMemo<UserProfile[]>(
