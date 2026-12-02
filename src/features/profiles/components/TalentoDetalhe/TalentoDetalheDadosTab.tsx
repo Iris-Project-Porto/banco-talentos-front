@@ -19,7 +19,7 @@ export function TalentoDetalheDadosTab({
     onSave,
 }: Props) {
     return (
-        <div className="flex max-w-3xl flex-col gap-4 pb-24">
+        <div className="flex w-full min-w-0 flex-col gap-4 pb-24">
             <Section title="Override de nível">
                 <Select
                     value={form.levelOverride}
