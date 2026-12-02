@@ -108,7 +108,7 @@ export default function MeuPerfilEditar() {
             </div>
 
             {tab === "identificacao" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     <Section title="Identificação">
                         <Input
                             label="URL da foto de perfil"
@@ -147,7 +147,7 @@ export default function MeuPerfilEditar() {
             )}
 
             {tab === "skills" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     {skillsError && (
                         <p className="text-sm text-red-600">
                             Não foi possível carregar as skills.
@@ -173,7 +173,7 @@ export default function MeuPerfilEditar() {
             )}
 
             {tab === "contato" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     <Section title="Contato e Endereço">
                         <ContactAddressFields form={form} updateField={updateField} />
                     </Section>
@@ -181,7 +181,7 @@ export default function MeuPerfilEditar() {
             )}
 
             {tab === "links" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     <Section title="Links">
                         <Input
                             label="LinkedIn"
