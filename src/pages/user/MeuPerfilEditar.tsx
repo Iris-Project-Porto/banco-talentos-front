@@ -118,13 +118,13 @@ export default function MeuPerfilEditar() {
                         />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Select
-                                label="Área de atuação"
+                                label="Área de atuação *"
                                 options={[{ value: "", label: "Selecione..." }, ...AREA_OPTIONS]}
                                 value={form.area}
                                 onChange={(e) => updateField("area", e.target.value)}
                             />
                             <Select
-                                label="Anos de experiência"
+                                label="Anos de experiência *"
                                 options={[{ value: "", label: "Selecione..." }, ...EXPERIENCE_OPTIONS]}
                                 value={form.experienceYears}
                                 onChange={(e) => updateField("experienceYears", e.target.value)}
@@ -153,7 +153,7 @@ export default function MeuPerfilEditar() {
                             Não foi possível carregar as skills.
                         </p>
                     )}
-                    <Section title="Avaliação de Hard Skills">
+                    <Section title="Avaliação de Hard Skills *">
                         <StackInput
                             value={hardSkills}
                             onChange={setHardSkills}
@@ -161,7 +161,7 @@ export default function MeuPerfilEditar() {
                             placeholder="Ex: React, Python, Docker..."
                         />
                     </Section>
-                    <Section title="Avaliação de Soft Skills">
+                    <Section title="Avaliação de Soft Skills *">
                         <StackInput
                             value={softSkills}
                             onChange={setSoftSkills}
