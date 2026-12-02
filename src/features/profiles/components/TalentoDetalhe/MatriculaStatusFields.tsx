@@ -1,30 +1,19 @@
 import { Input, Select } from "@/components/ui";
-import { REGISTRATION_STATUS_OPTIONS, RESOURCE_STATUS_LABELS } from "../../profile";
+import { REGISTRATION_STATUS_OPTIONS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
 
 interface Props {
     form: ProfileFormState;
-    resourceStatus?: string;
     updateField: ProfileFormUpdater;
 }
 
-export function MatriculaStatusFields({ form, resourceStatus, updateField }: Props) {
+export function MatriculaStatusFields({ form, updateField }: Props) {
     const showRegistrationDetails = form.registrationStatus !== "NOT_REQUIRED";
 
     return (
         <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-2">
-                <Input
-                    label="Status do Recurso"
-                    value={RESOURCE_STATUS_LABELS[resourceStatus ?? "AVAILABLE"] ?? "Disponível"}
-                    readOnly
-                    disabled
-                    tabIndex={-1}
-                    aria-readonly="true"
-                    title="Campo sistêmico — preenchido automaticamente (somente leitura)"
-                    className="cursor-default bg-slate-50 text-slate-700"
-                />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
                 <Select
                     label="Status da Matrícula"
                     value={form.registrationStatus}
