@@ -101,6 +101,7 @@ export function BancoTalentosList() {
                                 photoUrl={p.photoUrl}
                                 area={p.area}
                                 nivel={p.levelOverride ?? p.level ?? p.nivel}
+                                resourceStatus={p.resourceStatus}
                                 allocationStatus={p.allocationStatus}
                                 skills={p.skills}
                                 createdAt={p.createdAt}

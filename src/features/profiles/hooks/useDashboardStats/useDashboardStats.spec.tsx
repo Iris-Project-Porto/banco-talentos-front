@@ -7,7 +7,8 @@ import { profilesApi } from '../../api/profiles.api';
 vi.mock('../../api/profiles.api', () => ({
     profilesApi: {
         getDashboard: vi.fn(),
-        getAllProfiles: vi.fn()
+        getAllProfiles: vi.fn(),
+        getAtivos: vi.fn(),
     }
 }));
 
@@ -50,6 +51,13 @@ describe('Hook useDashboardStats', () => {
         vi.clearAllMocks();
         vi.mocked(profilesApi.getDashboard).mockResolvedValue(mockDashData);
         vi.mocked(profilesApi.getAllProfiles).mockResolvedValue({ content: mockAllProfiles } as any);
+        vi.mocked(profilesApi.getAtivos).mockResolvedValue({
+            content: [
+                { id: "1", resourceStatus: "AVAILABLE" },
+                { id: "2", resourceStatus: "ALLOCATED" },
+                { id: "3", resourceStatus: "AVAILABLE" },
+            ],
+        } as any);
     });
 
     it('deve indicar loading enquanto as chamadas estão em curso', () => {
@@ -62,13 +70,15 @@ describe('Hook useDashboardStats', () => {
         const { result } = renderHook(() => useDashboardStats(), { wrapper: createWrapper() });
         await waitFor(() => expect(result.current.loading).toBe(false));
 
-        expect(result.current.allProfilesLength).toBe(4);
+        expect(result.current.allProfilesLength).toBe(3);
 
         const stats = result.current.stats!;
         expect(stats).not.toBeNull();
-        expect(stats.alocacaoMap['Disponível (Bench)']).toBe(2);
-        expect(stats.alocacaoMap['Alocado Integral (100%)']).toBe(1);
+        expect(stats.alocacaoMap['Disponível']).toBe(2);
+        expect(stats.alocacaoMap['Alocado']).toBe(1);
         expect(stats.disponiveisBench).toBe(2);
+        expect(stats.recursosDisponiveis).toBe(2);
+        expect(stats.recursosAlocados).toBe(1);
 
         expect(stats.nivelCalculado).toEqual({
             Jr: 1,

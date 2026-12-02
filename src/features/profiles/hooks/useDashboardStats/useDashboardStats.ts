@@ -12,10 +12,8 @@ export interface DashData {
 }
 
 export const ALOCACAO_COLORS: Record<string, string> = {
-    "Disponível (Bench)": "#10B981",
-    "Alocado Integral (100%)": "#3B82F6",
-    "Alocado Parcial": "#F59E0B",
-    "Em Transição (saindo de projeto)": "#F97316",
+    "Disponível": "#10B981",
+    "Alocado": "#3B82F6",
 };
 
 export function useDashboardStats() {
@@ -24,26 +22,32 @@ export function useDashboardStats() {
         queryFn: profilesApi.getDashboard,
     });
 
-    const { data: profilesData, isLoading: loadingProfiles } = useQuery({
-        queryKey: ['profiles-todos'],
-        queryFn: () => profilesApi.getAllProfiles(0, 1000)
+    const { data: activeProfilesData, isLoading: loadingActiveProfiles } = useQuery({
+        queryKey: ['profiles-ativos'],
+        queryFn: () => profilesApi.getAtivos(0, 1000)
     });
 
-    const allProfiles: UserProfile[] = profilesData?.content || [];
+    const activeProfiles: UserProfile[] = activeProfilesData?.content || [];
 
     const stats = useMemo(() => {
         if (!dashData) return null;
 
-        const alocacaoMap: Record<string, number> = {};
+        const recursosDisponiveis = activeProfiles.filter(
+            (p) => p.resourceStatus !== "ALLOCATED"
+        ).length;
+        const recursosAlocados = activeProfiles.filter(
+            (p) => p.resourceStatus === "ALLOCATED"
+        ).length;
 
-        allProfiles.forEach((p) => {
-            const s = p.allocationStatus ?? "Sem status";
-            alocacaoMap[s] = (alocacaoMap[s] ?? 0) + 1;
-        });
+        const alocacaoMap: Record<string, number> = {};
+        if (activeProfiles.length > 0) {
+            if (recursosDisponiveis > 0) alocacaoMap["Disponível"] = recursosDisponiveis;
+            if (recursosAlocados > 0) alocacaoMap["Alocado"] = recursosAlocados;
+        }
 
         const alocacaoEntries = Object.entries(alocacaoMap).sort((a, b) => b[1] - a[1]);
         const maxAlocacao = alocacaoEntries.reduce((m, [, v]) => Math.max(m, v), 1);
-        const disponiveisBench = alocacaoMap["Disponível (Bench)"] ?? 0;
+        const disponiveisBench = recursosDisponiveis;
 
         const skillsToRender = dashData.topSkillsByProficiency || [];
         const maxSkill = skillsToRender.reduce((m: number, s: any) => Math.max(m, s.score), 1);
@@ -60,15 +64,17 @@ export function useDashboardStats() {
             alocacaoEntries,
             maxAlocacao,
             disponiveisBench,
+            recursosDisponiveis,
+            recursosAlocados,
             nivelCalculado,
             skillsToRender,
             maxSkill
         };
-    }, [allProfiles, dashData]);
+    }, [activeProfiles, dashData]);
 
     return {
-        loading: loadingDash || loadingProfiles,
+        loading: loadingDash || loadingActiveProfiles,
         stats,
-        allProfilesLength: allProfiles.length
+        allProfilesLength: activeProfiles.length
     };
 }

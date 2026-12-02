@@ -27,7 +27,7 @@ export function useBancoTalentos() {
     }, [search, area, skillParam]);
 
     const areas = useMemo(() => Array.from(new Set(profiles.map((p) => p.area).filter(Boolean))), [profiles]);
-    const disponiveis = useMemo(() => profiles.filter((p) => p.allocationStatus === "Disponível (Bench)"), [profiles]);
+    const disponiveis = useMemo(() => profiles.filter((p) => p.resourceStatus !== "ALLOCATED"), [profiles]);
 
     const filtered = useMemo(() => disponiveis.filter((p) => {
         const q = search.toLowerCase();
