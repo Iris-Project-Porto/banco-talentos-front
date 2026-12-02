@@ -25,7 +25,7 @@ function getListErrorMessage(error: unknown): string {
 export default function Historico() {
     const [activeTab, setActiveTab] = useState<AuditCategory>("Projetos");
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSizeState] = useState(10);
+    const [pageSize, setPageSizeState] = useState(9);
     const [search, setSearch] = useState("");
     const [selectedRecord, setSelectedRecord] = useState<AuditSummary | null>(null);
     const { audits, isLoading, isError, error, refetch } = useAuditList();

@@ -8,7 +8,7 @@ import { SummaryMatchModal } from "../SummaryMatchModal/SummaryMatchModal";
 import { useQuery } from "@tanstack/react-query";
 import { vagasApi } from "../../api/vagas.api";
 
-const MATCH_PAGE_SIZE = 10;
+const MATCH_PAGE_SIZE = 9;
 
 interface Props {
     vagaId?: string;

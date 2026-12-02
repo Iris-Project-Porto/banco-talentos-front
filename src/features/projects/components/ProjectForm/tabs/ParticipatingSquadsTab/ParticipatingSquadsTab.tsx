@@ -22,7 +22,7 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
     useWatch<ProjectEditFormInput, "squads">({ name: "squads" }) ?? [];
   const [modal, setModal] = useState<ModalState | null>(null);
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSizeState] = useState(10);
+  const [pageSize, setPageSizeState] = useState(9);
 
   const { content: paginatedSquads, totalPages } = useMemo(
     () => paginateLocally(selectedSquads, page, pageSize),

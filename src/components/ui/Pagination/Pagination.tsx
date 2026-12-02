@@ -12,7 +12,7 @@ interface Props {
     className?: string;
 }
 
-const pageSizeOptions = [10, 20, 50];
+const pageSizeOptions = [9, 18, 27];
 
 export function Pagination({
     currentPage,

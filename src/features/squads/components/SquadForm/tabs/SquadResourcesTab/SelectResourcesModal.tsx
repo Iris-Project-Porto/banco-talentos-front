@@ -24,7 +24,7 @@ export function SelectResourcesModal({
     const [search, setSearch] = useState("");
     const [selectedRecursos, setSelectedRecursos] = useState<Recurso[]>(initialSelected);
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSizeState] = useState(10);
+    const [pageSize, setPageSizeState] = useState(9);
 
     const { data, isLoading } = useQuery({
         queryKey: ["profiles", "active", "modal-selection"],

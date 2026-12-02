@@ -17,7 +17,7 @@ export function SelectSquadsModal({  onClose, onConfirm,  initialSelected = [] }
     const [search, setSearch] = useState("");
     const [selectedSquads, setSelectedSquads] = useState<Squad[]>(initialSelected);
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSizeState] = useState(10);
+    const [pageSize, setPageSizeState] = useState(9);
     const { data } = useQuery({
         queryKey: ['squads', 'ACTIVE', page, pageSize, search],
         queryFn: () => squadsApi.getActive({ page, size: pageSize, search }),

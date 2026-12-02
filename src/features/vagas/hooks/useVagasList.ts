@@ -6,7 +6,7 @@ import type { VagaFiltersParams } from "../types/types";
 export function useVagasList() {
   const [viewActive, setViewActive] = useState(true);
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSizeState] = useState(10);
+  const [pageSize, setPageSizeState] = useState(9);
   
   const [filters, setFilters] = useState<VagaFiltersParams>({});
   const [appliedFilters, setAppliedFilters] = useState<VagaFiltersParams>({});

@@ -11,7 +11,7 @@ export default function Squads() {
     const [search, setSearch] = useState("");
     const [statusType, setStatusType] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSizeState] = useState(10);
+    const [pageSize, setPageSizeState] = useState(9);
     const viewActive = statusType === "ACTIVE";
 
     useEffect(() => {

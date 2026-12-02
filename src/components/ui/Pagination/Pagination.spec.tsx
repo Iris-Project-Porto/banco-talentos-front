@@ -12,7 +12,7 @@ describe("Pagination", () => {
                 currentPage={0}
                 totalPages={226}
                 totalItems={2257}
-                pageSize={10}
+                pageSize={9}
                 onPageChange={onPageChange}
                 onPageSizeChange={onPageSizeChange}
             />,
@@ -21,7 +21,7 @@ describe("Pagination", () => {
         expect(screen.getByText("de 226")).toBeInTheDocument();
         expect(screen.getByText("Exibindo")).toBeInTheDocument();
         expect(screen.getByText("2257")).toBeInTheDocument();
-        expect(screen.getByRole("combobox", { name: "Itens por página" })).toHaveValue("10");
+        expect(screen.getByRole("combobox", { name: "Itens por página" })).toHaveValue("9");
 
         const pageInput = screen.getByRole("spinbutton", { name: "Número da página" });
         fireEvent.change(pageInput, { target: { value: "12" } });
@@ -29,8 +29,8 @@ describe("Pagination", () => {
         expect(onPageChange).toHaveBeenCalledWith(11);
 
         fireEvent.change(screen.getByRole("combobox", { name: "Itens por página" }), {
-            target: { value: "20" },
+            target: { value: "18" },
         });
-        expect(onPageSizeChange).toHaveBeenCalledWith(20);
+        expect(onPageSizeChange).toHaveBeenCalledWith(18);
     });
 });

@@ -12,7 +12,7 @@ export function useBancoTalentos() {
     const [area, setArea] = useState("");
 
     const [page, setPage] = useState(0);
-    const [pageSize, setPageSizeState] = useState(10);
+    const [pageSize, setPageSizeState] = useState(9);
 
     const { data, isLoading: loading } = useQuery({
         queryKey: ['profiles-ativos', page, pageSize, skillParam],

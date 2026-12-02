@@ -18,7 +18,7 @@ const entityLabels: Record<string, string> = {
 
 export default function MeuHistorico() {
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSizeState] = useState(10);
+  const [pageSize, setPageSizeState] = useState(9);
   const { historico, isLoading, isError } = useHistorico();
   const totalPages = Math.ceil(historico.length / pageSize);
   const currentPage = Math.min(page, Math.max(totalPages - 1, 0));
