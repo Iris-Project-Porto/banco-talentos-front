@@ -1,11 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pagination } from "@/components/ui";
-import HistoryItem from "@/features/historico/components/HistoryItem/HistoryItem";
+import HistoryChangeRow from "@/features/historico/components/HistoryChangeRow/HistoryChangeRow";
 import { useHistorico } from "@/features/historico/hooks/useHistorico";
 import type { AuditOperation } from "@/features/historico/types/historico";
-import type { HistoryOperation } from "@/features/historico/utils/historyChanges";
-
-const PAGE_SIZE = 7;
+import { getHistoryChanges, type HistoryOperation } from "@/features/historico/utils/historyChanges";
 
 const operationLabels: Record<AuditOperation, HistoryOperation> = {
   CREATE: "Criação",
@@ -20,10 +18,29 @@ const entityLabels: Record<string, string> = {
 
 export default function MeuHistorico() {
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSizeState] = useState(9);
   const { historico, isLoading, isError } = useHistorico();
-  const totalPages = Math.ceil(historico.length / PAGE_SIZE);
+  const historyRows = useMemo(
+    () => historico.flatMap((item) =>
+      getHistoryChanges(item.oldValue, item.newValue).map((change, changeIndex) => ({
+        id: `${item.id}-${change.label}-${changeIndex}`,
+        operation: operationLabels[item.operation],
+        entityType: entityLabels[item.entityType] ?? item.entityType,
+        date: item.createdAt,
+        change,
+      })),
+    ),
+    [historico],
+  );
+  const historicoVisivel = historyRows.filter((item) => item.entityType !== "PROFILE_SKILL");
+  const totalPages = Math.ceil(historicoVisivel.length / pageSize);
   const currentPage = Math.min(page, Math.max(totalPages - 1, 0));
-  const pageItems = historico.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const pageItems = historicoVisivel.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+
+  function setPageSize(size: number) {
+    setPage(0);
+    setPageSizeState(size);
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,7 +76,7 @@ export default function MeuHistorico() {
                   </td>
                 </tr>
               )}
-              {!isLoading && !isError && historico.length === 0 && (
+              {!isLoading && !isError && historicoVisivel.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-sm text-gray-500">
                     Nenhum registro de histórico encontrado.
@@ -67,14 +84,16 @@ export default function MeuHistorico() {
                 </tr>
               )}
               {!isLoading && !isError && pageItems.map((item) => (
-                <HistoryItem
+                <HistoryChangeRow
                   key={item.id}
-                  id={item.id}
-                  operation={operationLabels[item.operation]}
-                  entityType={entityLabels[item.entityType] ?? item.entityType}
-                  date={item.createdAt}
-                  oldValue={item.oldValue}
-                  newValue={item.newValue}
+                  change={item.change}
+                  operation={item.operation}
+                  entityType={item.entityType}
+                  formattedDate={new Intl.DateTimeFormat("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(item.date))}
+                  date={item.date}
                 />
               ))}
             </tbody>
@@ -86,6 +105,9 @@ export default function MeuHistorico() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setPage}
+            totalItems={historicoVisivel.length}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
           />
         )}
       </div>

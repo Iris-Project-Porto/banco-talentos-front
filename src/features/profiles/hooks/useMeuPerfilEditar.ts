@@ -63,7 +63,6 @@ export function useMeuPerfilEditar() {
     const { user, markProfileCreated } = useAuth();
     const [form, setForm] = useState<MeuPerfilEditForm>(EMPTY_FORM);
     const [hardSkills, setHardSkills] = useState<StackItem[]>([]);
-    const [softSkills, setSoftSkills] = useState<StackItem[]>([]);
 
     const {
         data: profile,
@@ -97,11 +96,6 @@ export function useMeuPerfilEditar() {
                 .filter((skill) => skill.type !== "SOFT")
                 .map(({ name, level }) => ({ name, level })),
         );
-        setSoftSkills(
-            skills
-                .filter((skill) => skill.type === "SOFT")
-                .map(({ name, level }) => ({ name, level })),
-        );
     }, [profile]);
 
     function updateField<K extends keyof MeuPerfilEditForm>(key: K, value: MeuPerfilEditForm[K]) {
@@ -120,7 +114,7 @@ export function useMeuPerfilEditar() {
             queryClient.setQueryData(["meu-perfil"], updated);
             toast.success(
                 isFirstSubmit
-                    ? "Perfil criado e enviado para revisão."
+                    ? "Perfil salvo com sucesso."
                     : "Perfil atualizado com sucesso.",
             );
             navigate("/meu-perfil");
@@ -131,8 +125,18 @@ export function useMeuPerfilEditar() {
     });
 
     function handleSave() {
-        if (isFirstSubmit && !form.area.trim()) {
+        if (!form.area.trim()) {
             toast.error("Área de atuação é obrigatória.");
+            return;
+        }
+
+        if (!form.experienceYears.trim()) {
+            toast.error("Anos de experiência é obrigatório.");
+            return;
+        }
+
+        if (hardSkills.length === 0) {
+            toast.error("Adicione pelo menos uma hard skill.");
             return;
         }
 
@@ -140,7 +144,6 @@ export function useMeuPerfilEditar() {
             ...form,
             experienceYears: form.experienceYears ? Number(form.experienceYears) : null,
             skills: hardSkills.map((s) => ({ name: s.name, type: "HARD", proficiencyLevel: s.level })),
-            softSkills: softSkills.map((s) => ({ name: s.name, type: "SOFT", proficiencyLevel: s.level })),
         });
     }
 
@@ -149,8 +152,6 @@ export function useMeuPerfilEditar() {
         form,
         hardSkills,
         setHardSkills,
-        softSkills,
-        setSoftSkills,
         updateField,
         handleSave,
         loading: user?.hasProfile === true && isLoading,

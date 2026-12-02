@@ -25,7 +25,7 @@ export function TalentoDetalheCorporativaTab({
     const showRegistrationDetails = form.registrationStatus !== "NOT_REQUIRED";
 
     return (
-        <div className="flex max-w-3xl flex-col gap-5 pb-24">
+        <div className="flex w-full min-w-0 flex-col gap-5 pb-24">
             <CorporateCard title="Matrícula e Status Geral">
                 <MatriculaStatusFields
                     form={form}

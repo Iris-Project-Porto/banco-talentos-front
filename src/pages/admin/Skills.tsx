@@ -13,8 +13,6 @@ import {
 } from "@/features/skills";
 import { Button, ConfirmModal, PageHeader, Pagination } from "@/components/ui";
 
-const PAGE_SIZE = 10;
-
 export default function Skills() {
     const queryClient = useQueryClient();
     const [modalOpen, setModalOpen] = useState(false);
@@ -23,17 +21,18 @@ export default function Skills() {
     const [search, setSearch] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("");
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(9);
 
     useEffect(() => {
         setPage(0);
     }, [search, selectedCategory]);
 
     const { data, isLoading } = useQuery({
-        queryKey: ["skills", "management", page, search, selectedCategory],
+        queryKey: ["skills", "management", page, pageSize, search, selectedCategory],
         queryFn: async () => {
             const response = await skillsApi.listForManagement({
                 page,
-                size: PAGE_SIZE,
+                size: pageSize,
                 name: search || undefined,
                 category: (selectedCategory || undefined) as SkillCategory | undefined,
             });
@@ -63,6 +62,12 @@ export default function Skills() {
 
     const skills = data?.content ?? [];
     const totalPages = data?.totalPages ?? 1;
+    const totalElements = data?.totalElements ?? 0;
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     const saveMutation = useMutation({
         mutationFn: async (payload: SkillPayload & { id?: string }) => {
@@ -172,6 +177,9 @@ export default function Skills() {
                         currentPage={page}
                         totalPages={totalPages}
                         onPageChange={setPage}
+                        totalItems={totalElements}
+                        pageSize={pageSize}
+                        onPageSizeChange={setPageSize}
                     />
                 </div>
             )}

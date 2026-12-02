@@ -9,7 +9,7 @@ const filterLabelCls = "block text-[11px] font-semibold tracking-wide text-slate
 export function BancoTalentosList() {
     const {
         search, setSearch, area, setArea, areas, filtered, loading,
-        page, setPage, totalPages, totalElements,
+        page, setPage, pageSize, setPageSize, totalPages, totalElements,
         skillParam, clearSkillFilter,
     } = useBancoTalentos();
 
@@ -114,6 +114,9 @@ export function BancoTalentosList() {
                         currentPage={page}
                         totalPages={totalPages}
                         onPageChange={setPage}
+                        totalItems={totalElements}
+                        pageSize={pageSize}
+                        onPageSizeChange={setPageSize}
                     />
                 </>
             )}

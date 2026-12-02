@@ -54,7 +54,9 @@ describe("Atalho de recursos disponíveis no Dashboard", () => {
             </QueryClientProvider>,
         );
 
-        await user.click(await screen.findByRole("link", { name: /Recursos Disponíveis/i }));
+        const recursosLink = await screen.findByRole("link", { name: /Recursos Disponíveis/i });
+        expect(screen.queryByRole("link", { name: /Aguardando revisão/i })).not.toBeInTheDocument();
+        await user.click(recursosLink);
 
         expect(screen.getByDisplayValue("Disponível")).toBeInTheDocument();
         expect(await screen.findByText("Carlos Ramos")).toBeInTheDocument();

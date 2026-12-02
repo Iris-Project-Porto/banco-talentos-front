@@ -83,4 +83,20 @@ describe('Hook useBancoTalentos', () => {
         expect(result.current.filtered).toHaveLength(1);
         expect(result.current.filtered[0].name).toBe('Carlos Ramos');
     });
+
+    it('deve reiniciar a página e buscar o tamanho selecionado', async () => {
+        const { result } = renderHook(() => useBancoTalentos(), { wrapper: wrapperFactory() });
+        await waitFor(() => expect(result.current.loading).toBe(false));
+
+        act(() => {
+            result.current.setPage(2);
+            result.current.setPageSize(20);
+        });
+
+        await waitFor(() => {
+            expect(result.current.page).toBe(0);
+            expect(result.current.pageSize).toBe(20);
+            expect(profilesApi.getAtivos).toHaveBeenLastCalledWith(0, 20, '');
+        });
+    });
 });

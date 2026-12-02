@@ -7,13 +7,12 @@ import {
     AREA_OPTIONS,
     EXPERIENCE_OPTIONS,
     useMeuPerfilEditar,
-    ContactAddressFields,
     ProfileTabButton,
 } from "@/features/profiles";
 import { useQuery } from "@tanstack/react-query";
 import { skillsApi } from "@/features/skills";
 
-type Tab = "identificacao" | "skills" | "contato" | "links";
+type Tab = "identificacao" | "skills" | "links";
 
 export default function MeuPerfilEditar() {
     const navigate = useNavigate();
@@ -21,8 +20,6 @@ export default function MeuPerfilEditar() {
         form,
         hardSkills,
         setHardSkills,
-        softSkills,
-        setSoftSkills,
         updateField,
         handleSave,
         loading,
@@ -42,9 +39,6 @@ export default function MeuPerfilEditar() {
     const activeSkills = activeSkillsPage?.content ?? [];
     const hardSkillsList = activeSkills.filter(
         (skill) => skill.type === "HARD",
-    );
-    const softSkillsList = activeSkills.filter(
-        (skill) => skill.type === "SOFT",
     );
 
     if (loading) {
@@ -87,8 +81,8 @@ export default function MeuPerfilEditar() {
                 </h1>
                 <p className="mt-1 text-sm text-slate-400">
                     {isFirstSubmit
-                        ? "Este é o seu primeiro contato. Preencha identificação, skills, contato e links."
-                        : "Atualize identificação, skills, contato e links."}
+                        ? "Este é o seu primeiro contato. Preencha identificação, skills e links."
+                        : "Atualize identificação, skills e links."}
                 </p>
             </div>
 
@@ -99,16 +93,13 @@ export default function MeuPerfilEditar() {
                 <ProfileTabButton active={tab === "skills"} onClick={() => setTab("skills")}>
                     Skills
                 </ProfileTabButton>
-                <ProfileTabButton active={tab === "contato"} onClick={() => setTab("contato")}>
-                    Contato e Endereço
-                </ProfileTabButton>
                 <ProfileTabButton active={tab === "links"} onClick={() => setTab("links")}>
                     Links
                 </ProfileTabButton>
             </div>
 
             {tab === "identificacao" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     <Section title="Identificação">
                         <Input
                             label="URL da foto de perfil"
@@ -118,13 +109,13 @@ export default function MeuPerfilEditar() {
                         />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Select
-                                label="Área de atuação"
+                                label="Área de atuação *"
                                 options={[{ value: "", label: "Selecione..." }, ...AREA_OPTIONS]}
                                 value={form.area}
                                 onChange={(e) => updateField("area", e.target.value)}
                             />
                             <Select
-                                label="Anos de experiência"
+                                label="Anos de experiência *"
                                 options={[{ value: "", label: "Selecione..." }, ...EXPERIENCE_OPTIONS]}
                                 value={form.experienceYears}
                                 onChange={(e) => updateField("experienceYears", e.target.value)}
@@ -147,13 +138,13 @@ export default function MeuPerfilEditar() {
             )}
 
             {tab === "skills" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     {skillsError && (
                         <p className="text-sm text-red-600">
                             Não foi possível carregar as skills.
                         </p>
                     )}
-                    <Section title="Avaliação de Hard Skills">
+                    <Section title="Stack Tecnológica *">
                         <StackInput
                             value={hardSkills}
                             onChange={setHardSkills}
@@ -161,27 +152,11 @@ export default function MeuPerfilEditar() {
                             placeholder="Ex: React, Python, Docker..."
                         />
                     </Section>
-                    <Section title="Avaliação de Soft Skills">
-                        <StackInput
-                            value={softSkills}
-                            onChange={setSoftSkills}
-                            skills={softSkillsList}
-                            placeholder="Ex: Comunicação Assertiva, Trabalho em equipe e colaboração..."
-                        />
-                    </Section>
-                </div>
-            )}
-
-            {tab === "contato" && (
-                <div className="flex max-w-3xl flex-col gap-4">
-                    <Section title="Contato e Endereço">
-                        <ContactAddressFields form={form} updateField={updateField} />
-                    </Section>
                 </div>
             )}
 
             {tab === "links" && (
-                <div className="flex max-w-3xl flex-col gap-4">
+                <div className="flex w-full min-w-0 flex-col gap-4">
                     <Section title="Links">
                         <Input
                             label="LinkedIn"

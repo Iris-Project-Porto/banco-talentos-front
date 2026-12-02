@@ -18,11 +18,14 @@ export default function Vagas() {
     setViewActive,
     page,
     setPage,
+    pageSize,
+    setPageSize,
     filters,
     setFilter,
     applyFilters,
     clearFilters,
     vagas,
+    totalElements,
     totalPages,
     isLoading,
     projects,
@@ -112,6 +115,9 @@ export default function Vagas() {
             currentPage={page}
             totalPages={totalPages}
             onPageChange={setPage}
+            totalItems={totalElements}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
           />
         </>
       )}
