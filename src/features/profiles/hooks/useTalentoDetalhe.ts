@@ -5,8 +5,25 @@ import { useNavigate } from "react-router-dom";
 import type { StackItem } from "../components/StackInput/StackInput";
 import { SOFTSKILLS_LIST } from "../profile";
 import { profilesApi } from "../api/profiles.api";
-import type { ProfileFormState, UserProfile } from "../types/profile";
+import type {
+  EquipmentStatus,
+  ProfileFormState,
+  ResourceEquipment,
+  UserProfile,
+} from "../types/profile";
 import { formatCep, formatEmail, formatTelephone } from "@/utils/masks";
+
+const TEMP_EQUIPMENT_PREFIX = "temp-";
+
+interface EquipmentDraftInput {
+  tag: string;
+  hostname: string;
+  assetNumber: string;
+  brandOs: string;
+  processor: string;
+  status: EquipmentStatus;
+  notes: string | null;
+}
 
 const emptyForm = (): ProfileFormState => ({
   area: "",
@@ -47,10 +64,42 @@ function emptyToNull(value: string) {
   return value?.trim() ? value : null;
 }
 
+function toEquipmentPayload(equipment: ResourceEquipment): EquipmentDraftInput {
+  const status = equipment.status ?? "REQUEST_IN_PROGRESS";
+  return {
+    tag: equipment.tag ?? "",
+    hostname: equipment.hostname ?? "",
+    assetNumber: equipment.assetNumber ?? "",
+    brandOs: equipment.brandOs ?? "",
+    processor: equipment.processor ?? "",
+    status,
+    notes: status === "INACTIVE" ? equipment.notes?.trim() || null : null,
+  };
+}
+
+function hasEquipmentChanged(
+  current: ResourceEquipment,
+  original: ResourceEquipment,
+) {
+  const curr = toEquipmentPayload(current);
+  const orig = toEquipmentPayload(original);
+  return (
+    curr.tag !== orig.tag ||
+    curr.hostname !== orig.hostname ||
+    curr.assetNumber !== orig.assetNumber ||
+    curr.brandOs !== orig.brandOs ||
+    curr.processor !== orig.processor ||
+    curr.status !== orig.status ||
+    curr.notes !== orig.notes
+  );
+}
+
 export function useTalentoDetalhe(id: string | undefined) {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [stacks, setStacks] = useState<StackItem[]>([]);
+  const [initialEquipments, setInitialEquipments] = useState<ResourceEquipment[]>([]);
+  const [equipments, setEquipments] = useState<ResourceEquipment[]>([]);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<ProfileFormState>(emptyForm());
 
@@ -59,6 +108,22 @@ export function useTalentoDetalhe(id: string | undefined) {
     queryFn: () => profilesApi.getProfileById(id!),
     enabled: !!id,
   });
+
+  const { data: fetchedEquipments } = useQuery<ResourceEquipment[]>({
+    queryKey: ["profile-equipments", id],
+    queryFn: () => profilesApi.listEquipments(id!),
+    enabled: !!id,
+  });
+
+  useEffect(() => {
+    if (!fetchedEquipments) {
+      setInitialEquipments([]);
+      setEquipments([]);
+      return;
+    }
+    setInitialEquipments(fetchedEquipments);
+    setEquipments(fetchedEquipments);
+  }, [id, fetchedEquipments]);
 
   useEffect(() => {
     if (!fetchedProfile) return;
@@ -130,6 +195,27 @@ export function useTalentoDetalhe(id: string | undefined) {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
+  const upsertEquipment = (
+    draft: EquipmentDraftInput,
+    editingId: string | null,
+  ) => {
+    if (editingId) {
+      setEquipments((prev) =>
+        prev.map((item) =>
+          item.id === editingId ? { ...item, ...draft } : item,
+        ),
+      );
+      return;
+    }
+
+    const tempEquipment = {
+      id: `${TEMP_EQUIPMENT_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      ...draft,
+    } as ResourceEquipment;
+
+    setEquipments((prev) => [...prev, tempEquipment]);
+  };
+
   const saveMutation = useMutation({
     mutationFn: async ({
       id,
@@ -138,10 +224,56 @@ export function useTalentoDetalhe(id: string | undefined) {
       id: string;
       payload: any;
       activate: boolean;
-    }) => profilesApi.updateProfile(id, payload),
+    }) => {
+      const updated = await profilesApi.updateProfile(id, payload);
+
+      const nextInitial = [...initialEquipments];
+      const nextEquipments = [...equipments];
+
+      for (let i = 0; i < nextEquipments.length; i++) {
+        const item = nextEquipments[i];
+        const equipmentPayload = toEquipmentPayload(item);
+
+        if (item.id.startsWith(TEMP_EQUIPMENT_PREFIX)) {
+          const created = await profilesApi.createEquipment(id, equipmentPayload);
+          if (created?.id) {
+            nextEquipments[i] = created;
+            nextInitial.push(created);
+            setEquipments([...nextEquipments]);
+            setInitialEquipments([...nextInitial]);
+          }
+        } else {
+          const original = nextInitial.find((orig) => orig.id === item.id);
+          if (!original || hasEquipmentChanged(item, original)) {
+            const saved = await profilesApi.updateEquipment(
+              id,
+              item.id,
+              equipmentPayload,
+            );
+            const resolvedSaved = saved?.id
+              ? saved
+              : ({ ...item, ...equipmentPayload } as ResourceEquipment);
+            nextEquipments[i] = resolvedSaved;
+            const origIdx = nextInitial.findIndex((orig) => orig.id === item.id);
+            if (origIdx >= 0) {
+              nextInitial[origIdx] = resolvedSaved;
+            } else {
+              nextInitial.push(resolvedSaved);
+            }
+            setEquipments([...nextEquipments]);
+            setInitialEquipments([...nextInitial]);
+          }
+        }
+      }
+
+      return updated;
+    },
     onSuccess: (updated, variables) => {
       setProfile(updated);
       queryClient.invalidateQueries({ queryKey: ["talento", variables.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["profile-equipments", variables.id],
+      });
       queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] });
       queryClient.invalidateQueries({ queryKey: ["profiles-pendentes"] });
       toast.success("Dados salvos com sucesso.");
@@ -156,6 +288,7 @@ export function useTalentoDetalhe(id: string | undefined) {
       );
     },
   });
+
   const handleSave = async (activate = false) => {
     if (!id) return;
 
@@ -236,10 +369,12 @@ export function useTalentoDetalhe(id: string | undefined) {
     profile,
     form,
     stacks,
+    equipments,
     saving: saveMutation.isPending,
     loading,
     setStacks,
     updateField,
+    upsertEquipment,
     handleSave,
   };
 }
