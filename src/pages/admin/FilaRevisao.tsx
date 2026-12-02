@@ -7,15 +7,21 @@ import { useState } from "react";
 
 export default function FilaRevisao() {
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSizeState] = useState(9);
 
   const { data, isLoading: loading } = useQuery({
-    queryKey: ['profiles-pendentes', page],
-    queryFn: () => profilesApi.getPendentes(page)
+    queryKey: ['profiles-pendentes', page, pageSize],
+    queryFn: () => profilesApi.getPendentes(page, pageSize)
   });
 
   const profiles: UserProfile[] = data?.content || [];
   const totalPages = data?.totalPages || 1;
   const totalElements = data?.totalElements || 0;
+
+  function setPageSize(size: number) {
+    setPage(0);
+    setPageSizeState(size);
+  }
 
   if (loading) return <p className="text-slate-400 text-sm">Carregando...</p>;
 
@@ -92,7 +98,14 @@ export default function FilaRevisao() {
               )}
             </Link>
           ))}
-          <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
+          <Pagination
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            totalItems={totalElements}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
+          />
         </div>
       )}
     </div>

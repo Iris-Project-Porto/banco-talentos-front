@@ -12,6 +12,8 @@ export function RecursosList() {
         clearFilters,
         page,
         setPage,
+        pageSize,
+        setPageSize,
         profiles,
         totalElements,
         totalPages,
@@ -85,6 +87,9 @@ export function RecursosList() {
                                 currentPage={page}
                                 totalPages={totalPages}
                                 onPageChange={setPage}
+                                totalItems={totalElements}
+                                pageSize={pageSize}
+                                onPageSizeChange={setPageSize}
                             />
                         </>
                     )}

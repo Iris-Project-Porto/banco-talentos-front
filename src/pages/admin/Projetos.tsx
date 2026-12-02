@@ -21,6 +21,7 @@ export default function Projetos() {
     const [search, setSearch] = useState("");
     const [statusType, setStatusType] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(PROJECTS_PAGE_SIZE);
 
     const trimmedSearch = search.trim();
     const hasSearch = trimmedSearch.length > 0;
@@ -35,8 +36,8 @@ export default function Projetos() {
     });
 
     const { data: listData, isLoading: loadingList } = useQuery({
-        queryKey: ["projects", "list", statusType, page],
-        queryFn: () => listProjectsSafe(statusType, { page, size: PROJECTS_PAGE_SIZE }),
+        queryKey: ["projects", "list", statusType, page, pageSize],
+        queryFn: () => listProjectsSafe(statusType, { page, size: pageSize }),
         enabled: !hasSearch,
         placeholderData: keepPreviousData,
     });
@@ -50,7 +51,7 @@ export default function Projetos() {
     const listResult = useMemo(() => {
         if (hasSearch) {
             const filtered = filterProjects(catalog, { statusType, search: trimmedSearch });
-            return paginateLocally(filtered, page, PROJECTS_PAGE_SIZE);
+            return paginateLocally(filtered, page, pageSize);
         }
 
         return {
@@ -58,11 +59,17 @@ export default function Projetos() {
             totalPages: listData?.totalPages ?? 1,
             totalElements: listData?.totalElements ?? 0,
         };
-    }, [hasSearch, catalog, statusType, trimmedSearch, page, listData]);
+    }, [hasSearch, catalog, statusType, trimmedSearch, page, pageSize, listData]);
 
     const projects = listResult.content;
     const totalPages = listResult.totalPages;
+    const totalItems = listResult.totalElements;
     const isLoading = hasSearch ? loadingCatalog : loadingList;
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     function openNew() {
         navigate("/admin/projetos/novo");
@@ -134,6 +141,9 @@ export default function Projetos() {
                         currentPage={page}
                         totalPages={totalPages}
                         onPageChange={setPage}
+                        totalItems={totalItems}
+                        pageSize={pageSize}
+                        onPageSizeChange={setPageSize}
                     />
                 </div>
             )}

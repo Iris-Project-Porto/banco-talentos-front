@@ -12,15 +12,21 @@ export function useBancoTalentos() {
     const [area, setArea] = useState("");
 
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(9);
 
     const { data, isLoading: loading } = useQuery({
-        queryKey: ['profiles-ativos', page, skillParam],
-        queryFn: () => profilesApi.getAtivos(page, 20, skillParam)
+        queryKey: ['profiles-ativos', page, pageSize, skillParam],
+        queryFn: () => profilesApi.getAtivos(page, pageSize, skillParam)
     });
 
     const profiles: UserProfile[] = data?.content || [];
     const totalPages = data?.totalPages || 1;
     const totalElements = data?.totalElements || 0;
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     useEffect(() => {
         setPage(0);
@@ -47,7 +53,7 @@ export function useBancoTalentos() {
 
     return {
         search, setSearch, area, setArea, areas, filtered, loading,
-        page, setPage, totalPages, totalElements,
+        page, setPage, pageSize, setPageSize, totalPages, totalElements,
         skillParam, clearSkillFilter
     };
 }

@@ -1,7 +1,7 @@
 import { projectsApi } from "../api/projects.api";
 import type { Project, ProjectsListParams, ProjectsPaginatedResponse } from "../types/types";
 
-export const PROJECTS_PAGE_SIZE = 10;
+export const PROJECTS_PAGE_SIZE = 9;
 export const PROJECTS_CATALOG_PAGE_SIZE = 100;
 const PROJECTS_SORT = "createdAt,desc";
 

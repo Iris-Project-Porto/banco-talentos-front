@@ -3,7 +3,7 @@ import { STATUS_RECURSO_LABELS, type StatusRecurso } from "../types/recurso";
 
 export const FILTER_LABEL_CLS = "block text-xs font-medium text-slate-600 mb-1.5";
 
-export const RECURSOS_PAGE_SIZE = 20;
+export const RECURSOS_PAGE_SIZE = 9;
 
 export const STATUS_RECURSO_FILTER_OPTIONS = [
     { value: "", label: "Selecione" },
