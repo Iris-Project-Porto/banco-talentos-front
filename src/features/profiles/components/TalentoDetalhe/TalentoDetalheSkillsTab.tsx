@@ -38,7 +38,7 @@ export function TalentoDetalheSkillsTab({
     );
 
     return (
-        <div className="flex max-w-3xl flex-col gap-4 pb-24">
+        <div className="flex w-full min-w-0 flex-col gap-4 pb-24">
             <Section title="Avaliação de Hard Skills (Admin)">
                 {skillsError && (
                     <p className="mb-2 text-sm text-red-600">

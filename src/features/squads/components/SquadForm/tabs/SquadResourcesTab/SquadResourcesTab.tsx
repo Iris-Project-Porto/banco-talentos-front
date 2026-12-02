@@ -22,7 +22,6 @@ export function SquadResourcesTab({ onBack }: Props) {
     const [editingRecurso, setEditingRecurso] = useState<Recurso | null>(null);
 
     const existingIds = useMemo(() => recursos.map((r) => r.id), [recursos]);
-
     function handleAddRecursos(selected: Recurso[]) {
         const newRecursos = [...recursos];
         let addedCount = 0;
@@ -53,12 +52,6 @@ export function SquadResourcesTab({ onBack }: Props) {
                     ? "O recurso selecionado já está vinculado à squad."
                     : `${duplicateCount} recursos já estão vinculados à squad.`,
             );
-        } else if (addedCount > 0) {
-            toast.success(
-                addedCount === 1
-                    ? "Recurso adicionado com sucesso."
-                    : `${addedCount} recursos adicionados com sucesso.`,
-            );
         }
     }
 
@@ -72,7 +65,6 @@ export function SquadResourcesTab({ onBack }: Props) {
         const newRecursos = recursos.filter((r) => r.id !== recursoToRemove.id);
         setValue("recursos", newRecursos, { shouldDirty: true });
         setRecursoToRemove(null);
-        toast.success("Recurso removido da squad.");
     }
 
     function handleSaveEditedResource(recurso: Recurso, newJobTitle: string) {
@@ -81,7 +73,6 @@ export function SquadResourcesTab({ onBack }: Props) {
         );
         setValue("recursos", updated, { shouldDirty: true });
         setEditingRecurso(null);
-        toast.success("Cargo do recurso atualizado com sucesso.");
     }
 
     return (

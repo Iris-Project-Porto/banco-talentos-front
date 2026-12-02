@@ -86,6 +86,7 @@ export function useRecursosList() {
     const [filters, setFilters] = useState<ProfileListFilters>(initialFilters);
     const [applied, setApplied] = useState<ProfileListFilters>(initialFilters);
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(RECURSOS_PAGE_SIZE);
 
     useEffect(() => {
         setFilters((prev) => ({ ...prev, statusRecurso: statusParam }));
@@ -133,12 +134,17 @@ export function useRecursosList() {
     }, [allProfiles, applied]);
 
     const totalElements = filteredProfiles.length;
-    const totalPages = Math.max(1, Math.ceil(totalElements / RECURSOS_PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
 
     const pageProfiles = useMemo(() => {
-        const start = page * RECURSOS_PAGE_SIZE;
-        return filteredProfiles.slice(start, start + RECURSOS_PAGE_SIZE);
-    }, [filteredProfiles, page]);
+        const start = page * pageSize;
+        return filteredProfiles.slice(start, start + pageSize);
+    }, [filteredProfiles, page, pageSize]);
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     const replaceFilters = useCallback((next: ProfileListFilters) => {
         setFilters(next);
@@ -184,6 +190,8 @@ export function useRecursosList() {
         clearFilters,
         page,
         setPage,
+        pageSize,
+        setPageSize,
         profiles: pageProfiles,
         totalElements,
         totalPages,

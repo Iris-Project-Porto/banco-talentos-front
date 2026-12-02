@@ -152,24 +152,7 @@ export function useTalentoDetalhe(id: string | undefined) {
     if (!id) return;
 
     const registrationRequired = form.registrationStatus !== "NOT_REQUIRED";
-    // Mesma regra de visibilidade da aba + seções em TalentoDetalheCorporativaTab
-    const projectSectionsVisible =
-      profile?.registrationStatus !== "NOT_REQUIRED" && registrationRequired;
-
-    if (registrationRequired) {
-      if (!form.registrationNumber?.trim()) {
-        toast.error("Informe o Nº da Matrícula.");
-        return;
-      }
-      if (!form.registrationRequestedAt?.trim()) {
-        toast.error("Informe a Data da Solicitação.");
-        return;
-      }
-      if (!form.registrationNotes?.trim()) {
-        toast.error("Informe as Observações da Matrícula.");
-        return;
-      }
-    }
+    const projectSectionsVisible = registrationRequired;
 
     if (projectSectionsVisible) {
       if (!form.contractingArea?.trim()) {

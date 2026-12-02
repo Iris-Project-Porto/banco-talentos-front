@@ -44,6 +44,10 @@ describe("Edição de recurso sem aprovação manual", () => {
         await waitFor(() => expect(saveButton).toBeEnabled());
         expect(screen.getByRole("heading", { name: "Recurso de teste" })).toBeInTheDocument();
 
+        await user.click(screen.getByRole("button", { name: "Informações do Recurso" }));
+        expect(screen.getByText("Matrícula e Status Geral")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Ativar/i })).not.toBeInTheDocument();
+
         await user.click(screen.getByRole("link", { name: "Voltar" }));
         expect(await screen.findByRole("heading", { name: "Recursos" })).toBeInTheDocument();
     });

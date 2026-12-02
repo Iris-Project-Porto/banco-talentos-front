@@ -53,7 +53,7 @@ describe('AdminLayout Component', () => {
         expect(screen.getAllByText('Dashboard').length).toBeGreaterThan(0);
         expect(screen.queryByText('Fila de revisão')).not.toBeInTheDocument();
         expect(screen.getAllByText('Recursos').length).toBeGreaterThan(0);
-        expect(screen.getAllByText('Usuários').length).toBeGreaterThan(0);
+        expect(screen.queryByText('Usuários')).not.toBeInTheDocument();
 
         expect(screen.getAllByText('Vagas').length).toBeGreaterThan(0);
         expect(screen.getAllByText('Skills').length).toBeGreaterThan(0);
