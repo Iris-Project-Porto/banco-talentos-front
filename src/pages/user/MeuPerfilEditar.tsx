@@ -161,7 +161,7 @@ export default function MeuPerfilEditar() {
                             placeholder="Ex: React, Python, Docker..."
                         />
                     </Section>
-                    <Section title="Avaliação de Soft Skills *">
+                    <Section title="Avaliação de Soft Skills">
                         <StackInput
                             value={softSkills}
                             onChange={setSoftSkills}
