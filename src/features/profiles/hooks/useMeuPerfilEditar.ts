@@ -114,7 +114,7 @@ export function useMeuPerfilEditar() {
             queryClient.setQueryData(["meu-perfil"], updated);
             toast.success(
                 isFirstSubmit
-                    ? "Perfil criado e enviado para revisão."
+                    ? "Perfil salvo com sucesso."
                     : "Perfil atualizado com sucesso.",
             );
             navigate("/meu-perfil");
@@ -138,7 +138,7 @@ export function useMeuPerfilEditar() {
         if (hardSkills.length === 0) {
             toast.error("Adicione pelo menos uma hard skill.");
             return;
-        } 
+        }
 
         saveMutation.mutate({
             ...form,

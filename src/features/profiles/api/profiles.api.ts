@@ -5,8 +5,6 @@ export const profilesApi = {
     submitProfile: (data: unknown) => http.post("/v1/profile", data).then((r) => r.data),
     updateMyProfile: (data: unknown) => http.patch("/v1/profile", data).then((r) => r.data),
 
-    getPendentes: (page = 0, size = 20) => http.get(`/v1/admin/profiles/pending?page=${page}&size=${size}`).then((r) => r.data),
-
     getAtivos: (page = 0, size = 20, skill?: string) => {
         const params = new URLSearchParams({ page: String(page), size: String(size) });
         if (skill) params.append("skill", skill);

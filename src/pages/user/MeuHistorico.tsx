@@ -32,9 +32,10 @@ export default function MeuHistorico() {
     ),
     [historico],
   );
-  const totalPages = Math.ceil(historyRows.length / pageSize);
+  const historicoVisivel = historyRows.filter((item) => item.entityType !== "PROFILE_SKILL");
+  const totalPages = Math.ceil(historicoVisivel.length / pageSize);
   const currentPage = Math.min(page, Math.max(totalPages - 1, 0));
-  const pageItems = historyRows.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+  const pageItems = historicoVisivel.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
 
   function setPageSize(size: number) {
     setPage(0);
@@ -75,7 +76,7 @@ export default function MeuHistorico() {
                   </td>
                 </tr>
               )}
-              {!isLoading && !isError && historyRows.length === 0 && (
+              {!isLoading && !isError && historicoVisivel.length === 0 && (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-sm text-gray-500">
                     Nenhum registro de histórico encontrado.
@@ -104,7 +105,7 @@ export default function MeuHistorico() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setPage}
-            totalItems={historyRows.length}
+            totalItems={historicoVisivel.length}
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />

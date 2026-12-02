@@ -27,11 +27,10 @@ export default function Dashboard() {
     <div className="flex flex-col gap-6">
       <PageHeader title="Dashboard" subtitle="Visão geral da central de recursos" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Recursos Disponíveis" value={stats.disponiveisBench} accentColor="#10B981" to="/admin/talentos?statusRecurso=AVAILABLE" />
         <StatCard label="Total de cadastros" value={stats.dashData.total} to="/admin/usuarios" />
         <StatCard label="Perfis ativos" value={stats.dashData.active} accentColor="blue" to="/admin/talentos" />
-        <StatCard label="Aguardando revisão" value={stats.dashData.pending} accentColor={stats.dashData.pending > 0 ? "#D97706" : undefined} to="/admin/fila" />
         <StatCard label="Vagas Ativas" value={vagasAtivas?.totalElements ?? 0} accentColor="#8B5CF6" to="/admin/vagas" />
       </div>
 
