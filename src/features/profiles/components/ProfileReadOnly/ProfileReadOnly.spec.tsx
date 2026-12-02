@@ -33,13 +33,13 @@ describe('ProfileReadOnly Component', () => {
         expect(screen.getByText('Pleno')).toBeInTheDocument();
     });
 
-    it('deve renderizar o cabeçalho, aviso e badge corretamente quando o perfil está PENDENTE', () => {
-        const profilePendente = { ...mockProfileBase, status: 'PENDING', nivel: 'Jr' }; // Ajustado para 'PENDING'
-        render(<ProfileReadOnly profile={profilePendente} />);
+    it.each(['PENDING', 'INACTIVE'])('deve exibir o perfil %s sem prometer revisão ou ativação', (status) => {
+        render(<ProfileReadOnly profile={{ ...mockProfileBase, status, nivel: 'Jr' }} />);
 
-        expect(screen.getByText('Perfil enviado - aguardando revisão do RH')).toBeInTheDocument();
-        expect(screen.getByText('Em análise')).toBeInTheDocument();
-        expect(screen.getByText('O RH irá revisar suas respostas e ativar seu perfil em breve.')).toBeInTheDocument();
+        expect(screen.getByText('Seu perfil na central de recursos')).toBeInTheDocument();
+        expect(screen.getByText('Não ativo')).toBeInTheDocument();
+        expect(screen.queryByText(/revisão|análise|RH irá/i)).not.toBeInTheDocument();
+        expect(screen.queryByText('Ativo')).not.toBeInTheDocument();
     });
 
     it('deve renderizar corretamente os campos básicos de informação (ReadField)', () => {

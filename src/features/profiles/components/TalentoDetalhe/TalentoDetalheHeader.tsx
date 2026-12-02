@@ -5,10 +5,10 @@ import type { ProfileFormState, UserProfile } from "../../types/profile";
 interface Props {
     profile: UserProfile;
     form: ProfileFormState;
-    isPendente: boolean;
 }
 
-export function TalentoDetalheHeader({ profile, form, isPendente }: Props) {
+export function TalentoDetalheHeader({ profile, form }: Props) {
+    const isAtivo = profile.status === "ACTIVE";
     const nivel = form.levelOverride || profile.nivel;
     const ns = nivel ? NIVEL_STYLE[nivel] : null;
     const expLabel =
@@ -45,10 +45,10 @@ export function TalentoDetalheHeader({ profile, form, isPendente }: Props) {
                         )}
                         <span
                             className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                isPendente ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+                                isAtivo ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"
                             }`}
                         >
-                            {isPendente ? "Pendente" : "Ativo"}
+                            {isAtivo ? "Ativo" : "Não ativo"}
                         </span>
                     </div>
                 </div>
