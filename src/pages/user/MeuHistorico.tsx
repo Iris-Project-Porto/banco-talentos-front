@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pagination } from "@/components/ui";
-import HistoryItem from "@/features/historico/components/HistoryItem/HistoryItem";
+import HistoryChangeRow from "@/features/historico/components/HistoryChangeRow/HistoryChangeRow";
 import { useHistorico } from "@/features/historico/hooks/useHistorico";
 import type { AuditOperation } from "@/features/historico/types/historico";
-import type { HistoryOperation } from "@/features/historico/utils/historyChanges";
+import { getHistoryChanges, type HistoryOperation } from "@/features/historico/utils/historyChanges";
 
 const operationLabels: Record<AuditOperation, HistoryOperation> = {
   CREATE: "Criação",
@@ -20,7 +20,19 @@ export default function MeuHistorico() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSizeState] = useState(9);
   const { historico, isLoading, isError } = useHistorico();
-  const historicoVisivel = historico.filter((item) => item.entityType !== "PROFILE_SKILL");
+  const historyRows = useMemo(
+    () => historico.flatMap((item) =>
+      getHistoryChanges(item.oldValue, item.newValue).map((change, changeIndex) => ({
+        id: `${item.id}-${change.label}-${changeIndex}`,
+        operation: operationLabels[item.operation],
+        entityType: entityLabels[item.entityType] ?? item.entityType,
+        date: item.createdAt,
+        change,
+      })),
+    ),
+    [historico],
+  );
+  const historicoVisivel = historyRows.filter((item) => item.entityType !== "PROFILE_SKILL");
   const totalPages = Math.ceil(historicoVisivel.length / pageSize);
   const currentPage = Math.min(page, Math.max(totalPages - 1, 0));
   const pageItems = historicoVisivel.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
@@ -72,14 +84,16 @@ export default function MeuHistorico() {
                 </tr>
               )}
               {!isLoading && !isError && pageItems.map((item) => (
-                <HistoryItem
+                <HistoryChangeRow
                   key={item.id}
-                  id={item.id}
-                  operation={operationLabels[item.operation]}
-                  entityType={entityLabels[item.entityType] ?? item.entityType}
-                  date={item.createdAt}
-                  oldValue={item.oldValue}
-                  newValue={item.newValue}
+                  change={item.change}
+                  operation={item.operation}
+                  entityType={item.entityType}
+                  formattedDate={new Intl.DateTimeFormat("pt-BR", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(item.date))}
+                  date={item.date}
                 />
               ))}
             </tbody>
