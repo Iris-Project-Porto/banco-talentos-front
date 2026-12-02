@@ -199,23 +199,27 @@ export function useTalentoDetalhe(id: string | undefined) {
     draft: EquipmentDraftInput,
     editingId: string | null,
   ) => {
+    const normalizedDraft = {
+      ...draft,
+      notes: draft.notes ?? undefined,
+    };
+
     if (editingId) {
       setEquipments((prev) =>
         prev.map((item) =>
-          item.id === editingId ? { ...item, ...draft } : item,
+          item.id === editingId ? { ...item, ...normalizedDraft } : item,
         ),
       );
       return;
     }
 
-    const tempEquipment = {
+    const tempEquipment: ResourceEquipment = {
       id: `${TEMP_EQUIPMENT_PREFIX}${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
-      ...draft,
-    } as ResourceEquipment;
+      ...normalizedDraft,
+    };
 
     setEquipments((prev) => [...prev, tempEquipment]);
   };
-
   const saveMutation = useMutation({
     mutationFn: async ({
       id,
@@ -250,10 +254,13 @@ export function useTalentoDetalhe(id: string | undefined) {
               item.id,
               equipmentPayload,
             );
-            const resolvedSaved = saved?.id
+            const resolvedSaved: ResourceEquipment = saved?.id
               ? saved
-              : ({ ...item, ...equipmentPayload } as ResourceEquipment);
-            nextEquipments[i] = resolvedSaved;
+              : {
+                ...item,
+                ...equipmentPayload,
+                notes: equipmentPayload.notes ?? undefined,
+              };
             const origIdx = nextInitial.findIndex((orig) => orig.id === item.id);
             if (origIdx >= 0) {
               nextInitial[origIdx] = resolvedSaved;
