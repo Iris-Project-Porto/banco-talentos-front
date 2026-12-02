@@ -1,12 +1,20 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { Button, Input, Select, Badge } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
 import { EQUIPMENT_STATUS_LABELS, EQUIPMENT_STATUS_OPTIONS } from "../../profile";
 import type { EquipmentStatus, ResourceEquipment } from "../../types/profile";
-import { profilesApi } from "../../api/profiles.api";
 import { YesNoRadio } from "./YesNoRadio";
+
+export interface EquipmentDraft {
+    tag: string;
+    hostname: string;
+    assetNumber: string;
+    brandOs: string;
+    processor: string;
+    status: EquipmentStatus;
+    notes: string | null;
+}
 
 const emptyEquipmentForm = {
     tag: "",
@@ -29,51 +37,21 @@ const EQUIPMENT_STATUS_BADGE: Record<EquipmentStatus, "pending" | "info" | "succ
 };
 
 interface Props {
-    profileId: string;
+    equipments: ResourceEquipment[];
+    onSaveEquipment: (draft: EquipmentDraft, editingId: string | null) => void;
     hasClientMachine: boolean;
     onHasClientMachineChange: (value: boolean) => void;
 }
 
-export function ClientMachinesSection({ profileId, hasClientMachine, onHasClientMachineChange }: Props) {
-    const queryClient = useQueryClient();
+export function ClientMachinesSection({
+    equipments,
+    onSaveEquipment,
+    hasClientMachine,
+    onHasClientMachineChange,
+}: Props) {
     const [equipmentForm, setEquipmentForm] = useState(emptyEquipmentForm);
     const [editingEquipmentId, setEditingEquipmentId] = useState<string | null>(null);
     const [showEquipmentForm, setShowEquipmentForm] = useState(false);
-
-    const { data: equipments = [] } = useQuery<ResourceEquipment[]>({
-        queryKey: ["profile-equipments", profileId],
-        queryFn: () => profilesApi.listEquipments(profileId),
-    });
-
-    const saveEquipmentMutation = useMutation({
-        mutationFn: async () => {
-            if (equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()) {
-                throw new Error("NOTES_REQUIRED");
-            }
-            const payload = {
-                ...equipmentForm,
-                notes: equipmentForm.status === "INACTIVE" ? equipmentForm.notes.trim() : null,
-            };
-            if (editingEquipmentId) {
-                return profilesApi.updateEquipment(profileId, editingEquipmentId, payload);
-            }
-            return profilesApi.createEquipment(profileId, payload);
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["profile-equipments", profileId] });
-            setShowEquipmentForm(false);
-            setEditingEquipmentId(null);
-            setEquipmentForm(emptyEquipmentForm);
-            toast.success(editingEquipmentId ? "Máquina atualizada." : "Máquina adicionada.");
-        },
-        onError: (error: Error) => {
-            if (error.message === "NOTES_REQUIRED") {
-                toast.error("Informe a observação quando o status da máquina for Inativo.");
-                return;
-            }
-            toast.error("Não foi possível salvar a máquina.");
-        },
-    });
 
     function openCreateEquipment() {
         setEditingEquipmentId(null);
@@ -93,6 +71,25 @@ export function ClientMachinesSection({ profileId, hasClientMachine, onHasClient
             notes: equipment.notes ?? "",
         });
         setShowEquipmentForm(true);
+    }
+
+    function handleSaveLocal() {
+        if (equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()) {
+            toast.error("Informe a observação quando o status da máquina for Inativo.");
+            return;
+        }
+
+        onSaveEquipment(
+            {
+                ...equipmentForm,
+                notes: equipmentForm.status === "INACTIVE" ? equipmentForm.notes.trim() : null,
+            },
+            editingEquipmentId,
+        );
+
+        setShowEquipmentForm(false);
+        setEditingEquipmentId(null);
+        setEquipmentForm(emptyEquipmentForm);
     }
 
     return (
@@ -215,8 +212,7 @@ export function ClientMachinesSection({ profileId, hasClientMachine, onHasClient
                                 <Button
                                     type="button"
                                     variant="primary"
-                                    loading={saveEquipmentMutation.isPending}
-                                    onClick={() => saveEquipmentMutation.mutate()}
+                                    onClick={handleSaveLocal}
                                 >
                                     {editingEquipmentId ? "Atualizar Máquina" : "Salvar Máquina"}
                                 </Button>
