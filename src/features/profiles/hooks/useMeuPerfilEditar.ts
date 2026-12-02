@@ -125,10 +125,20 @@ export function useMeuPerfilEditar() {
     });
 
     function handleSave() {
-        if (isFirstSubmit && !form.area.trim()) {
+        if (!form.area.trim()) {
             toast.error("Área de atuação é obrigatória.");
             return;
         }
+
+        if (!form.experienceYears.trim()) {
+            toast.error("Anos de experiência é obrigatório.");
+            return;
+        }
+
+        if (hardSkills.length === 0) {
+            toast.error("Adicione pelo menos uma hard skill.");
+            return;
+        } 
 
         saveMutation.mutate({
             ...form,

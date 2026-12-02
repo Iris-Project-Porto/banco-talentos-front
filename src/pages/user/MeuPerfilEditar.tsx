@@ -113,13 +113,13 @@ export default function MeuPerfilEditar() {
                         />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Select
-                                label="Área de atuação"
+                                label="Área de atuação *"
                                 options={[{ value: "", label: "Selecione..." }, ...AREA_OPTIONS]}
                                 value={form.area}
                                 onChange={(e) => updateField("area", e.target.value)}
                             />
                             <Select
-                                label="Anos de experiência"
+                                label="Anos de experiência *"
                                 options={[{ value: "", label: "Selecione..." }, ...EXPERIENCE_OPTIONS]}
                                 value={form.experienceYears}
                                 onChange={(e) => updateField("experienceYears", e.target.value)}
