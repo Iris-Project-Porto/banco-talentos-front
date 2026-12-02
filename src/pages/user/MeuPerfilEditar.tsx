@@ -21,8 +21,6 @@ export default function MeuPerfilEditar() {
         form,
         hardSkills,
         setHardSkills,
-        softSkills,
-        setSoftSkills,
         updateField,
         handleSave,
         loading,
@@ -42,9 +40,6 @@ export default function MeuPerfilEditar() {
     const activeSkills = activeSkillsPage?.content ?? [];
     const hardSkillsList = activeSkills.filter(
         (skill) => skill.type === "HARD",
-    );
-    const softSkillsList = activeSkills.filter(
-        (skill) => skill.type === "SOFT",
     );
 
     if (loading) {
@@ -153,20 +148,12 @@ export default function MeuPerfilEditar() {
                             Não foi possível carregar as skills.
                         </p>
                     )}
-                    <Section title="Avaliação de Hard Skills">
+                    <Section title="Stack Tecnológica *">
                         <StackInput
                             value={hardSkills}
                             onChange={setHardSkills}
                             skills={hardSkillsList}
                             placeholder="Ex: React, Python, Docker..."
-                        />
-                    </Section>
-                    <Section title="Avaliação de Soft Skills">
-                        <StackInput
-                            value={softSkills}
-                            onChange={setSoftSkills}
-                            skills={softSkillsList}
-                            placeholder="Ex: Comunicação Assertiva, Trabalho em equipe e colaboração..."
                         />
                     </Section>
                 </div>
