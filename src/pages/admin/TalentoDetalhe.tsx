@@ -19,10 +19,12 @@ export default function TalentoDetalhe() {
     profile,
     form,
     stacks,
+    equipments,
     saving,
     loading,
     setStacks,
     updateField,
+    upsertEquipment,
     handleSave,
   } = useTalentoDetalhe(id);
 
@@ -80,7 +82,8 @@ export default function TalentoDetalhe() {
 
       {tab === "corporativa" && (
         <TalentoDetalheCorporativaTab
-          profileId={id!}
+          equipments={equipments}
+          onSaveEquipment={upsertEquipment}
           form={form}
           updateField={updateField}
           saving={saving}

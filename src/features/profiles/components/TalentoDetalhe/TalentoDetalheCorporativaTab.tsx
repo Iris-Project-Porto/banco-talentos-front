@@ -1,14 +1,15 @@
 import { FloatingActionButton } from "@/components/ui";
-import type { ProfileFormState } from "../../types/profile";
+import type { ProfileFormState, ResourceEquipment } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
 import { CorporateCard } from "./CorporateCard";
 import { MatriculaStatusFields } from "./MatriculaStatusFields";
-import { ClientMachinesSection } from "./ClientMachinesSection";
+import { ClientMachinesSection, type EquipmentDraft } from "./ClientMachinesSection";
 import { ProjectDataSection } from "./ProjectDataSection";
 import { TechnicalProposalSection } from "./TechnicalProposalSection";
 
 interface Props {
-    profileId: string;
+    equipments: ResourceEquipment[];
+    onSaveEquipment: (draft: EquipmentDraft, editingId: string | null) => void;
     form: ProfileFormState;
     updateField: ProfileFormUpdater;
     saving: boolean;
@@ -16,7 +17,8 @@ interface Props {
 }
 
 export function TalentoDetalheCorporativaTab({
-    profileId,
+    equipments,
+    onSaveEquipment,
     form,
     updateField,
     saving,
@@ -37,7 +39,8 @@ export function TalentoDetalheCorporativaTab({
                 <>
                     <CorporateCard title="Máquina do Cliente">
                         <ClientMachinesSection
-                            profileId={profileId}
+                            equipments={equipments}
+                            onSaveEquipment={onSaveEquipment}
                             hasClientMachine={form.hasClientMachine}
                             onHasClientMachineChange={(v) => updateField("hasClientMachine", v)}
                         />
