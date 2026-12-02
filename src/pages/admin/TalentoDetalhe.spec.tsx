@@ -34,6 +34,7 @@ describe("Edição de recurso sem aprovação manual", () => {
         );
 
         expect(await screen.findByRole("heading", { name: "Recurso de teste" })).toBeInTheDocument();
+        expect(screen.getByText("Disponível")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /Ativar/i })).not.toBeInTheDocument();
         const saveButton = screen.getByRole("button", { name: "Salvar alterações" });
         await user.click(saveButton);
@@ -50,5 +51,30 @@ describe("Edição de recurso sem aprovação manual", () => {
 
         await user.click(screen.getByRole("link", { name: "Voltar" }));
         expect(await screen.findByRole("heading", { name: "Recursos" })).toBeInTheDocument();
+    });
+
+    it("deve exibir a tag Alocado ao lado do nome quando resourceStatus for ALLOCATED", async () => {
+        const profile = {
+            id: "recurso-2",
+            name: "Aldilane Santos Silva",
+            status: "ACTIVE",
+            resourceStatus: "ALLOCATED",
+            registrationStatus: "NOT_REQUIRED",
+        };
+        vi.mocked(profilesApi.getProfileById).mockResolvedValue(profile);
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+        render(
+            <QueryClientProvider client={queryClient}>
+                <MemoryRouter initialEntries={["/admin/talentos/recurso-2"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Routes>
+                        <Route path="/admin/talentos/:id" element={<TalentoDetalhe />} />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>,
+        );
+
+        expect(await screen.findByRole("heading", { name: "Aldilane Santos Silva" })).toBeInTheDocument();
+        expect(screen.getByText("Alocado")).toBeInTheDocument();
     });
 });

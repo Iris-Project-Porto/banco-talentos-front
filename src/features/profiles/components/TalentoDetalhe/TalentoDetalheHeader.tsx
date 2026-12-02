@@ -1,5 +1,5 @@
-import { Avatar } from "@/components/ui";
-import { EXPERIENCE_OPTIONS, NIVEL_STYLE } from "../../profile";
+import { Avatar, Tag } from "@/components/ui";
+import { EXPERIENCE_OPTIONS, NIVEL_STYLE, RESOURCE_STATUS_LABELS } from "../../profile";
 import type { ProfileFormState, UserProfile } from "../../types/profile";
 
 interface Props {
@@ -9,6 +9,10 @@ interface Props {
 
 export function TalentoDetalheHeader({ profile, form }: Props) {
     const isAtivo = profile.status === "ACTIVE";
+    const rawResourceStatus = profile.resourceStatus;
+    const normalizedResourceStatus = rawResourceStatus === "ALLOCATED" ? "ALLOCATED" : "AVAILABLE";
+    const isAllocated = normalizedResourceStatus === "ALLOCATED";
+    const resourceStatusLabel = RESOURCE_STATUS_LABELS[normalizedResourceStatus];
     const nivel = form.levelOverride || profile.nivel;
     const ns = nivel ? NIVEL_STYLE[nivel] : null;
     const expLabel =
@@ -20,12 +24,17 @@ export function TalentoDetalheHeader({ profile, form }: Props) {
             <div className="flex-1 min-w-0 w-full">
                 <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-4">
                     <div>
-                        <h1
-                            className="text-xl font-bold text-gray-900"
-                            style={{ fontFamily: "var(--font-syne)" }}
-                        >
-                            {profile.name}
-                        </h1>
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                            <h1
+                                className="text-xl font-bold text-gray-900"
+                                style={{ fontFamily: "var(--font-syne)" }}
+                            >
+                                {profile.name}
+                            </h1>
+                            <Tag kind={isAllocated ? "status-info" : "status-success"}>
+                                {resourceStatusLabel}
+                            </Tag>
+                        </div>
                         <p className="text-sm text-gray-400">{profile.email}</p>
                         {form.registrationNumber?.trim() && (
                             <p className="mt-0.5 text-sm font-medium text-slate-600">
