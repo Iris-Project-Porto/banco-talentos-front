@@ -148,7 +148,7 @@ export default function MeuPerfilEditar() {
                             Não foi possível carregar as skills.
                         </p>
                     )}
-                    <Section title="Avaliação de Hard Skills">
+                    <Section title="Stack Tecnológica *">
                         <StackInput
                             value={hardSkills}
                             onChange={setHardSkills}
