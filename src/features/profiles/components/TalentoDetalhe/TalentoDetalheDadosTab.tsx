@@ -1,20 +1,18 @@
-import { Button, FloatingActionButton, Input, Select, Section } from "@/components/ui";
+import { FloatingActionButton, Input, Select, Section } from "@/components/ui";
 import { AREA_OPTIONS, EXPERIENCE_OPTIONS, NIVEL_OPTIONS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
-import { ContactAddressFields, type ProfileFormUpdater } from "./ContactAddressFields";
+import type { ProfileFormUpdater } from "./ContactAddressFields";
 
 interface Props {
     form: ProfileFormState;
     updateField: ProfileFormUpdater;
-    isPendente: boolean;
     saving: boolean;
-    onSave: (activate?: boolean) => void;
+    onSave: () => void;
 }
 
 export function TalentoDetalheDadosTab({
     form,
     updateField,
-    isPendente,
     saving,
     onSave,
 }: Props) {
@@ -52,9 +50,6 @@ export function TalentoDetalheDadosTab({
                     />
                 </div>
             </Section>
-            <Section title="Contato e Endereço">
-                <ContactAddressFields form={form} updateField={updateField} />
-            </Section>
             <Section title="Links">
                 <Input
                     label="LinkedIn"
@@ -70,24 +65,10 @@ export function TalentoDetalheDadosTab({
                 />
             </Section>
 
-            {isPendente && (
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                    <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => onSave(false)}
-                        loading={saving}
-                        disabled={saving}
-                    >
-                        {saving ? "Salvando..." : "Salvar alterações"}
-                    </Button>
-                </div>
-            )}
-
             <FloatingActionButton
-                label={isPendente ? "Salvar e Ativar →" : "Salvar alterações"}
+                label="Salvar alterações"
                 loading={saving}
-                onClick={() => onSave(isPendente)}
+                onClick={onSave}
             />
         </div>
     );

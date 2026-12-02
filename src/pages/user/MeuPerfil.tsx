@@ -30,10 +30,10 @@ export default function MeuPerfil() {
           {profile && (
             <span
               className={`mt-1 inline-block px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                isAtivo ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                isAtivo ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"
               }`}
             >
-              {isAtivo ? "Ativo na central de recursos" : "Aguardando revisão"}
+              {isAtivo ? "Ativo na central de recursos" : "Perfil não ativo"}
             </span>
           )}
         </div>
@@ -52,7 +52,7 @@ export default function MeuPerfil() {
         ) : (
           <div className="rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center">
             <p className="mb-4 text-sm text-slate-500">
-              Seu perfil ainda não foi criado. Preencha identificação, skills, contato e links.
+              Seu perfil ainda não foi criado. Preencha identificação, skills e links.
             </p>
             <Link to="/meu-perfil/editar">
               <Button type="button" variant="primary">
