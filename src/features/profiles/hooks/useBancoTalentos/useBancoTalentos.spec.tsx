@@ -24,9 +24,9 @@ const wrapperFactory = () => {
 
 describe('Hook useBancoTalentos', () => {
     const mockAtivos = [
-        { id: '1', name: 'Carlos Ramos', area: 'Backend', allocationStatus: 'Disponível (Bench)', skills: [{ skill: { name: 'Java' } }] },
-        { id: '2', name: 'Ana Costa', area: 'Frontend', allocationStatus: 'Disponível (Bench)', skills: [{ name: 'React' }] },
-        { id: '3', name: 'Rui Santos', area: 'DevOps', allocationStatus: 'Alocado Integral (100%)', skills: [{ name: 'Docker' }] }
+        { id: '1', name: 'Carlos Ramos', area: 'Backend', resourceStatus: 'AVAILABLE', skills: [{ skill: { name: 'Java' } }] },
+        { id: '2', name: 'Ana Costa', area: 'Frontend', resourceStatus: 'AVAILABLE', skills: [{ skill: { name: 'React' } }] },
+        { id: '3', name: 'Rui Santos', area: 'DevOps', resourceStatus: 'ALLOCATED', skills: [{ skill: { name: 'Docker' } }] }
     ];
 
     beforeEach(() => {
