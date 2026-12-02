@@ -13,8 +13,6 @@ import {
     type AuditCategory,
 } from "@/features/historico/utils/adminHistory";
 
-const PAGE_SIZE = 7;
-
 function getListErrorMessage(error: unknown): string {
     if (isAxiosError(error)) {
         if (error.response?.status === 401 || error.response?.status === 403) {
@@ -27,6 +25,7 @@ function getListErrorMessage(error: unknown): string {
 export default function Historico() {
     const [activeTab, setActiveTab] = useState<AuditCategory>("Projetos");
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(9);
     const [search, setSearch] = useState("");
     const [selectedRecord, setSelectedRecord] = useState<AuditSummary | null>(null);
     const { audits, isLoading, isError, error, refetch } = useAuditList();
@@ -44,12 +43,17 @@ export default function Historico() {
             ),
         [audits, activeTab, search],
     );
-    const totalPages = Math.ceil(tabRecords.length / PAGE_SIZE);
+    const totalPages = Math.ceil(tabRecords.length / pageSize);
     const currentPage = Math.min(page, Math.max(totalPages - 1, 0));
     const visibleRecords = tabRecords.slice(
-        currentPage * PAGE_SIZE,
-        currentPage * PAGE_SIZE + PAGE_SIZE,
+        currentPage * pageSize,
+        currentPage * pageSize + pageSize,
     );
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -147,6 +151,9 @@ export default function Historico() {
                             currentPage={currentPage}
                             totalPages={totalPages}
                             onPageChange={setPage}
+                            totalItems={tabRecords.length}
+                            pageSize={pageSize}
+                            onPageSizeChange={setPageSize}
                         />
 
                         {selectedRecord && (

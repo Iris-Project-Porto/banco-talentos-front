@@ -1,12 +1,10 @@
 import { Button, FloatingActionButton, Input, Select, Section } from "@/components/ui";
 import { AREA_OPTIONS, EXPERIENCE_OPTIONS, NIVEL_OPTIONS } from "../../profile";
-import type { ProfileFormState, UserProfile } from "../../types/profile";
+import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
-import { MatriculaStatusFields } from "./MatriculaStatusFields";
 
 interface Props {
     form: ProfileFormState;
-    profile: UserProfile;
     updateField: ProfileFormUpdater;
     isPendente: boolean;
     saving: boolean;
@@ -15,21 +13,13 @@ interface Props {
 
 export function TalentoDetalheDadosTab({
     form,
-    profile,
     updateField,
     isPendente,
     saving,
     onSave,
 }: Props) {
     return (
-        <div className="flex max-w-3xl flex-col gap-4 pb-24">
-            <Section title="Matrícula e Status Geral">
-                <MatriculaStatusFields
-                    form={form}
-                    resourceStatus={profile.resourceStatus}
-                    updateField={updateField}
-                />
-            </Section>
+        <div className="flex w-full min-w-0 flex-col gap-4 pb-24">
             <Section title="Override de nível">
                 <Select
                     value={form.levelOverride}

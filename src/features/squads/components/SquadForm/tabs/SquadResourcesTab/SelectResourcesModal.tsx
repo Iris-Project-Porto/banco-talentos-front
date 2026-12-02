@@ -15,8 +15,6 @@ interface Props {
     existingIds?: string[];
 }
 
-const PAGE_SIZE = 7;
-
 export function SelectResourcesModal({
     onClose,
     onConfirm,
@@ -26,6 +24,7 @@ export function SelectResourcesModal({
     const [search, setSearch] = useState("");
     const [selectedRecursos, setSelectedRecursos] = useState<Recurso[]>(initialSelected);
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(9);
 
     const { data, isLoading } = useQuery({
         queryKey: ["profiles", "active", "modal-selection"],
@@ -76,11 +75,16 @@ export function SelectResourcesModal({
         );
     }, [sortedRecursos, search]);
 
-    const totalPages = Math.max(1, Math.ceil(filteredRecursos.length / PAGE_SIZE));
+    const totalPages = Math.max(1, Math.ceil(filteredRecursos.length / pageSize));
     const visibleRecursos = useMemo(() => {
-        const start = page * PAGE_SIZE;
-        return filteredRecursos.slice(start, start + PAGE_SIZE);
-    }, [filteredRecursos, page]);
+        const start = page * pageSize;
+        return filteredRecursos.slice(start, start + pageSize);
+    }, [filteredRecursos, page, pageSize]);
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     function handleSearchChange(value: string) {
         setSearch(value);
@@ -210,11 +214,14 @@ export function SelectResourcesModal({
                         )}
                     </div>
 
-                    {!isLoading && totalPages > 1 && (
+                    {!isLoading && (
                         <Pagination
                             currentPage={page}
                             totalPages={totalPages}
                             onPageChange={setPage}
+                            totalItems={filteredRecursos.length}
+                            pageSize={pageSize}
+                            onPageSizeChange={setPageSize}
                             className="shrink-0"
                         />
                     )}
