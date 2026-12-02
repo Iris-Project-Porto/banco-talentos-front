@@ -13,19 +13,23 @@ interface Props {
     initialSelected?: Squad[];
 }
 
-const PAGE_SIZE = 7;
-
 export function SelectSquadsModal({  onClose, onConfirm,  initialSelected = [] }: Props) {
     const [search, setSearch] = useState("");
     const [selectedSquads, setSelectedSquads] = useState<Squad[]>(initialSelected);
     const [page, setPage] = useState(0);
+    const [pageSize, setPageSizeState] = useState(9);
     const { data } = useQuery({
-        queryKey: ['squads', 'ACTIVE', page, PAGE_SIZE, search],
-        queryFn: () => squadsApi.getActive({ page, size: PAGE_SIZE, search }),
+        queryKey: ['squads', 'ACTIVE', page, pageSize, search],
+        queryFn: () => squadsApi.getActive({ page, size: pageSize, search }),
         placeholderData: keepPreviousData,
     });
     const squads = data?.content || [];
     const totalPages = data?.totalPages ?? 1;
+
+    function setPageSize(size: number) {
+        setPage(0);
+        setPageSizeState(size);
+    }
 
     function handleSearchChange(value: string) {
         setSearch(value);
@@ -116,6 +120,9 @@ export function SelectSquadsModal({  onClose, onConfirm,  initialSelected = [] }
                         currentPage={page}
                         totalPages={totalPages}
                         onPageChange={setPage}
+                        totalItems={data?.totalElements ?? 0}
+                        pageSize={pageSize}
+                        onPageSizeChange={setPageSize}
                         className="shrink-0"
                     />
                 </div>

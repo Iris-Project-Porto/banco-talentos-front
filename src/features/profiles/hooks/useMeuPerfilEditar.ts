@@ -63,7 +63,6 @@ export function useMeuPerfilEditar() {
     const { user, markProfileCreated } = useAuth();
     const [form, setForm] = useState<MeuPerfilEditForm>(EMPTY_FORM);
     const [hardSkills, setHardSkills] = useState<StackItem[]>([]);
-    const [softSkills, setSoftSkills] = useState<StackItem[]>([]);
 
     const {
         data: profile,
@@ -95,11 +94,6 @@ export function useMeuPerfilEditar() {
         setHardSkills(
             skills
                 .filter((skill) => skill.type !== "SOFT")
-                .map(({ name, level }) => ({ name, level })),
-        );
-        setSoftSkills(
-            skills
-                .filter((skill) => skill.type === "SOFT")
                 .map(({ name, level }) => ({ name, level })),
         );
     }, [profile]);
@@ -150,7 +144,6 @@ export function useMeuPerfilEditar() {
             ...form,
             experienceYears: form.experienceYears ? Number(form.experienceYears) : null,
             skills: hardSkills.map((s) => ({ name: s.name, type: "HARD", proficiencyLevel: s.level })),
-            softSkills: softSkills.map((s) => ({ name: s.name, type: "SOFT", proficiencyLevel: s.level })),
         });
     }
 
@@ -159,8 +152,6 @@ export function useMeuPerfilEditar() {
         form,
         hardSkills,
         setHardSkills,
-        softSkills,
-        setSoftSkills,
         updateField,
         handleSave,
         loading: user?.hasProfile === true && isLoading,

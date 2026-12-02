@@ -5,8 +5,6 @@ import { useHistorico } from "@/features/historico/hooks/useHistorico";
 import type { AuditOperation } from "@/features/historico/types/historico";
 import type { HistoryOperation } from "@/features/historico/utils/historyChanges";
 
-const PAGE_SIZE = 7;
-
 const operationLabels: Record<AuditOperation, HistoryOperation> = {
   CREATE: "Criação",
   UPDATE: "Atualização",
@@ -20,10 +18,16 @@ const entityLabels: Record<string, string> = {
 
 export default function MeuHistorico() {
   const [page, setPage] = useState(0);
+  const [pageSize, setPageSizeState] = useState(9);
   const { historico, isLoading, isError } = useHistorico();
-  const totalPages = Math.ceil(historico.length / PAGE_SIZE);
+  const totalPages = Math.ceil(historico.length / pageSize);
   const currentPage = Math.min(page, Math.max(totalPages - 1, 0));
-  const pageItems = historico.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
+  const pageItems = historico.slice(currentPage * pageSize, (currentPage + 1) * pageSize);
+
+  function setPageSize(size: number) {
+    setPage(0);
+    setPageSizeState(size);
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,6 +90,9 @@ export default function MeuHistorico() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setPage}
+            totalItems={historico.length}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
           />
         )}
       </div>
