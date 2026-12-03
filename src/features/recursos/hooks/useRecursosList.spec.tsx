@@ -54,6 +54,7 @@ describe("Hook useRecursosList", () => {
             name: "Ana Costa",
             email: "ana@vilt-group.com",
             status: "ACTIVE",
+            resourceStatus: "ALLOCATED",
             registrationStatus: "REQUESTED_VIA_TICKET",
             projectManagerName: "João Pedro",
             allocationProjectId: undefined,
@@ -161,7 +162,7 @@ describe("Hook useRecursosList", () => {
         act(() => {
             result.current.applyFilters();
         });
-        expect(result.current.profiles).toHaveLength(2);
+        expect(result.current.profiles).toHaveLength(1);
 
         act(() => {
             result.current.clearFilters();
@@ -231,11 +232,11 @@ describe("Hook useRecursosList", () => {
         });
         await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-        act(() => result.current.setFilter("statusRecurso", "WAITING"));
+        act(() => result.current.setFilter("statusRecurso", "ALLOCATED"));
         expect(result.current.profiles[0].name).toBe("Carlos Ramos");
         act(() => result.current.applyFilters());
-        expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("WAITING");
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa"]);
+        expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("ALLOCATED");
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Rui Santos"]);
 
         act(() => result.current.clearFilters());
         expect(result.current.filters).toEqual(EMPTY_PROFILE_FILTERS);

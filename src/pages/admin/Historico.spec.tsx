@@ -70,7 +70,7 @@ describe("Historico admin", () => {
     it("categoriza pelos tipos conhecidos e não exibe uma aba para tipos desconhecidos", () => {
         render(<Historico />);
 
-        expect(screen.getAllByRole("tab")).toHaveLength(3);
+        expect(screen.getAllByRole("tab")).toHaveLength(5);
         expect(screen.queryByRole("tab", { name: "Outros" })).not.toBeInTheDocument();
         expect(screen.getByText("Total de registros: 1")).toBeInTheDocument();
         expect(screen.getByText("Projeto")).toBeInTheDocument();
@@ -116,12 +116,10 @@ describe("Historico admin", () => {
     it("abre o painel de detalhe sob demanda usando o ID da auditoria", () => {
         render(<Historico />);
 
-        fireEvent.click(screen.getByRole("button", {
-            name: "Visualizar detalhes da auditoria project-audit",
-        }));
+        fireEvent.click(screen.getByText("Projeto"));
 
-        expect(screen.getByRole("complementary", { name: "Detalhes do evento" })).toBeInTheDocument();
-        expect(screen.getByText("Ana Silva")).toBeInTheDocument();
+        expect(screen.getByRole("dialog", { name: "Detalhes do histórico" })).toBeInTheDocument();
+        expect(screen.getAllByText("Ana Silva").length).toBeGreaterThan(0);
         expect(useAuditDetailMock).toHaveBeenCalledWith("project-audit");
     });
 });

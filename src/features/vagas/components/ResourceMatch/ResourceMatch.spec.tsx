@@ -77,7 +77,7 @@ describe("MatchResources Component", () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText("Ranking de Recursos")).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: /Avançar para Alocação/i })).toBeInTheDocument();
         });
 
         expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument();

@@ -55,7 +55,7 @@ describe('SkillsSection Component', () => {
     it('deve permitir adicionar uma nova skill ao clicar no botão', () => {
         renderSection();
 
-        const addButton = screen.getByRole('button', { name: 'Selecionar Skill' });
+        const addButton = screen.getByRole('button', { name: '+ Adicionar Skill' });
         fireEvent.click(addButton);
 
         expect(screen.queryByText('Nenhuma skill adicionada para esta vaga.')).not.toBeInTheDocument();
@@ -93,7 +93,7 @@ describe('Máscara e total dos pesos', () => {
 
     it('permite limpar o peso e aceita apenas inteiros de 1 a 100', () => {
         renderSection();
-        fireEvent.click(screen.getByRole('button', { name: 'Selecionar Skill' }));
+        fireEvent.click(screen.getByRole('button', { name: '+ Adicionar Skill' }));
         const input = screen.getByRole('textbox', { name: 'Peso da skill 1' });
         expect(input).toHaveValue('1');
         fireEvent.change(input, { target: { value: '' } });
@@ -114,23 +114,22 @@ describe('Máscara e total dos pesos', () => {
             { name: 'Node', importanceWeight: 50, type: 'DESIRABLE', minLevel: 'BASIC' },
         ] } });
         const weight = screen.getByRole('textbox', { name: 'Peso da skill 2' });
-        const selectSkill = screen.getByRole('button', { name: 'Selecionar Skill' });
-        expect(selectSkill).toBeDisabled();
-        expect(screen.getByRole('button', { name: '+ Adicionar Skill' })).toBeDisabled();
+        const addSkill = screen.getByRole('button', { name: '+ Adicionar Skill' });
+        expect(addSkill).toBeDisabled();
         fireEvent.change(weight, { target: { value: '51' } });
         expect(weight).toHaveValue('50');
         fireEvent.change(weight, { target: { value: '40' } });
         expect(weight).toHaveValue('40');
-        expect(selectSkill).toBeEnabled();
-        fireEvent.click(selectSkill);
+        expect(addSkill).toBeEnabled();
+        fireEvent.click(addSkill);
         const thirdWeight = screen.getByRole('textbox', { name: 'Peso da skill 3' });
         fireEvent.change(thirdWeight, { target: { value: '50' } });
         expect(thirdWeight).toHaveValue('1');
         fireEvent.change(thirdWeight, { target: { value: '10' } });
         expect(thirdWeight).toHaveValue('10');
-        expect(selectSkill).toBeDisabled();
+        expect(addSkill).toBeDisabled();
         fireEvent.click(screen.getAllByTitle('Excluir')[0]);
-        expect(selectSkill).toBeEnabled();
+        expect(addSkill).toBeEnabled();
         expect(screen.getByText(/Total dos pesos: 50%/)).toBeInTheDocument();
     });
 });
