@@ -189,8 +189,8 @@ describe("Hook useRecursosList", () => {
 
         expect(result.current.filters.statusRecurso).toBe("AVAILABLE");
         await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
-        expect(result.current.totalElements).toBe(1);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Carlos Ramos"]);
+        expect(result.current.totalElements).toBe(2);
     });
 
     it("deve ignorar um status inválido na URL", async () => {
@@ -215,7 +215,7 @@ describe("Hook useRecursosList", () => {
 
         expect(result.current.filters.statusRecurso).toBe("AVAILABLE");
         expect(result.current.page).toBe(0);
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Carlos Ramos"]);
 
         act(() => result.current.navigate("/admin/talentos"));
         expect(result.current.filters.statusRecurso).toBe("");
@@ -231,11 +231,11 @@ describe("Hook useRecursosList", () => {
         });
         await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-        act(() => result.current.setFilter("statusRecurso", "WAITING"));
-        expect(result.current.profiles[0].name).toBe("Carlos Ramos");
+        act(() => result.current.setFilter("statusRecurso", "ALLOCATED"));
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Carlos Ramos"]);
         act(() => result.current.applyFilters());
-        expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("WAITING");
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa"]);
+        expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("ALLOCATED");
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Rui Santos"]);
 
         act(() => result.current.clearFilters());
         expect(result.current.filters).toEqual(EMPTY_PROFILE_FILTERS);

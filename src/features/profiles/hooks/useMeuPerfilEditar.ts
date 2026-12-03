@@ -9,6 +9,7 @@ import { profilesApi } from "../api/profiles.api";
 import type { ProfileSkill, UserProfile } from "../types/profile";
 import { formatCep, formatEmail, formatTelephone } from "@/utils/masks";
 import { needsFirstProfileSubmit } from "../utils/profileUtils";
+import { validateMyProfile, type MyProfileErrors } from "../validations/profileForms";
 
 export interface MeuPerfilEditForm {
     photoUrl: string;
@@ -63,6 +64,8 @@ export function useMeuPerfilEditar() {
     const { user, markProfileCreated } = useAuth();
     const [form, setForm] = useState<MeuPerfilEditForm>(EMPTY_FORM);
     const [hardSkills, setHardSkills] = useState<StackItem[]>([]);
+    const [submitted, setSubmitted] = useState(false);
+    const errors = submitted ? validateMyProfile(form, hardSkills.length) : {};
 
     const {
         data: profile,
@@ -125,20 +128,10 @@ export function useMeuPerfilEditar() {
     });
 
     function handleSave() {
-        if (!form.area.trim()) {
-            toast.error("Área de atuação é obrigatória.");
-            return;
-        }
-
-        if (!form.experienceYears.trim()) {
-            toast.error("Anos de experiência é obrigatório.");
-            return;
-        }
-
-        if (hardSkills.length === 0) {
-            toast.error("Adicione pelo menos uma hard skill.");
-            return;
-        }
+        const validationErrors = validateMyProfile(form, hardSkills.length);
+        setSubmitted(true);
+        const firstError = Object.keys(validationErrors)[0] as keyof MyProfileErrors | undefined;
+        if (firstError) return firstError;
 
         saveMutation.mutate({
             ...form,
@@ -148,6 +141,7 @@ export function useMeuPerfilEditar() {
     }
 
     return {
+        errors,
         profile: profile ?? null,
         form,
         hardSkills,

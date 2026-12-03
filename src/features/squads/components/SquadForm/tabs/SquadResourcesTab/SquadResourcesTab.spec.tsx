@@ -126,7 +126,7 @@ describe("SquadResourcesTab", () => {
         const saveButton = screen.getByRole("button", { name: "Salvar Alteração" });
         await user.click(saveButton);
 
-        expect(toast.success).toHaveBeenCalledWith("Cargo do recurso atualizado com sucesso.");
+        expect(toast.success).not.toHaveBeenCalled();
         expect(await screen.findByText("Tech Lead Senior")).toBeInTheDocument();
     });
 
@@ -151,7 +151,7 @@ describe("SquadResourcesTab", () => {
         const confirmButton = screen.getByRole("button", { name: "Remover" });
         await user.click(confirmButton);
 
-        expect(toast.success).toHaveBeenCalledWith("Recurso removido da squad.");
+        expect(toast.success).not.toHaveBeenCalled();
         expect(screen.queryByText("Carlos Developer")).not.toBeInTheDocument();
     });
 

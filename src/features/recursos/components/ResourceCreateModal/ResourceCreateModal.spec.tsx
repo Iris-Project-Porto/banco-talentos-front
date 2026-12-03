@@ -1,9 +1,13 @@
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ResourceCreateModal } from "./ResourceCreateModal";
 import { authApi } from "@/features/auth/api/auth.api";
+
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 vi.mock("@/features/auth/api/auth.api", () => ({
     authApi: {
@@ -63,11 +67,15 @@ describe("Componente ResourceCreateModal", () => {
     });
 
     it("deve exibir erros de validação ao submeter formulário vazio", async () => {
-        renderModal();
+        const onSave = vi.fn();
+        renderModal({ onSave });
+        expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
 
         await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
         expect(await screen.findByText("Nome é obrigatório")).toBeInTheDocument();
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+        expect(onSave).not.toHaveBeenCalled();
         expect(screen.getByText("E-mail é obrigatório")).toBeInTheDocument();
         expect(screen.getAllByText("Selecione o grupo").length).toBeGreaterThanOrEqual(1);
     });

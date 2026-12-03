@@ -1,8 +1,12 @@
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { VagaWizard } from './VagaWizard';
 import { vagasApi } from '../../api/vagas.api';
+
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 vi.mock('../../api/vagas.api', () => ({
     vagasApi: {
@@ -122,7 +126,8 @@ describe('Componente VagaWizard', () => {
     });
 
     it('deve exibir erros de validação do Zod ao submeter campos obrigatórios vazios', async () => {
-        renderWithClient(<VagaWizard initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+        const onSave = vi.fn();
+        renderWithClient(<VagaWizard initial={{ title: "   ", vacancyCode: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
 
         await waitFor(() => {
             expect(screen.queryAllByText('Carregando...')).toHaveLength(0);
@@ -133,6 +138,8 @@ describe('Componente VagaWizard', () => {
 
         await waitFor(() => {
             expect(screen.getByText('Código da vaga é obrigatório')).toBeInTheDocument();
+            expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+            expect(onSave).not.toHaveBeenCalled();
             expect(screen.getByText('Título da vaga é obrigatório')).toBeInTheDocument();
             expect(screen.getByText('Selecione o projeto')).toBeInTheDocument();
             expect(screen.getByText('Selecione a squad')).toBeInTheDocument();

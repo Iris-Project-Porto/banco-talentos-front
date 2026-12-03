@@ -81,7 +81,7 @@ describe("MatchResources Component", () => {
         });
 
         expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument();
-        const proceedButton = screen.getByRole("button", { name: /Avançar para Alocação/i });
+        const proceedButton = await screen.findByRole("button", { name: /Avançar para Alocação/i });
         expect(proceedButton).toBeDisabled();
         expect(screen.getByText("Nenhum recurso selecionado para alocação")).toBeInTheDocument();
     });

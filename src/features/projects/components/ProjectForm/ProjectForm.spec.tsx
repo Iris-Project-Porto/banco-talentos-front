@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import userEvent from "@testing-library/user-event";
 import { ProjectForm } from "./ProjectForm";
+
+vi.mock("react-hot-toast", () => ({ default: vi.fn() }));
 
 describe("Componente ProjectForm", () => {
     it("deve renderizar a página de cadastro quando não houver ID inicial", () => {
@@ -34,7 +38,7 @@ describe("Componente ProjectForm", () => {
         );
 
         expect(screen.getByText("Editar Projeto")).toBeInTheDocument();
-        expect(screen.getByText("STATUS")).toBeInTheDocument();
+        expect(screen.getByText("STATUS *")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeInTheDocument();
     });
 
@@ -47,10 +51,36 @@ describe("Componente ProjectForm", () => {
         expect(handleCancel).toHaveBeenCalledOnce();
     });
 
-    it("deve manter o botão de salvar desabilitado enquanto os campos obrigatórios estiverem vazios", () => {
-        render(<ProjectForm initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+    it("deve permitir salvar vazio, abrir a aba com erros e impedir o cadastro até corrigir", async () => {
+        const onSave = vi.fn();
+        const user = userEvent.setup();
+        render(<ProjectForm initial={{}} saving={false} onSave={onSave} onCancel={vi.fn()} />);
 
-        expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Salvar" })).toBeEnabled();
+        await user.click(screen.getByRole("button", { name: "Squads Participantes" }));
+        await user.click(screen.getByRole("button", { name: "Salvar" }));
+        expect(await screen.findByText("Nome do projeto é obrigatório")).toBeVisible();
+        expect(screen.getByText("Descrição é obrigatória")).toBeVisible();
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+        expect(onSave).not.toHaveBeenCalled();
+        const name = screen.getByLabelText("NOME DO PROJETO *");
+        await waitFor(() => expect(name).toHaveFocus());
+        await user.type(name, "Novo projeto");
+        expect(screen.queryByText("Nome do projeto é obrigatório")).not.toBeInTheDocument();
+        expect(screen.getByText("Descrição é obrigatória")).toBeVisible();
+        await user.type(screen.getByLabelText("DESCRIÇÃO *"), "Descrição do projeto");
+        await user.click(screen.getByRole("button", { name: "Salvar" }));
+        expect(onSave).toHaveBeenCalledOnce();
+    });
+
+    it("deve executar a mesma validação ao submeter pelo formulário", async () => {
+        const onSave = vi.fn();
+        const { container } = render(<ProjectForm initial={{}} saving={false} onSave={onSave} onCancel={vi.fn()} />);
+        expect(container.querySelector("form")).toHaveAttribute("novalidate");
+        fireEvent.submit(container.querySelector("form")!);
+        expect(await screen.findByText("Nome do projeto é obrigatório")).toBeVisible();
+        expect(screen.getByText("Descrição é obrigatória")).toBeVisible();
+        expect(onSave).not.toHaveBeenCalled();
     });
 
     it("deve habilitar o botão de salvar quando os campos obrigatórios estiverem preenchidos", async () => {
