@@ -229,7 +229,7 @@ export function AllocationStep({
         ? MODALITY_MAP[vaga.modality] || vaga.modality
         : "—";
 
-    const count = selectedMatches.length;
+    const count = availableMatches.length;
 
     return (
         <div className="flex flex-col gap-6">
@@ -316,7 +316,7 @@ export function AllocationStep({
                     </div>
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        {sortedMatches.map((match, index) => {
+                        {availableMatches.map((match, index) => {
                             const item = allocations[match.id] || getDefaultAllocation(match);
                             const isSelected = effectiveSelectedId === match.id;
                             const isAllocated = isResourceAllocated(match.availability);
