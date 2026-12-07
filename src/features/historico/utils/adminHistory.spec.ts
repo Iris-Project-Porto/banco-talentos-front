@@ -28,7 +28,8 @@ describe("getAuditCategory", () => {
     it.each([
         ["PROJECT", "Projetos"],
         ["SQUAD", "Squads"],
-        ["JOB_POSTING", "Recursos"],
+        ["JOB_POSTING", "Vagas"],
+        ["SKILL", "Skills"],
         ["PROFILE", "Recursos"],
         ["PROFILE_SKILL", "Recursos"],
         ["RESOURCE_EQUIPMENT", "Recursos"],

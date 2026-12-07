@@ -60,24 +60,14 @@ export default function Dashboard() {
           </Card>
 
           <Card>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500 mb-4">Situação Geral</p>
-            <div className="flex flex-col gap-4">
-              {[
-                { label: "Disponível", value: stats.recursosDisponiveis, color: "#10B981" },
-                { label: "Em Projetos", value: stats.recursosAlocados, color: "#3B82F6" },
-              ].map(({ label, value, color }) => (
-                <div key={label} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: color }} />
-                    <span className="text-sm text-slate-600">{label}</span>
-                  </div>
-                  <span className="text-sm font-semibold text-slate-800">{value}</span>
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500 mb-4">Por Nível</p>
+            <div className="flex flex-col gap-3">
+              {NIVEL_ROWS.map(({ label, key, variant }) => (
+                <div key={key} className="flex items-center justify-between">
+                  <Badge variant={variant}>{label}</Badge>
+                  <span className="text-sm font-semibold text-slate-800">{stats.nivelCalculado[key]}</span>
                 </div>
               ))}
-              <div className="border-t border-slate-100 pt-3 flex items-center justify-between">
-                <span className="text-xs text-slate-400">Total de perfis</span>
-                <span className="text-sm font-bold text-slate-800">{allProfilesLength}</span>
-              </div>
             </div>
           </Card>
         </div>
@@ -88,46 +78,32 @@ export default function Dashboard() {
         <div className="flex-1 h-px bg-slate-200" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="col-span-1 lg:col-span-2">
-          <div className="flex flex-col mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">Top Skills por Proficiência</p>
-            <p className="text-[11px] text-slate-400 mt-0.5">Clique em uma skill para filtrar os recursos correspondentes na central de recursos</p>
-          </div>
-          <div className="flex flex-col gap-2.5">
-            {stats.skillsToRender.length === 0 && <p className="text-sm text-slate-400">Nenhuma skill ainda.</p>}
-            {stats.skillsToRender.map(({ name, score }) => (
-              <div
-                key={name}
-                className="flex items-center gap-3 cursor-pointer group hover:bg-pink/5 p-1.5 -mx-1.5 rounded-lg transition-colors"
-                onClick={() => navigate(`/admin/talentos?skill=${encodeURIComponent(name)}`)}
-                title={`Filtrar talentos pela skill: ${name}`}
-              >
-                <div className="w-40 flex items-center justify-between pr-2">
-                  <span className="truncate text-sm text-slate-700 font-mono group-hover:text-pink transition-colors">{name}</span>
-                  <Search className="w-3.5 h-3.5 text-pink opacity-0 -translate-x-2 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300" />
-                </div>
-                <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div className="h-full rounded-full bg-pink" style={{ width: `${(score / stats.maxSkill) * 100}%` }} />
-                </div>
-                <span className="text-xs w-8 text-right text-slate-400 group-hover:text-pink transition-colors">{Math.round(score)}</span>
+      <Card className="w-full">
+        <div className="flex flex-col mb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500">Top Skills por Proficiência</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">Clique em uma skill para filtrar os recursos correspondentes na central de recursos</p>
+        </div>
+        <div className="flex flex-col gap-2.5">
+          {stats.skillsToRender.length === 0 && <p className="text-sm text-slate-400">Nenhuma skill ainda.</p>}
+          {stats.skillsToRender.map(({ name, score }) => (
+            <div
+              key={name}
+              className="flex items-center gap-3 cursor-pointer group hover:bg-pink/5 p-1.5 -mx-1.5 rounded-lg transition-colors"
+              onClick={() => navigate(`/admin/talentos?skill=${encodeURIComponent(name)}`)}
+              title={`Filtrar talentos pela skill: ${name}`}
+            >
+              <div className="w-40 flex items-center justify-between pr-2">
+                <span className="truncate text-sm text-slate-700 font-mono group-hover:text-pink transition-colors">{name}</span>
+                <Search className="w-3.5 h-3.5 text-pink opacity-0 -translate-x-2 group-hover:translate-x-0 group-hover:opacity-100 transition-all duration-300" />
               </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card>
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-slate-500 mb-4">Por Nível</p>
-          <div className="flex flex-col gap-3">
-            {NIVEL_ROWS.map(({ label, key, variant }) => (
-              <div key={key} className="flex items-center justify-between">
-                <Badge variant={variant}>{label}</Badge>
-                <span className="text-sm font-semibold text-slate-800">{stats.nivelCalculado[key]}</span>
+              <div className="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-full rounded-full bg-pink" style={{ width: `${(score / stats.maxSkill) * 100}%` }} />
               </div>
-            ))}
-          </div>
-        </Card>
-      </div>
+              <span className="text-xs w-8 text-right text-slate-400 group-hover:text-pink transition-colors">{Math.round(score)}</span>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }

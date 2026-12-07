@@ -54,6 +54,7 @@ describe("Hook useRecursosList", () => {
             name: "Ana Costa",
             email: "ana@vilt-group.com",
             status: "ACTIVE",
+            resourceStatus: "ALLOCATED",
             registrationStatus: "REQUESTED_VIA_TICKET",
             projectManagerName: "João Pedro",
             allocationProjectId: undefined,
@@ -161,7 +162,7 @@ describe("Hook useRecursosList", () => {
         act(() => {
             result.current.applyFilters();
         });
-        expect(result.current.profiles).toHaveLength(2);
+        expect(result.current.profiles).toHaveLength(1);
 
         act(() => {
             result.current.clearFilters();
@@ -189,8 +190,8 @@ describe("Hook useRecursosList", () => {
 
         expect(result.current.filters.statusRecurso).toBe("AVAILABLE");
         await waitFor(() => expect(result.current.isLoading).toBe(false));
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Carlos Ramos"]);
-        expect(result.current.totalElements).toBe(2);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
+        expect(result.current.totalElements).toBe(1);
     });
 
     it("deve ignorar um status inválido na URL", async () => {
@@ -215,7 +216,7 @@ describe("Hook useRecursosList", () => {
 
         expect(result.current.filters.statusRecurso).toBe("AVAILABLE");
         expect(result.current.page).toBe(0);
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Carlos Ramos"]);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
 
         act(() => result.current.navigate("/admin/talentos"));
         expect(result.current.filters.statusRecurso).toBe("");
@@ -232,10 +233,10 @@ describe("Hook useRecursosList", () => {
         await waitFor(() => expect(result.current.isLoading).toBe(false));
 
         act(() => result.current.setFilter("statusRecurso", "ALLOCATED"));
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Carlos Ramos"]);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
         act(() => result.current.applyFilters());
         expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("ALLOCATED");
-        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Rui Santos"]);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Rui Santos"]);
 
         act(() => result.current.clearFilters());
         expect(result.current.filters).toEqual(EMPTY_PROFILE_FILTERS);

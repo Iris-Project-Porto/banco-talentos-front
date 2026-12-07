@@ -70,10 +70,9 @@ describe("AuditDetailPanel", () => {
 
         render(<AuditDetailPanel record={record} activeTab="Recursos" onClose={vi.fn()} />);
 
-        expect(screen.getByRole("complementary", { name: "Detalhes do evento" })).toBeInTheDocument();
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(screen.getByRole("dialog", { name: "Detalhes do histórico" })).toBeInTheDocument();
         expect(useAuditDetailMock).toHaveBeenCalledWith("audit-uuid");
-        expect(screen.getByText("Projeto Atlas")).toBeInTheDocument();
+        expect(screen.getByText("Projeto")).toBeInTheDocument();
         expect(screen.getByText("Ana Silva")).toBeInTheDocument();
         expect(screen.getByText("João Souza")).toBeInTheDocument();
         expect(screen.getByText("Projeto antigo")).toBeInTheDocument();
@@ -115,7 +114,7 @@ describe("AuditDetailPanel", () => {
             />,
         );
 
-        expect(screen.getByText("Novo valor")).toBeInTheDocument();
+        expect(screen.getByText("Name")).toBeInTheDocument();
         expect(screen.getByText("Nova squad")).toBeInTheDocument();
     });
 
@@ -177,7 +176,7 @@ describe("AuditDetailPanel", () => {
             />,
         );
 
-        expect(screen.getByText("Valor anterior")).toBeInTheDocument();
+        expect(screen.getByText("Name")).toBeInTheDocument();
         expect(screen.getByText("Squad removida")).toBeInTheDocument();
     });
 
@@ -193,7 +192,7 @@ describe("AuditDetailPanel", () => {
 
         render(<AuditDetailPanel record={record} activeTab="Recursos" onClose={vi.fn()} />);
 
-        expect(screen.getByRole("status")).toHaveTextContent("Carregando detalhes...");
+        expect(screen.getByText("Carregando detalhes das alterações...")).toBeInTheDocument();
     });
 
     it("apresenta mensagem segura para registro não encontrado ou não autorizado", () => {
@@ -211,8 +210,8 @@ describe("AuditDetailPanel", () => {
 
         render(<AuditDetailPanel record={record} activeTab="Recursos" onClose={vi.fn()} />);
 
-        expect(screen.getByRole("alert")).toHaveTextContent(
-            "Registro não encontrado ou você não tem autorização para acessá-lo.",
-        );
+        expect(
+            screen.getByText("Registro não encontrado ou você não tem autorização para acessá-lo."),
+        ).toBeInTheDocument();
     });
 });

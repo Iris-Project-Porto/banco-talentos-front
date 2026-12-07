@@ -56,6 +56,9 @@ describe("Atalho de recursos disponíveis no Dashboard", () => {
 
         const recursosLink = await screen.findByRole("link", { name: /Recursos Disponíveis/i });
         expect(screen.queryByRole("link", { name: /Aguardando revisão/i })).not.toBeInTheDocument();
+        expect(screen.queryByText("Situação Geral")).not.toBeInTheDocument();
+        expect(screen.getByText("Por Nível")).toBeInTheDocument();
+        expect(screen.getByText("Top Skills por Proficiência").closest(".w-full")).toBeInTheDocument();
         await user.click(recursosLink);
 
         expect(screen.getByDisplayValue("Disponível")).toBeInTheDocument();
