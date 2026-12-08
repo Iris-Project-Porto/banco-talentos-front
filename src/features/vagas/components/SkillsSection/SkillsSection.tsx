@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from "react";
+import { useMemo, useState } from "react";
 import { useFormContext, useFieldArray, useWatch, Controller } from "react-hook-form";
 import { Trash2, FileText, HelpCircle } from "lucide-react";
 import { Button, Input, Select } from "@/components/ui";
@@ -20,7 +20,7 @@ const MIN_LEVEL_OPTIONS = [
 ];
 
 export function SkillsSection({ canEdit }: { canEdit: boolean }) {
-    const { register, control, formState: { errors, submitCount } } = useFormContext<VagaFormData>();
+    const { register, control, formState: { errors } } = useFormContext<VagaFormData>();
     const { fields, append, remove } = useFieldArray({ control, name: "skills" });
 
     const { skills: skillCatalog, createMutation, isLoading } = useSkillsCatalog();
@@ -31,13 +31,6 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
         total + (Number.isFinite(skill.importanceWeight) ? skill.importanceWeight : 0), 0);
 
     const skillsErrorMsg = errors.skills?.root?.message || errors.skills?.message;
-    const skillsErrorRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (submitCount > 0 && skillsErrorMsg) {
-            skillsErrorRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-        }
-    }, [submitCount, skillsErrorMsg]);
 
     const skillOptions = useMemo(() => [
         {value: "", label: isLoading ? "Carregando..." : "Selecione uma skill"},
@@ -111,17 +104,22 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                 render={({ field }) => (
                                     <Select
                                         options={skillOptions}
+                                        aria-label={`Skill ${index + 1}`}
+                                        aria-required="true"
+                                        error={skillErr?.name?.message}
                                         disabled={!canEdit || isLoading}
                                         {...field}
                                     />
                                 )}
                                />
-                                <ErrorMsg msg={skillErr?.name?.message} />
                             </div>
 
                             <div className="col-span-1">
                                 <Select
                                     options={SKILL_TYPE_OPTIONS}
+                                    aria-label={`Tipo da skill ${index + 1}`}
+                                    aria-required="true"
+                                    error={skillErr?.type?.message}
                                     className={`cursor-pointer transition-colors ${skillType === 'MANDATORY'
                                         ? 'bg-blue-50 border-blue-200 text-blue-700 font-medium'
                                         : 'bg-green-50 border-green-200 text-green-700 font-medium'
@@ -144,7 +142,8 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                                 maxLength={3}
                                                 placeholder="1 a 100"
                                                 aria-label={`Peso da skill ${index + 1}`}
-                                                aria-invalid={!!skillErr?.importanceWeight}
+                                                aria-required="true"
+                                                error={skillErr?.importanceWeight?.message}
                                                 className={`w-16 text-center ${skillErr?.importanceWeight ? 'border-red-400' : ''}`}
                                                 onChange={(event) => {
                                                     const value = event.target.value;
@@ -163,12 +162,14 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                     />
                                     <span className="text-sm font-medium text-slate-600">%</span>
                                 </div>
-                                <ErrorMsg msg={skillErr?.importanceWeight?.message} />
                             </div>
 
                             <div className="col-span-2">
                                 <Select
                                     options={MIN_LEVEL_OPTIONS}
+                                    aria-label={`Nível mínimo da skill ${index + 1}`}
+                                    aria-required="true"
+                                    error={skillErr?.minLevel?.message}
                                     {...register(`skills.${index}.minLevel` as const)}
                                 />
                             </div>
@@ -180,12 +181,12 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                         <Input
                                             type="text"
                                             placeholder="Descrição"
+                                            error={skillErr?.description?.message}
                                             maxLength={255}
                                             {...field}
                                         />
                                     )}
                                 />
-                                <ErrorMsg msg={skillErr?.description?.message} />
                             </div>
 
                             <div className="col-span-1 flex items-center justify-center gap-2 pt-1">
@@ -196,7 +197,7 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                 })}
             </div>
 
-            <div id="skills-error" ref={skillsErrorRef} className="flex flex-col gap-2 mt-2">
+            <div id="skills-error" tabIndex={-1} aria-invalid={!!skillsErrorMsg} className="flex flex-col gap-2 mt-2">
                 <p className="text-xs text-slate-600" aria-live="polite">
                     Total dos pesos: {totalWeight}%. A soma dos pesos das skills deve ser exatamente 100%.
                 </p>

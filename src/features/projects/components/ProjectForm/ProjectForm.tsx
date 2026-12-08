@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, PageHeader, FloatingActionButton } from "@/components/ui";
@@ -26,6 +27,7 @@ interface Props {
 export function ProjectForm({ initial, existingProjects = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
     const [activeTab, setActiveTab] = useState<ProjectFormTab>("general");
+    const formRef = useRef<HTMLDivElement>(null);
 
     const schema = useMemo(
         () =>
@@ -45,9 +47,12 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
         },
     });
 
-    const { handleSubmit, watch } = methods;
-    const [name, description] = watch(["name", "description"]);
-    const canSave = Boolean(name?.trim() && description?.trim());
+    const { handleSubmit } = methods;
+
+    function onInvalid() {
+        setActiveTab("general");
+        showFormValidationErrors(formRef.current);
+    }
 
     function onSubmit(data: ProjectEditFormInput) {
         if (isEdit) {
@@ -72,7 +77,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
     }
 
     return (
-        <div className="flex flex-col gap-6 pb-24">
+        <div ref={formRef} className="flex flex-col gap-6 pb-24">
             <PageHeader
                 title={isEdit ? "Editar Projeto" : "Cadastrar Projeto"}
                 subtitle="Preencha as informações do projeto"
@@ -89,7 +94,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
                 <ProjectFormTabs active={activeTab} onChange={setActiveTab} />
 
                 <FormProvider {...methods}>
-                    <form onSubmit={handleSubmit(onSubmit)}>
+                    <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
                         {activeTab === "general" && <GeneralDataTab isEdit={isEdit} />}
                         {activeTab === "squads" && <ParticipatingSquadsTab isEdit={isEdit} />}
                     </form>
@@ -99,8 +104,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
             <FloatingActionButton
                 label={isEdit ? "Salvar alterações" : "Salvar"}
                 loading={saving}
-                disabled={!canSave}
-                onClick={handleSubmit(onSubmit)}
+                onClick={handleSubmit(onSubmit, onInvalid)}
             />
         </div>
     );

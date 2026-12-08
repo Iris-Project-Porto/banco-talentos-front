@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { useQuery } from "@tanstack/react-query";
 import { FormProvider, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -6,16 +7,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import { Button, FloatingActionButton, PageHeader, Stepper, type StepperStep } from "@/components/ui";
 import { getApiError } from "@/lib/axios";
-import { isResourceAllocated, STATUS_ONLY_STATUSES, type JobPosting, type JobPostingPayload, type JobStatus, type Match } from "../../types/types";
-import { vagaSchema, type VagaFormData } from "../../validations/validations";
+import { EDITABLE_JOB_STATUSES, isResourceAllocated, type JobPosting, type JobPostingPayload, type JobStatus, type Match } from "../../types/types"; import { vagaSchema, type VagaFormData } from "../../validations/validations";
 import { useVagaDependencies } from "./hooks/useVagaDependencies/useVagaDependencies";
 import { VagaDataForm } from "../VagaDataForm/VagaDataForm";
 import { MatchResources } from "../ResourceMatch/ResourceMatch";
 import { AllocationStep, type AllocationResourceData } from "../AllocationStep/AllocationStep";
 import { FilledAllocationInfo } from "../FilledAllocationInfo/FilledAllocationInfo";
 import { vagasApi } from "../../api/vagas.api";
-
-const EDITABLE_STATUSES = ["OPEN", "SCREENING", "ALLOCATING"];
 
 const VAGA_WIZARD_STEPS: StepperStep[] = [
     { label: "Dados da Vaga", description: "Informações gerais" },
@@ -25,17 +23,10 @@ const VAGA_WIZARD_STEPS: StepperStep[] = [
 
 type VagaWizardStep = 0 | 1 | 2;
 
-const STATUS_DICTIONARY = {
-    "FILLED": "Preenchida",
-    "CLOSED": "Encerrada",
-    "CANCELLED": "Cancelada",
-};
-
 interface Props {
     initial: Partial<JobPostingPayload> & { id?: string; projectName?: string; squadName?: string };
     saving: boolean;
     onSave: (v: JobPostingPayload & { id?: string }) => Promise<JobPosting>;
-    onStatusChange?: (status: JobStatus) => void;
     onCancel: () => void;
     onAllocationSuccess?: () => void;
 }
@@ -46,7 +37,8 @@ function getInitialStep(status?: string): VagaWizardStep {
     return 0;
 }
 
-export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, onAllocationSuccess }: Props) {
+export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSuccess }: Props) {
+    const formRef = useRef<HTMLDivElement>(null);
     const [step, setStep] = useState<VagaWizardStep>(() => getInitialStep(initial.status));
     const [savedVagaId, setSavedVagaId] = useState(initial.id);
     const [selectedMatches, setSelectedMatches] = useState<Match[]>(() => {
@@ -73,8 +65,7 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
     }
     const isEdit = Boolean(initial.id);
     const isFilled = isEdit && initial.status === "FILLED";
-    const canEdit = isEdit ? EDITABLE_STATUSES.includes(initial.status || "") : true;
-    const canChangeOnlyStatus = isEdit && STATUS_ONLY_STATUSES.includes(initial.status as JobStatus);
+    const canEdit = !isEdit || (initial.status !== undefined && EDITABLE_JOB_STATUSES.includes(initial.status));
 
     const initialCandidateIds = initial.selectedCandidateIds;
     const { data: initialMatchesPage } = useQuery({
@@ -125,6 +116,7 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
     const [submittingAction, setSubmittingAction] = useState<"saveAndExit" | "advance" | null>(null);
 
     async function onSubmit(data: VagaFormData, action: "saveAndExit" | "advance" = "advance") {
+        if (!canEdit) return;
         setSubmittingAction(action);
         const targetStatus: JobStatus = action === "saveAndExit" ? "OPEN" : "SCREENING";
         methods.setValue("status", targetStatus);
@@ -218,12 +210,8 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
     }
 
     function onInvalid() {
-        setTimeout(() => {
-            const firstErrorEl = document.querySelector(
-                ".text-red-500, [aria-invalid='true'], .border-red-400, #skills-error"
-            );
-            firstErrorEl?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-        }, 50);
+        setStep(0);
+        showFormValidationErrors(formRef.current);
     }
 
     const formValues = methods.getValues();
@@ -245,7 +233,7 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
     };
 
     return (
-        <div className="flex flex-col gap-6 pb-24">
+        <div ref={formRef} className="flex flex-col gap-6 pb-24">
             <PageHeader
                 title={isEdit ? "Editar Vaga" : "Cadastrar Vaga"}
                 subtitle={
@@ -274,14 +262,9 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
                 }}
             />
 
-            {!canEdit && !canChangeOnlyStatus && (
+            {!canEdit && (
                 <div className="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-lg text-sm">
-                    Vagas com status <b>{STATUS_DICTIONARY[initial.status as keyof typeof STATUS_DICTIONARY]}</b> não podem ser editadas (Apenas Abertas, Em Triagem ou Em Alocação).
-                </div>
-            )}
-            {canChangeOnlyStatus && (
-                <div className="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-lg text-sm">
-                    Esta vaga está somente para leitura. Apenas o status pode ser alterado.
+                    Esta vaga está somente para leitura.
                 </div>
             )}
             {isFilled && (
@@ -294,13 +277,13 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
 
             <FormProvider {...methods}>
                 <form
+                    noValidate
                     onSubmit={methods.handleSubmit((data) => onSubmit(data, "advance"), onInvalid)}
                     className="flex flex-col gap-5"
                 >
                     {step === 0 && (
                         <VagaDataForm
                             canEdit={canEdit}
-                            canEditStatus={canEdit || canChangeOnlyStatus}
                             dependencies={vagaDependencies}
                         />
                     )}
@@ -346,15 +329,6 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
                         onClick={methods.handleSubmit((data) => onSubmit(data, "advance"), onInvalid)}
                     />
                 </div>
-            )}
-
-            {canChangeOnlyStatus && (
-                <FloatingActionButton
-                    label="Salvar status"
-                    loading={saving}
-                    disabled={!onStatusChange || saving}
-                    onClick={() => onStatusChange?.(methods.getValues("status"))}
-                />
             )}
         </div>
     );
