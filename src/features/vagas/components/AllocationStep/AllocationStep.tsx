@@ -344,10 +344,10 @@ export function AllocationStep({
                                     onClick={() => !isAllocated && selectCandidate(match.id)}
                                     title={isAllocated ? "Recurso já alocado em outro projeto (seleção desabilitada)" : undefined}
                                     className={`rounded-xl border bg-white p-5 shadow-card flex flex-col justify-between transition-all ${isAllocated
-                                            ? "border-slate-200 opacity-60 cursor-not-allowed bg-slate-50/50"
-                                            : isSelected
-                                                ? "border-pink ring-2 ring-pink/15 cursor-pointer"
-                                                : "border-slate-200 hover:border-slate-300 cursor-pointer"
+                                        ? "border-slate-200 opacity-60 cursor-not-allowed bg-slate-50/50"
+                                        : isSelected
+                                            ? "border-pink ring-2 ring-pink/15 cursor-pointer"
+                                            : "border-slate-200 hover:border-slate-300 cursor-pointer"
                                         }`}
                                 >
                                     <div>
@@ -378,10 +378,10 @@ export function AllocationStep({
                                                 />
                                                 <span
                                                     className={`text-xs font-semibold ${isAllocated
-                                                            ? "text-slate-400"
-                                                            : isSelected
-                                                                ? "text-pink"
-                                                                : "text-slate-500"
+                                                        ? "text-slate-400"
+                                                        : isSelected
+                                                            ? "text-pink"
+                                                            : "text-slate-500"
                                                         }`}
                                                 >
                                                     {isAllocated ? "Indisponível (Em projeto)" : isSelected ? "Selecionado" : "Selecionar"}
