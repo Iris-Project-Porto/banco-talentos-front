@@ -11,6 +11,7 @@ import type {
   UserProfile,
 } from "../types/profile";
 import { formatCep, formatEmail, formatTelephone } from "@/utils/masks";
+import { validateProfileDetails, type ProfileFormErrors } from "../validations/profileForms";
 
 const TEMP_EQUIPMENT_PREFIX = "temp-";
 
@@ -100,6 +101,10 @@ export function useTalentoDetalhe(id: string | undefined) {
   const [equipments, setEquipments] = useState<ResourceEquipment[]>([]);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<ProfileFormState>(emptyForm());
+  const [submitted, setSubmitted] = useState(false);
+  const errors = submitted ? validateProfileDetails(form) : {};
+
+  useEffect(() => setSubmitted(false), [id]);
 
   const { data: fetchedProfile, isLoading: loading } = useQuery({
     queryKey: ["talento", id],
@@ -273,6 +278,7 @@ export function useTalentoDetalhe(id: string | undefined) {
       return updated;
     },
     onSuccess: (updated, variables) => {
+      setSubmitted(false);
       setProfile(updated);
       queryClient.invalidateQueries({ queryKey: ["talento", variables.id] });
       queryClient.invalidateQueries({
@@ -287,50 +293,14 @@ export function useTalentoDetalhe(id: string | undefined) {
       );
     },
   });
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!id) return;
 
     const registrationRequired = form.registrationStatus !== "NOT_REQUIRED";
-    const projectSectionsVisible = registrationRequired;
-
-    if (projectSectionsVisible) {
-      if (!form.contractingArea?.trim()) {
-        toast.error("Informe a Área Contratante.");
-        return;
-      }
-      if (!form.costCenter?.trim()) {
-        toast.error("Informe o Centro de Custo.");
-        return;
-      }
-      if (!form.projectEntryDate?.trim()) {
-        toast.error("Informe a Data de Entrada no Projeto.");
-        return;
-      }
-      if (form.billable == null) {
-        toast.error("Informe se o recurso é Billable.");
-        return;
-      }
-      if (form.portoOnboarding == null) {
-        toast.error("Informe se o Onboarding Porto foi realizado.");
-        return;
-      }
-      if (!form.technicalProposalStatus?.trim()) {
-        toast.error("Selecione o Status da Proposta Técnica.");
-        return;
-      }
-      if (!form.technicalProposalNumber?.trim()) {
-        toast.error("Informe o Número da Proposta Técnica.");
-        return;
-      }
-      if (!form.technicalProposalSentAt?.trim()) {
-        toast.error("Informe a Data do Envio da Proposta Técnica.");
-        return;
-      }
-      if (!form.technicalProposalNotes?.trim()) {
-        toast.error("Informe as Observações da Proposta Técnica.");
-        return;
-      }
-    }
+    const validationErrors = validateProfileDetails(form);
+    setSubmitted(true);
+    const firstError = Object.keys(validationErrors)[0] as keyof ProfileFormErrors | undefined;
+    if (firstError) return firstError;
 
     const payload = {
       ...form,
@@ -364,6 +334,7 @@ export function useTalentoDetalhe(id: string | undefined) {
   };
 
   return {
+    errors,
     profile,
     form,
     stacks,

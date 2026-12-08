@@ -35,24 +35,28 @@ export function GeneralDataTab({ isEdit }: Props) {
 
             {isEdit && (
                 <Select
-                    label="STATUS"
+                    label="STATUS *"
+                    error={errors.status?.message}
                     options={STATUS_OPTIONS}
                     {...register("status")}
                 />
             )}
 
             <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-slate-600">
+                <label htmlFor="project-description" className="text-xs font-medium text-slate-600">
                     DESCRIÇÃO *
                 </label>
                 <textarea
+                    id="project-description"
+                    aria-invalid={!!errors.description}
+                    aria-describedby={errors.description ? "project-description-error" : undefined}
                     className={`${textareaCls} ${errors.description ? "border-red-400" : ""}`}
                     rows={4}
                     placeholder="Descreva brevemente o objetivo do projeto"
                     required
                     {...register("description")}
                 />
-                <ErrorMsg msg={errors.description?.message} />
+                <div id="project-description-error"><ErrorMsg msg={errors.description?.message} /></div>
             </div>
         </div>
     );

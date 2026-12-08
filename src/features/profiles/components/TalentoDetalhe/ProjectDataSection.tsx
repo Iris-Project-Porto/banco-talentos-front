@@ -6,15 +6,17 @@ import { squadsApi } from "@/features/squads/api/squads.api";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
 import { YesNoRadio } from "./YesNoRadio";
+import type { ProfileFormErrors } from "../../validations/profileForms";
 
 interface Props {
+    errors?: ProfileFormErrors;
     form: ProfileFormState;
     updateField: ProfileFormUpdater;
 }
 
 const READONLY_FIELD_CLASS = "bg-slate-50 text-slate-500 cursor-not-allowed";
 
-export function ProjectDataSection({ form, updateField }: Props) {
+export function ProjectDataSection({ form, updateField, errors = {} }: Props) {
     const { data: projectsPage } = useQuery({
         queryKey: ["projects-active-options"],
         queryFn: () => projectsApi.getActive({ page: 0, size: 200 }),
@@ -53,27 +55,32 @@ export function ProjectDataSection({ form, updateField }: Props) {
                 <Input
                     label="Área Contratante *"
                     value={form.contractingArea}
+                    error={errors.contractingArea}
                     onChange={(e) => updateField("contractingArea", e.target.value)}
                 />
                 <Input
                     label="Centro de Custo *"
                     value={form.costCenter}
+                    error={errors.costCenter}
                     onChange={(e) => updateField("costCenter", e.target.value)}
                 />
                 <Input
                     label="Data Entrada *"
                     type="date"
                     value={form.projectEntryDate}
+                    error={errors.projectEntryDate}
                     onChange={(e) => updateField("projectEntryDate", e.target.value)}
                 />
                 <YesNoRadio
                     label="Recurso Billable? *"
                     value={form.billable}
+                    error={errors.billable}
                     onChange={(v) => updateField("billable", v)}
                 />
                 <YesNoRadio
                     label="Onboarding Porto? *"
                     value={form.portoOnboarding}
+                    error={errors.portoOnboarding}
                     onChange={(v) => updateField("portoOnboarding", v)}
                 />
                 <Input
