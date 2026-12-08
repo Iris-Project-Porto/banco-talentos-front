@@ -125,7 +125,7 @@ export default function Vagas() {
       {vagaToCancel && (
         <ConfirmModal
           title="Cancelar esta vaga?"
-          message={`Deseja realmente cancelar a vaga ${vagaToCancel.vacancyCode}? Esta ação pode ser irreversível no fluxo operacional.`}
+          message="Deseja realmente cancelar esta vaga? Esta ação pode ser irreversível no fluxo operacional."
           confirmLabel="Cancelar vaga"
           cancelLabel="Voltar"
           loading={cancelMutation.isPending}
