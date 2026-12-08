@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
@@ -17,6 +19,8 @@ interface Props {
 }
 
 export function ResourceCreateModal({ saving, onSave, onClose }: Props) {
+    const formRef = useRef<HTMLFormElement>(null);
+    const onInvalid = () => showFormValidationErrors(formRef.current);
     const { data: groupsData, isLoading: loadingGroups } = useQuery({
         queryKey: ["groups", "resource-create"],
         queryFn: () => authApi.getGroups(0, 100),
@@ -61,7 +65,7 @@ export function ResourceCreateModal({ saving, onSave, onClose }: Props) {
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit(onSave)} className="flex-1 overflow-y-auto px-7 py-6">
+                <form ref={formRef} noValidate onSubmit={handleSubmit(onSave, onInvalid)} className="flex-1 overflow-y-auto px-7 py-6">
                     <p className="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Dados do recurso
                     </p>
@@ -107,7 +111,7 @@ export function ResourceCreateModal({ saving, onSave, onClose }: Props) {
                         type="button"
                         variant="primary"
                         loading={saving}
-                        onClick={handleSubmit(onSave)}
+                        onClick={handleSubmit(onSave, onInvalid)}
                     >
                         Salvar
                     </Button>

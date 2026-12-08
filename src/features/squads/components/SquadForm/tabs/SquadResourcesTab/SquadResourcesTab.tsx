@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
-import { Plus } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { Button, ConfirmModal } from "@/components/ui";
 import { SquadResourcesTable } from "./SquadResourcesTable";
@@ -89,12 +89,14 @@ export function SquadResourcesTab({ onBack }: Props) {
                 <Button
                     type="button"
                     variant="secondary"
-                    size="sm"
-                    className="gap-2"
+                    size="md"
+                    className="border-pink text-pink hover:bg-pink/5"
                     onClick={() => setIsSelectModalOpen(true)}
                 >
-                    <Plus className="w-4 h-4" />
-                    Adicionar Recurso
+                    <span className="flex items-center gap-2">
+                        <SearchIcon className="w-4 h-4" />
+                        Selecionar Recursos
+                    </span>
                 </Button>
             </div>
 

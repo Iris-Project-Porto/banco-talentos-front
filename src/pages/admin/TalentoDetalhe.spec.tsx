@@ -5,13 +5,67 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { profilesApi } from "@/features/profiles/api/profiles.api";
 import TalentoDetalhe from "./TalentoDetalhe";
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
+import type { UserProfile } from "@/features/profiles/types/profile";
+
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+vi.mock("@/features/projects/api/projects.api", () => ({ projectsApi: { getActive: vi.fn().mockResolvedValue({ content: [] }) } }));
+vi.mock("@/features/squads/api/squads.api", () => ({ squadsApi: { getActive: vi.fn().mockResolvedValue({ content: [] }) } }));
 
 vi.mock("@/features/profiles/api/profiles.api", () => ({
-    profilesApi: { getProfileById: vi.fn(), updateProfile: vi.fn() },
+    profilesApi: { getProfileById: vi.fn(), updateProfile: vi.fn(), listEquipments: vi.fn().mockResolvedValue([]) },
 }));
+
+function renderProfile(profile: UserProfile) {
+    vi.mocked(profilesApi.getProfileById).mockResolvedValue(profile);
+    vi.mocked(profilesApi.updateProfile).mockResolvedValue(profile);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    return render(
+        <QueryClientProvider client={client}>
+            <MemoryRouter initialEntries={["/admin/talentos/recurso-1"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <Routes><Route path="/admin/talentos/:id" element={<TalentoDetalhe />} /></Routes>
+            </MemoryRouter>
+        </QueryClientProvider>,
+    );
+}
 
 describe("Edição de recurso sem aprovação manual", () => {
     beforeEach(() => vi.clearAllMocks());
+
+    it("deve mostrar todas as pendências na aba correta e deixar de exigir campos que ficam ocultos", async () => {
+        const user = userEvent.setup();
+        renderProfile({ id: "recurso-1", name: "Recurso de teste", status: "ACTIVE", registrationStatus: "RELEASED" });
+        await screen.findByRole("heading", { name: "Recurso de teste" });
+        const save = screen.getByRole("button", { name: "Salvar alterações" });
+        expect(save).toBeEnabled();
+        await user.click(save);
+        for (const message of ["Informe a Área Contratante.", "Informe o Centro de Custo.", "Informe a Data de Entrada no Projeto.", "Informe se o recurso é Billable.", "Informe se o Onboarding Porto foi realizado.", "Selecione o Status da Proposta Técnica.", "Informe o Número da Proposta Técnica.", "Informe a Data do Envio da Proposta Técnica.", "Informe as Observações da Proposta Técnica."]) {
+            expect(await screen.findByText(message)).toBeVisible();
+        }
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+        expect(profilesApi.updateProfile).not.toHaveBeenCalled();
+        await waitFor(() => expect(screen.getByLabelText("Área Contratante *")).toHaveFocus());
+        await user.type(screen.getByLabelText("Área Contratante *"), "Tecnologia");
+        expect(screen.queryByText("Informe a Área Contratante.")).not.toBeInTheDocument();
+        expect(screen.getByText("Informe o Centro de Custo.")).toBeVisible();
+        await user.selectOptions(screen.getByLabelText("Status da Matrícula"), "NOT_REQUIRED");
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+        await waitFor(() => expect(profilesApi.updateProfile).toHaveBeenCalledWith("recurso-1", expect.objectContaining({ registrationStatus: "NOT_REQUIRED", status: "ACTIVE" })));
+    });
+
+    it("deve aceitar Não nos campos obrigatórios de sim/não e salvar sem exigir os opcionais de matrícula", async () => {
+        const user = userEvent.setup();
+        renderProfile({
+            id: "recurso-1", name: "Recurso de teste", status: "ACTIVE", registrationStatus: "RELEASED",
+            contractingArea: "TI", costCenter: "123", projectEntryDate: "2026-12-02", billable: false, portoOnboarding: false,
+            technicalProposalStatus: "SIGNED", technicalProposalNumber: "123", technicalProposalSentAt: "2026-12-01", technicalProposalNotes: "Assinada",
+        });
+        await screen.findByRole("heading", { name: "Recurso de teste" });
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+        await waitFor(() => expect(profilesApi.updateProfile).toHaveBeenCalledWith("recurso-1", expect.objectContaining({ billable: false, portoOnboarding: false })));
+        expect(toast).not.toHaveBeenCalled();
+    });
 
     it.each(["ACTIVE", "PENDING"])("deve salvar o perfil %s sem ativá-lo e voltar para Recursos", async (status) => {
         const profile = {

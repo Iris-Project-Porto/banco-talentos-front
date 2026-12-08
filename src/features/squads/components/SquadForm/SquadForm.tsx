@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft } from "lucide-react";
@@ -24,6 +25,7 @@ interface Props {
 export function SquadForm({ initial, existingSquads = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
     const [activeTab, setActiveTab] = useState<SquadFormTab>("general");
+    const formRef = useRef<HTMLDivElement>(null);
 
     const schema = useMemo(
         () => createSquadSchema(existingSquads, initial.id),
@@ -55,17 +57,12 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
         }
     }, [initial.id]);
 
-    const { handleSubmit, watch } = methods;
-    const [name, description, portoCoordinator, projectManager] = watch([
-        "name",
-        "description",
-        "portoCoordinator",
-        "projectManager",
-    ]);
+    const { handleSubmit } = methods;
 
-    const canSave = Boolean(
-        name?.trim() && description?.trim() && portoCoordinator?.trim() && projectManager?.trim(),
-    );
+    function onInvalid() {
+        setActiveTab("general");
+        showFormValidationErrors(formRef.current);
+    }
 
     function onSubmit(data: SquadFormData) {
         const payload: SquadPayload & { id?: string; active?: boolean; initialActive?: boolean } = {
@@ -90,7 +87,7 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
     }
 
     return (
-        <div className="flex flex-col gap-6 pb-24">
+        <div ref={formRef} className="flex flex-col gap-6 pb-24">
             <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
                     <button
@@ -123,9 +120,10 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
 
                 <FormProvider {...methods}>
                     <form
+                        noValidate
                         onSubmit={(e) => {
                             e.preventDefault();
-                            handleSubmit(onSubmit)(e);
+                            handleSubmit(onSubmit, onInvalid)(e);
                         }}
                         className="flex-1 flex flex-col"
                     >
@@ -142,10 +140,9 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
             <FloatingActionButton
                 label={isEdit ? "Salvar alterações" : "Salvar"}
                 loading={saving}
-                disabled={!canSave}
                 onClick={(e) => {
                     e.preventDefault();
-                    handleSubmit(onSubmit)(e);
+                    handleSubmit(onSubmit, onInvalid)(e);
                 }}
             />
         </div>

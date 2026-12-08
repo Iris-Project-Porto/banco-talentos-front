@@ -1,4 +1,4 @@
-import { InputHTMLAttributes, forwardRef, ReactNode, useState } from "react";
+import { InputHTMLAttributes, forwardRef, ReactNode, useState, useId } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -9,8 +9,12 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, Props>(
-  ({ label, error, labelRight, className = "", type, max, ...props }, ref) => {
+  ({ label, error, labelRight, className = "", type, max, id, required, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false);
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
+    const errorId = `${fieldId}-error`;
+    const isRequired = required || label?.trim().endsWith("*");
 
     const isPasswordType = type === "password";
     const isDateType = type === "date";
@@ -21,13 +25,23 @@ export const Input = forwardRef<HTMLInputElement, Props>(
       <div className="flex flex-col gap-1.5">
         {(label || labelRight) && (
           <div className="flex items-center justify-between">
-            {label && <label className="text-xs font-medium text-slate-600">{label}</label>}
+            {label && (
+              <label htmlFor={fieldId} className="text-xs font-medium text-slate-600">
+                {label}{required && !label.trim().endsWith("*") ? " *" : ""}
+              </label>
+            )}
             {labelRight}
           </div>
         )}
 
         <div className="relative">
           <input
+            {...props}
+            id={fieldId}
+            required={required}
+            aria-required={isRequired || props["aria-required"] || undefined}
+            aria-invalid={error ? true : props["aria-invalid"]}
+            aria-describedby={[props["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
             ref={ref}
             type={inputType}
             max={resolvedMax}
@@ -37,7 +51,6 @@ export const Input = forwardRef<HTMLInputElement, Props>(
               isPasswordType ? "pr-11" : "",
               className,
             )}
-            {...props}
           />
 
           {isPasswordType && (
@@ -56,7 +69,7 @@ export const Input = forwardRef<HTMLInputElement, Props>(
           )}
         </div>
 
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && <p id={errorId} className="text-xs text-red-500">{error}</p>}
       </div>
     );
   }

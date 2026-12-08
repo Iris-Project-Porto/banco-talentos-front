@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { useQuery } from "@tanstack/react-query";
 import { FormProvider, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
@@ -38,6 +39,7 @@ function getInitialStep(status?: string): VagaWizardStep {
 }
 
 export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSuccess }: Props) {
+    const formRef = useRef<HTMLDivElement>(null);
     const [step, setStep] = useState<VagaWizardStep>(() => getInitialStep(initial.status));
     const [savedVagaId, setSavedVagaId] = useState(initial.id);
     const [selectedMatches, setSelectedMatches] = useState<Match[]>(() => {
@@ -209,12 +211,8 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
     }
 
     function onInvalid() {
-        setTimeout(() => {
-            const firstErrorEl = document.querySelector(
-                ".text-red-500, [aria-invalid='true'], .border-red-400, #skills-error"
-            );
-            firstErrorEl?.scrollIntoView?.({ behavior: "smooth", block: "center" });
-        }, 50);
+        setStep(0);
+        showFormValidationErrors(formRef.current);
     }
 
     const formValues = methods.getValues();
@@ -236,7 +234,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
     };
 
     return (
-        <div className="flex flex-col gap-6 pb-24">
+        <div ref={formRef} className="flex flex-col gap-6 pb-24">
             <PageHeader
                 title={isEdit ? "Editar Vaga" : "Cadastrar Vaga"}
                 subtitle={
@@ -280,6 +278,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
 
             <FormProvider {...methods}>
                 <form
+                    noValidate
                     onSubmit={methods.handleSubmit((data) => onSubmit(data, "advance"), onInvalid)}
                     className="flex flex-col gap-5"
                 >

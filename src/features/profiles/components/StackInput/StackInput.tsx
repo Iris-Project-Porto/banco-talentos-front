@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useId } from "react";
 import { ChevronDown } from "lucide-react";
 import type { Skill } from "@/features/skills";
 
@@ -8,6 +8,7 @@ export interface StackItem {
 }
 
 interface Props {
+  error?: string;
   value: StackItem[];
   onChange: (stacks: StackItem[]) => void;
   placeholder: string;
@@ -34,7 +35,8 @@ function LevelBadge({ level }: { level: number }) {
   );
 }
 
-export function StackInput({ skills, value, onChange, placeholder }: Props) {
+export function StackInput({ skills, value, onChange, placeholder, error }: Props) {
+  const errorId = useId();
   const STACK_SUGGESTIONS = (skills ?? []).map((s) => s.name);
   const [inputVal, setInputVal] = useState("");
   const [selectedStack, setSelectedStack] = useState<string | null>(null);
@@ -130,6 +132,8 @@ export function StackInput({ skills, value, onChange, placeholder }: Props) {
           <div className="relative flex-1">
             <input
               ref={inputRef}
+              aria-invalid={!!error}
+              aria-describedby={error ? errorId : undefined}
               type="text"
               value={inputVal}
               onChange={(e) => {
@@ -230,6 +234,8 @@ export function StackInput({ skills, value, onChange, placeholder }: Props) {
           </div>
         )}
       </div>
+
+      {error && <p id={errorId} className="text-xs text-red-500">{error}</p>}
 
       {value.length > 0 && (
         <div className="flex flex-wrap gap-2.5">

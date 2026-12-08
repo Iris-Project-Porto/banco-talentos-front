@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/components/ui";
 import { profilesApi } from "@/features/profiles";
@@ -118,6 +119,8 @@ export function AllocationStep({
     onConfirm,
     saving = false,
 }: AllocationStepProps) {
+    const formRef = useRef<HTMLDivElement>(null);
+    const [selectionError, setSelectionError] = useState(false);
     const today = new Date().toISOString().slice(0, 10);
 
     const vagaSkillSet = useMemo(() => {
@@ -177,6 +180,7 @@ export function AllocationStep({
         const candidate = sortedMatches.find((m) => m.id === matchId);
         if (candidate && isResourceAllocated(candidate.availability)) return;
         setSelectedResourceId(matchId);
+        setSelectionError(false);
         setFieldErrors({});
     }
 
@@ -189,12 +193,17 @@ export function AllocationStep({
             },
         }));
         if (effectiveSelectedId === match.id) {
-            setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
+            setFieldErrors((prev) => ({ ...prev, [field]: value.trim() ? undefined : prev[field] }));
         }
     }
 
     function handleConfirm() {
-        if (!selectedMatch || isResourceAllocated(selectedMatch.availability)) return;
+        if (!selectedMatch) {
+            setSelectionError(true);
+            showFormValidationErrors(formRef.current);
+            return;
+        }
+        if (isResourceAllocated(selectedMatch.availability)) return;
         const current = allocations[selectedMatch.id] || getDefaultAllocation(selectedMatch);
         const errors: { startDate?: string; role?: string } = {};
         if (!current.startDate) {
@@ -205,6 +214,7 @@ export function AllocationStep({
         }
         if (errors.startDate || errors.role) {
             setFieldErrors(errors);
+            showFormValidationErrors(formRef.current);
             return;
         }
         setFieldErrors({});
@@ -232,7 +242,7 @@ export function AllocationStep({
     const count = selectedMatches.length;
 
     return (
-        <div className="flex flex-col gap-6">
+        <div ref={formRef} className="flex flex-col gap-6">
             {/* Card Resumo da Vaga */}
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-card">
                 <h3 className="text-base font-bold text-slate-800">Resumo da Vaga</h3>
@@ -315,7 +325,14 @@ export function AllocationStep({
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div
+                        role="radiogroup"
+                        aria-label="Candidato para alocação *"
+                        aria-required="true"
+                        aria-invalid={selectionError}
+                        aria-describedby={selectionError ? "allocation-candidate-error" : undefined}
+                        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+                    >
                         {sortedMatches.map((match, index) => {
                             const item = allocations[match.id] || getDefaultAllocation(match);
                             const isSelected = effectiveSelectedId === match.id;
@@ -407,7 +424,7 @@ export function AllocationStep({
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             <Input
                                                 aria-label="Data Início"
-                                                label="Data Início"
+                                                label="Data Início *"
                                                 type="date"
                                                 disabled={isAllocated}
                                                 value={item.startDate}
@@ -416,7 +433,7 @@ export function AllocationStep({
                                             />
                                             <Input
                                                 aria-label="Cargo/função"
-                                                label="Cargo/função"
+                                                label="Cargo/função *"
                                                 type="text"
                                                 placeholder="Ex: Tech Lead Frontend"
                                                 disabled={isAllocated}
@@ -433,13 +450,15 @@ export function AllocationStep({
                 </div>
             )}
 
+            {selectionError && !selectedMatch && <p id="allocation-candidate-error" className="text-xs text-red-500">Selecione um candidato para alocação.</p>}
+
             <FloatingActionButton
                 label={
                     selectedMatch
                         ? `Confirmar Alocação de ${selectedMatch.name.split(" ")[0]}`
                         : "Confirmar Alocação do Recurso"
                 }
-                disabled={!selectedMatch || isResourceAllocated(selectedMatch.availability)}
+                disabled={availableMatches.length === 0}
                 loading={saving}
                 onClick={handleConfirm}
             />

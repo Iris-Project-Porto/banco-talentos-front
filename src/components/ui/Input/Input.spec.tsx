@@ -11,6 +11,7 @@ describe('Input Component', () => {
     it('deve renderizar a label se fornecida', () => {
         render(<Input label="Email" id="email" />);
         expect(screen.getByText('Email')).toBeInTheDocument();
+        expect(screen.getByLabelText('Email')).toHaveAttribute('id', 'email');
     });
 
     it('deve renderizar a mensagem de erro e aplicar estilos de erro', () => {
@@ -18,6 +19,8 @@ describe('Input Component', () => {
         expect(screen.getByText('O email é obrigatório')).toBeInTheDocument();
 
         const input = screen.getByRole('textbox');
+        expect(input).toHaveAttribute('aria-invalid', 'true');
+        expect(input).toHaveAccessibleDescription('O email é obrigatório');
         expect(input.className).toContain('border-red-400'); // Verifica a classe de erro Tailwind
     });
 

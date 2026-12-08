@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, Select } from "@/components/ui";
@@ -34,6 +35,8 @@ interface Props {
 
 export function SkillFormModal({ initial, existingSkills = [], saving, onSave, onClose }: Props) {
     const isEdit = Boolean(initial.id);
+    const formRef = useRef<HTMLFormElement>(null);
+    const onInvalid = () => showFormValidationErrors(formRef.current);
 
     const schema = useMemo(
         () => createSkillSchema(existingSkills, initial.id),
@@ -91,25 +94,27 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                 </div>
 
                 <form
-                    onSubmit={handleSubmit(onSubmit)}
+                    ref={formRef}
+                    noValidate
+                    onSubmit={handleSubmit(onSubmit, onInvalid)}
                     className="overflow-y-auto flex-1 px-7 py-6 flex flex-col gap-5"
                 >
                     <Input
-                        label="NOME DA SKILL"
+                        label="NOME DA SKILL *"
                         placeholder="Ex: Kubernetes, Lógica de Programação, Figma..."
                         error={errors.name?.message}
                         {...register("name")}
                     />
 
                     <Select
-                        label="TIPO"
+                        label="TIPO *"
                         options={TYPE_OPTIONS}
                         error={errors.type?.message}
                         {...register("type")}
                     />
 
                     <Select
-                        label="CATEGORIA"
+                        label="CATEGORIA *"
                         options={categoryOptions}
                         disabled={!selectedType}
                         error={errors.category?.message}
@@ -117,16 +122,19 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                     />
 
                     <div className="flex flex-col gap-1.5">
-                        <label className="text-xs font-medium text-slate-600">
+                        <label htmlFor="skill-description" className="text-xs font-medium text-slate-600">
                             DESCRIÇÃO DA COMPETÊNCIA
                         </label>
                         <textarea
+                            id="skill-description"
+                            aria-invalid={!!errors.description}
+                            aria-describedby={errors.description ? "skill-description-error" : undefined}
                             className={`${textareaCls} ${errors.description ? "border-red-400" : ""}`}
                             rows={4}
                             placeholder="Descreva brevemente o que compõe essa skill e quais os critérios para avaliação"
                             {...register("description")}
                         />
-                        <ErrorMsg msg={errors.description?.message} />
+                        <div id="skill-description-error"><ErrorMsg msg={errors.description?.message} /></div>
                     </div>
                 </form>
 
@@ -138,7 +146,7 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                         type="button"
                         variant="primary"
                         loading={saving}
-                        onClick={handleSubmit(onSubmit)}
+                        onClick={handleSubmit(onSubmit, onInvalid)}
                     >
                         {isEdit ? "Salvar alterações" : "Salvar"}
                     </Button>
