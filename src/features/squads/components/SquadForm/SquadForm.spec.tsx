@@ -3,8 +3,27 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SquadForm } from "./SquadForm";
 import type { Squad } from "../../types/types";
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
+
+vi.mock("react-hot-toast", () => ({ default: vi.fn() }));
 
 describe("SquadForm Component", () => {
+    it("deve voltar aos dados gerais e mostrar todos os obrigatórios vazios ao salvar", async () => {
+        const onSave = vi.fn();
+        const user = userEvent.setup();
+        render(<SquadForm initial={{}} saving={false} onSave={onSave} onCancel={vi.fn()} />);
+        const save = screen.getByRole("button", { name: "Salvar" });
+        expect(save).toBeEnabled();
+        await user.click(screen.getByRole("button", { name: "Próximo: Recursos da Squad" }));
+        await user.click(save);
+        for (const message of ["O nome da squad é obrigatório", "A descrição é obrigatória", "Coordenador Porto é obrigatório", "Gerente de Projeto é obrigatório"]) {
+            expect(await screen.findByText(message)).toBeVisible();
+        }
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+        expect(onSave).not.toHaveBeenCalled();
+        await waitFor(() => expect(screen.getByLabelText("Nome da Squad *")).toHaveFocus());
+    });
     const mockInitialSquad: Partial<Squad> = {
         id: "sq-1",
         name: "Squad Pagamentos",

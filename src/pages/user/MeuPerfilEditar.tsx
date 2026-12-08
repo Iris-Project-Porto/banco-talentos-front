@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { Button, FloatingActionButton, Input, Select, Section } from "@/components/ui";
@@ -18,6 +19,7 @@ export default function MeuPerfilEditar() {
     const navigate = useNavigate();
     const {
         form,
+        errors,
         hardSkills,
         setHardSkills,
         updateField,
@@ -28,6 +30,15 @@ export default function MeuPerfilEditar() {
         saving,
     } = useMeuPerfilEditar();
     const [tab, setTab] = useState<Tab>("identificacao");
+    const formRef = useRef<HTMLDivElement>(null);
+
+    function handleSubmit() {
+        const firstError = handleSave();
+        if (firstError) {
+            setTab(firstError === "hardSkills" ? "skills" : "identificacao");
+            showFormValidationErrors(formRef.current);
+        }
+    }
 
     const {
         data: activeSkillsPage,
@@ -59,7 +70,7 @@ export default function MeuPerfilEditar() {
     }
 
     return (
-        <div className="flex flex-col gap-6 pb-24">
+        <div ref={formRef} className="flex flex-col gap-6 pb-24">
             {!isFirstSubmit && (
                 <div className="flex items-center gap-2">
                     <Link
@@ -110,12 +121,14 @@ export default function MeuPerfilEditar() {
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Select
                                 label="Área de atuação *"
+                                error={errors.area}
                                 options={[{ value: "", label: "Selecione..." }, ...AREA_OPTIONS]}
                                 value={form.area}
                                 onChange={(e) => updateField("area", e.target.value)}
                             />
                             <Select
                                 label="Anos de experiência *"
+                                error={errors.experienceYears}
                                 options={[{ value: "", label: "Selecione..." }, ...EXPERIENCE_OPTIONS]}
                                 value={form.experienceYears}
                                 onChange={(e) => updateField("experienceYears", e.target.value)}
@@ -146,6 +159,7 @@ export default function MeuPerfilEditar() {
                     )}
                     <Section title="Stack Tecnológica *">
                         <StackInput
+                            error={errors.hardSkills}
                             value={hardSkills}
                             onChange={setHardSkills}
                             skills={hardSkillsList}
@@ -190,7 +204,7 @@ export default function MeuPerfilEditar() {
             <FloatingActionButton
                 label={isFirstSubmit ? "Criar perfil" : "Salvar alterações"}
                 loading={saving}
-                onClick={handleSave}
+                onClick={handleSubmit}
             />
         </div>
     );

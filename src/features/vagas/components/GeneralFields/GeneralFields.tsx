@@ -17,22 +17,12 @@ const MODALITY_OPTIONS = [
     { value: "PRESENCIAL", label: "Presencial" },
 ];
 
-const STATUS_OPTIONS = [
-    { value: "OPEN", label: "Aberta" },
-    { value: "SCREENING", label: "Em Triagem" },
-    { value: "ALLOCATING", label: "Em Alocação" },
-    { value: "FILLED", label: "Preenchida" },
-    { value: "CLOSED", label: "Encerrada" },
-    { value: "CANCELLED", label: "Cancelada" },
-];
-
 interface Props {
     canEdit: boolean;
-    canEditStatus?: boolean;
     dependencies: ReturnType<typeof useVagaDependencies>;
 }
 
-export function GeneralFields({ canEdit, canEditStatus = canEdit, dependencies }: Props) {
+export function GeneralFields({ canEdit, dependencies }: Props) {
     const { register, control, formState: { errors } } = useFormContext<VagaFormData>();
     const { projects, filteredSquads, loadingProjects, loadingSquads } = dependencies;
 
@@ -108,28 +98,19 @@ export function GeneralFields({ canEdit, canEditStatus = canEdit, dependencies }
 
             </fieldset>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Select
-                    label="Status da Vaga *"
-                    options={STATUS_OPTIONS}
-                    error={errors.status?.message}
-                    disabled={!canEditStatus}
-                    {...register("status")}
+            <fieldset disabled={!canEdit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Input
+                    label="Data de Abertura *"
+                    type="date"
+                    error={errors.openingDate?.message}
+                    {...register("openingDate")}
                 />
-                <fieldset disabled={!canEdit} className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Input
-                        label="Data de Abertura *"
-                        type="date"
-                        error={errors.openingDate?.message}
-                        {...register("openingDate")}
-                    />
-                    <Input
-                        label="Data de Encerramento (Opcional)"
-                        type="date"
-                        {...register("closingDate")}
-                    />
-                </fieldset>
-            </div>
+                <Input
+                    label="Data de Encerramento (Opcional)"
+                    type="date"
+                    {...register("closingDate")}
+                />
+            </fieldset>
 
             <fieldset disabled={!canEdit} className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Input

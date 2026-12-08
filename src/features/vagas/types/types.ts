@@ -2,7 +2,7 @@ export type ExperienceLevel = "JUNIOR" | "PLENO" | "SENIOR" | "ESPECIALISTA";
 
 export type JobStatus = "OPEN" | "SCREENING" | "ALLOCATING" | "FILLED" | "CLOSED" | "CANCELLED";
 
-export const STATUS_ONLY_STATUSES: JobStatus[] = ["CANCELLED", "FILLED"];
+export const EDITABLE_JOB_STATUSES: JobStatus[] = ["OPEN", "SCREENING", "ALLOCATING"];
 
 export type SkillRequirementType = "MANDATORY" | "DESIRABLE";
 

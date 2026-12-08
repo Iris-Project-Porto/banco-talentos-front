@@ -1,8 +1,12 @@
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { VagaWizard } from './VagaWizard';
 import { vagasApi } from '../../api/vagas.api';
+
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 vi.mock('../../api/vagas.api', () => ({
     vagasApi: {
@@ -57,6 +61,7 @@ describe('Componente VagaWizard', () => {
     it('deve renderizar o cabeçalho de Nova Vaga quando não houver ID inicial', () => {
         renderWithClient(<VagaWizard initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
         expect(screen.getByText('Cadastrar Vaga')).toBeInTheDocument();
+        expect(screen.queryByText(/Status da Vaga/i)).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Salvar' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Avançar para Match' })).toBeInTheDocument();
     });
@@ -64,25 +69,29 @@ describe('Componente VagaWizard', () => {
     it('deve renderizar o cabeçalho de Editar Vaga quando um ID inicial for fornecido', () => {
         renderWithClient(<VagaWizard initial={{ id: 'vaga-123', status: 'OPEN' }} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
         expect(screen.getByText('Editar Vaga')).toBeInTheDocument();
+        expect(screen.queryByText(/Status da Vaga/i)).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Avançar para Match' })).toBeInTheDocument();
     });
 
-    it('deve bloquear a edição e esconder o botão de salvar caso o status da vaga não permita edição', async () => {
+    it.each(['FILLED', 'CANCELLED', 'CLOSED'] as const)('deve manter a vaga %s somente para leitura, sem edição de status', (status) => {
         renderWithClient(
             <VagaWizard
-                initial={{ id: 'vaga-123', status: 'FILLED' }}
+                initial={{ id: 'vaga-123', status }}
                 saving={false}
                 onSave={vi.fn()}
                 onCancel={vi.fn()}
             />
         );
 
-        expect(screen.getByText(/somente para leitura/i)).toBeInTheDocument();
-        expect(screen.getByText(/Apenas o status pode ser alterado/i)).toBeInTheDocument();
+        expect(screen.getByText('Esta vaga está somente para leitura.')).toBeInTheDocument();
+        expect(screen.queryByText(/Apenas o status pode ser alterado/i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Status da Vaga/i)).not.toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Ex: VAG-001')).toBeDisabled();
+        screen.getAllByRole('combobox').forEach((field) => expect(field).toBeDisabled());
         expect(screen.queryByRole('button', { name: 'Salvar alterações' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Avançar para Match' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Salvar status' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Salvar status' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
     });
 
@@ -122,7 +131,8 @@ describe('Componente VagaWizard', () => {
     });
 
     it('deve exibir erros de validação do Zod ao submeter campos obrigatórios vazios', async () => {
-        renderWithClient(<VagaWizard initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+        const onSave = vi.fn();
+        renderWithClient(<VagaWizard initial={{ title: "   ", vacancyCode: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
 
         await waitFor(() => {
             expect(screen.queryAllByText('Carregando...')).toHaveLength(0);
@@ -195,7 +205,6 @@ describe('Componente VagaWizard', () => {
         fireEvent.change(selects[1], { target: { value: 'sq-1' } });
         fireEvent.change(selects[2], { target: { value: 'SENIOR' } });
         fireEvent.change(selects[3], { target: { value: 'REMOTO' } });
-        fireEvent.change(selects[4], { target: { value: 'OPEN' } });
 
         fireEvent.change(screen.getByPlaceholderText('Ex: Desenvolvedor React Sênior'), { target: { value: 'Frontend Developer' } });
         fireEvent.change(screen.getByPlaceholderText('Nome do recrutador'), { target: { value: 'Paula RH' } });

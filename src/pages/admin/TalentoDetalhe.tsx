@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -18,6 +19,7 @@ export default function TalentoDetalhe() {
   const {
     profile,
     form,
+    errors,
     stacks,
     equipments,
     saving,
@@ -29,13 +31,22 @@ export default function TalentoDetalhe() {
   } = useTalentoDetalhe(id);
 
   const [tab, setTab] = useState<Tab>("dados");
+  const formRef = useRef<HTMLDivElement>(null);
+
+  function handleSubmit() {
+    const firstError = handleSave();
+    if (firstError) {
+      setTab("corporativa");
+      showFormValidationErrors(formRef.current);
+    }
+  }
 
   if (loading || !profile) {
     return <p className="text-gray-400 text-sm">Carregando...</p>;
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={formRef} className="flex flex-col gap-6">
       <div className="flex items-center gap-2">
         <Link
           to="/admin/talentos"
@@ -65,7 +76,7 @@ export default function TalentoDetalhe() {
           form={form}
           updateField={updateField}
           saving={saving}
-          onSave={handleSave}
+          onSave={handleSubmit}
         />
       )}
 
@@ -76,18 +87,19 @@ export default function TalentoDetalhe() {
           setStacks={setStacks}
           onSoftSkillsChange={(softSkills) => updateField("softSkills", softSkills)}
           saving={saving}
-          onSave={handleSave}
+          onSave={handleSubmit}
         />
       )}
 
       {tab === "corporativa" && (
         <TalentoDetalheCorporativaTab
+          errors={errors}
           equipments={equipments}
           onSaveEquipment={upsertEquipment}
           form={form}
           updateField={updateField}
           saving={saving}
-          onSave={handleSave}
+          onSave={handleSubmit}
         />
       )}
     </div>

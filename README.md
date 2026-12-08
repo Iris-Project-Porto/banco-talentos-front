@@ -493,4 +493,4 @@ Isso garante que todas as rotas client-side sejam corretamente redirecionadas pa
 
 ---
 
-> Desenvolvido com 💙 pela equipe VILT.
+> Desenvolvido com 💙 pela equipe VILT

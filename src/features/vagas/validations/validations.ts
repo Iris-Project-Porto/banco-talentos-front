@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const jobSkillSchema = z.object({
-    name: z.string().min(1, "O nome da skill é obrigatório"),
+    name: z.string().trim().min(1, "O nome da skill é obrigatório"),
     type: z.enum(["MANDATORY", "DESIRABLE"]),
     minLevel: z.enum(["BASIC", "INTERMEDIATE", "ADVANCED", "SPECIALIST"]),
     importanceWeight: z.coerce.number({
@@ -20,10 +20,10 @@ export const vagaSchema = z.object({
         required_error: "O nível de experiência é obrigatório",
         invalid_type_error: "Selecione um nível válido",
     }),
-    modality: z.string({ required_error: "A modalidade é obrigatória" }).min(1, "A modalidade é obrigatória"),
+    modality: z.string({ required_error: "A modalidade é obrigatória" }).trim().min(1, "A modalidade é obrigatória"),
     description: z.string().optional(),
     requirements: z.string().optional(),
-    recruiter: z.string({ required_error: "Informe o recrutador responsável" }).min(1, "Informe o recrutador responsável"),
+    recruiter: z.string({ required_error: "Informe o recrutador responsável" }).trim().min(1, "Informe o recrutador responsável"),
     estimatedAllocationWeeks: z.coerce.number({
         required_error: "A alocação estimada é obrigatória",
         invalid_type_error: "Insira um número válido para as semanas",
@@ -32,7 +32,7 @@ export const vagaSchema = z.object({
         required_error: "O status da vaga é obrigatório",
     }),
     notes: z.string().optional(),
-    openingDate: z.string({ required_error: "A data de abertura é obrigatória" }).min(1, "A data de abertura é obrigatória"),
+    openingDate: z.string({ required_error: "A data de abertura é obrigatória" }).trim().min(1, "A data de abertura é obrigatória"),
     closingDate: z.string().optional(),
     isUrgent: z.boolean().default(false),
     skills: z.array(jobSkillSchema).min(1, "O campo skills é obrigatório")

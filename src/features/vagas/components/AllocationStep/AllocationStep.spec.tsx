@@ -1,9 +1,13 @@
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AllocationStep, type AllocationStepProps } from "./AllocationStep";
 import type { Match } from "../../types/types";
+
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 vi.mock("@/features/profiles", () => ({
     profilesApi: {
@@ -85,6 +89,19 @@ const mockMatches: Match[] = [
 ];
 
 describe("AllocationStep Component", () => {
+    it("deve permitir confirmar sem seleção e orientar a escolha do candidato", async () => {
+        const onConfirm = vi.fn();
+        const user = userEvent.setup();
+        renderWithClient(<AllocationStep vaga={mockVaga} selectedMatches={mockMatches} onConfirm={onConfirm} />);
+        const confirm = screen.getByRole("button", { name: "Confirmar Alocação do Recurso" });
+        expect(confirm).toBeEnabled();
+        await user.click(confirm);
+        expect(screen.getByText("Selecione um candidato para alocação.")).toBeVisible();
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+        expect(onConfirm).not.toHaveBeenCalled();
+        await user.click(screen.getByRole("radio", { name: "Selecionar Lucas Silveira" }));
+        expect(screen.queryByText("Selecione um candidato para alocação.")).not.toBeInTheDocument();
+    });
     it("deve renderizar o resumo da vaga com todas as informações", () => {
         renderWithClient(
             <AllocationStep
@@ -170,7 +187,7 @@ describe("AllocationStep Component", () => {
         );
 
         const initialConfirmBtn = screen.getByRole("button", { name: "Confirmar Alocação do Recurso" });
-        expect(initialConfirmBtn).toBeDisabled();
+        expect(initialConfirmBtn).toBeEnabled();
 
         const roleInputs = screen.getAllByLabelText("Cargo/função");
         await user.clear(roleInputs[1]);
@@ -288,6 +305,7 @@ describe("AllocationStep Component", () => {
         await user.click(screen.getByRole("button", { name: "Confirmar Alocação de Lucas" }));
 
         expect(screen.getByText("Informe a data de início")).toBeInTheDocument();
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
         expect(screen.getByText("Informe o cargo/função")).toBeInTheDocument();
         expect(handleConfirm).not.toHaveBeenCalled();
     });
