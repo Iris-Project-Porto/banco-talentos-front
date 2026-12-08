@@ -239,7 +239,7 @@ export function AllocationStep({
         ? MODALITY_MAP[vaga.modality] || vaga.modality
         : "—";
 
-    const count = selectedMatches.length;
+    const count = availableMatches.length;
 
     return (
         <div ref={formRef} className="flex flex-col gap-6">
@@ -325,6 +325,7 @@ export function AllocationStep({
                         )}
                     </div>
 
+
                     <div
                         role="radiogroup"
                         aria-label="Candidato para alocação *"
@@ -333,7 +334,7 @@ export function AllocationStep({
                         aria-describedby={selectionError ? "allocation-candidate-error" : undefined}
                         className="grid grid-cols-1 lg:grid-cols-2 gap-4"
                     >
-                        {sortedMatches.map((match, index) => {
+                        {availableMatches.map((match, index) => {
                             const item = allocations[match.id] || getDefaultAllocation(match);
                             const isSelected = effectiveSelectedId === match.id;
                             const isAllocated = isResourceAllocated(match.availability);
@@ -342,21 +343,19 @@ export function AllocationStep({
                                     key={match.id}
                                     onClick={() => !isAllocated && selectCandidate(match.id)}
                                     title={isAllocated ? "Recurso já alocado em outro projeto (seleção desabilitada)" : undefined}
-                                    className={`rounded-xl border bg-white p-5 shadow-card flex flex-col justify-between transition-all ${
-                                        isAllocated
-                                            ? "border-slate-200 opacity-60 cursor-not-allowed bg-slate-50/50"
-                                            : isSelected
-                                                ? "border-pink ring-2 ring-pink/15 cursor-pointer"
-                                                : "border-slate-200 hover:border-slate-300 cursor-pointer"
-                                    }`}
+                                    className={`rounded-xl border bg-white p-5 shadow-card flex flex-col justify-between transition-all ${isAllocated
+                                        ? "border-slate-200 opacity-60 cursor-not-allowed bg-slate-50/50"
+                                        : isSelected
+                                            ? "border-pink ring-2 ring-pink/15 cursor-pointer"
+                                            : "border-slate-200 hover:border-slate-300 cursor-pointer"
+                                        }`}
                                 >
                                     <div>
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="text-xs font-bold text-slate-400">{index + 1}</span>
                                             <label
-                                                className={`inline-flex items-center gap-2 ${
-                                                    isAllocated ? "cursor-not-allowed" : "cursor-pointer"
-                                                }`}
+                                                className={`inline-flex items-center gap-2 ${isAllocated ? "cursor-not-allowed" : "cursor-pointer"
+                                                    }`}
                                                 onClick={(e) => {
                                                     e.stopPropagation();
                                                     if (isAllocated) e.preventDefault();
@@ -374,18 +373,16 @@ export function AllocationStep({
                                                             ? `${match.name} está em projeto - seleção desabilitada`
                                                             : `Selecionar ${match.name}`
                                                     }
-                                                    className={`size-4 accent-pink ${
-                                                        isAllocated ? "cursor-not-allowed opacity-50" : "cursor-pointer"
-                                                    }`}
+                                                    className={`size-4 accent-pink ${isAllocated ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                                                        }`}
                                                 />
                                                 <span
-                                                    className={`text-xs font-semibold ${
-                                                        isAllocated
-                                                            ? "text-slate-400"
-                                                            : isSelected
-                                                                ? "text-pink"
-                                                                : "text-slate-500"
-                                                    }`}
+                                                    className={`text-xs font-semibold ${isAllocated
+                                                        ? "text-slate-400"
+                                                        : isSelected
+                                                            ? "text-pink"
+                                                            : "text-slate-500"
+                                                        }`}
                                                 >
                                                     {isAllocated ? "Indisponível (Em projeto)" : isSelected ? "Selecionado" : "Selecionar"}
                                                 </span>
@@ -465,4 +462,3 @@ export function AllocationStep({
         </div>
     );
 }
-

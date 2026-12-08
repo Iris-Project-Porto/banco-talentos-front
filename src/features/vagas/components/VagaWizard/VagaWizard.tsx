@@ -7,8 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight } from "lucide-react";
 import { Button, FloatingActionButton, PageHeader, Stepper, type StepperStep } from "@/components/ui";
 import { getApiError } from "@/lib/axios";
-import { EDITABLE_JOB_STATUSES, type JobPosting, type JobPostingPayload, type JobStatus, type Match } from "../../types/types";
-import { vagaSchema, type VagaFormData } from "../../validations/validations";
+import { EDITABLE_JOB_STATUSES, isResourceAllocated, type JobPosting, type JobPostingPayload, type JobStatus, type Match } from "../../types/types"; import { vagaSchema, type VagaFormData } from "../../validations/validations";
 import { useVagaDependencies } from "./hooks/useVagaDependencies/useVagaDependencies";
 import { VagaDataForm } from "../VagaDataForm/VagaDataForm";
 import { MatchResources } from "../ResourceMatch/ResourceMatch";
@@ -78,10 +77,10 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
     useEffect(() => {
         if (!initialCandidateIds?.length || !initialMatchesPage?.content?.length) return;
         const idSet = new Set(initialCandidateIds);
-        const hydrated = initialMatchesPage.content.filter((m) => idSet.has(m.id));
-        if (hydrated.length > 0) {
-            setSelectedMatches(hydrated);
-        }
+        const hydrated = initialMatchesPage.content.filter(
+            (m) => idSet.has(m.id) && !isResourceAllocated(m.availability)
+        );
+        setSelectedMatches(hydrated);
     }, [initialCandidateIds, initialMatchesPage]);
 
     const {
