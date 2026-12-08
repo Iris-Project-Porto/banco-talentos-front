@@ -1,15 +1,35 @@
 import { InputHTMLAttributes, forwardRef, ReactNode, useState, useId } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { twMerge } from "tailwind-merge";
+import { useCharacterCounter } from "../hooks/useCharacterCounter";
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   labelRight?: ReactNode;
+  showCounter?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, Props>(
-  ({ label, error, labelRight, className = "", type, max, id, required, ...props }, ref) => {
+  (
+    {
+      id,
+      required,
+      label,
+      error,
+      labelRight,
+      className = "",
+      type,
+      max,
+      maxLength,
+      showCounter = false,
+      value,
+      defaultValue,
+      onChange,
+      ...props
+    },
+    ref,
+  ) => {
     const [showPassword, setShowPassword] = useState(false);
     const generatedId = useId();
     const fieldId = id ?? generatedId;
@@ -18,8 +38,26 @@ export const Input = forwardRef<HTMLInputElement, Props>(
 
     const isPasswordType = type === "password";
     const isDateType = type === "date";
+    const isNumericType = type === "number";
     const inputType = isPasswordType && showPassword ? "text" : type;
     const resolvedMax = max ?? (isDateType ? "9999-12-31" : undefined);
+
+    const { currentLength, handleChange, setRef } = useCharacterCounter<HTMLInputElement>({
+      value,
+      defaultValue,
+      maxLength,
+      onChange,
+      forwardedRef: ref,
+    });
+
+    const shouldShowCounter =
+      showCounter &&
+      maxLength !== undefined &&
+      !isPasswordType &&
+      !isDateType &&
+      !isNumericType;
+
+    const isOverLimit = maxLength !== undefined && currentLength > maxLength;
 
     return (
       <div className="flex flex-col gap-1.5">
@@ -42,11 +80,15 @@ export const Input = forwardRef<HTMLInputElement, Props>(
             aria-required={isRequired || props["aria-required"] || undefined}
             aria-invalid={error ? true : props["aria-invalid"]}
             aria-describedby={[props["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
-            ref={ref}
+            ref={setRef}
             type={inputType}
             max={resolvedMax}
+            maxLength={maxLength}
+            value={value}
+            defaultValue={defaultValue}
+            onChange={handleChange}
             className={twMerge(
-              "h-10 w-full rounded-lg border bg-white px-3 font-sans text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-pink focus:shadow-focus-pink",
+              "h-10 w-full rounded-lg border bg-white px-3 font-sans text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-pink focus:shadow-focus-pink disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500",
               error ? "border-red-400" : "border-slate-300",
               isPasswordType ? "pr-11" : "",
               className,
@@ -69,9 +111,29 @@ export const Input = forwardRef<HTMLInputElement, Props>(
           )}
         </div>
 
-        {error && <p id={errorId} className="text-xs text-red-500">{error}</p>}
+        {(error || shouldShowCounter) && (
+          <div className="flex items-start justify-between gap-2">
+            {error ? (
+              <p id={errorId} className="text-xs text-red-500">
+                {error}
+              </p>
+            ) : (
+              <span />
+            )}
+            {shouldShowCounter && (
+              <span
+                className={twMerge(
+                  "shrink-0 text-xs tabular-nums",
+                  isOverLimit ? "text-red-500" : "text-slate-400",
+                )}
+              >
+                {currentLength}/{maxLength}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     );
-  }
+  },
 );
 Input.displayName = "Input";
