@@ -1,5 +1,3 @@
-import toast from "react-hot-toast";
-import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -132,7 +130,7 @@ describe('Componente VagaWizard', () => {
 
     it('deve exibir erros de validação do Zod ao submeter campos obrigatórios vazios', async () => {
         const onSave = vi.fn();
-        renderWithClient(<VagaWizard initial={{ title: "   ", vacancyCode: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
+        renderWithClient(<VagaWizard initial={{ title: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
 
         await waitFor(() => {
             expect(screen.queryAllByText('Carregando...')).toHaveLength(0);
