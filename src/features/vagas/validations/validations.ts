@@ -13,7 +13,6 @@ export const jobSkillSchema = z.object({
 });
 
 export const vagaSchema = z.object({
-    vacancyCode: z.string({ required_error: "Código da vaga é obrigatório" }).min(1, "Código da vaga é obrigatório"),
     title: z.string({ required_error: "Título da vaga é obrigatório" }).min(1, "Título da vaga é obrigatório"),
     projectId: z.string({ required_error: "Selecione o projeto" }).min(1, "Selecione o projeto"),
     squadId: z.string({ required_error: "Selecione a squad" }).min(1, "Selecione a squad"),

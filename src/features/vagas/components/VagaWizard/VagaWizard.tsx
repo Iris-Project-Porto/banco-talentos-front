@@ -105,7 +105,7 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
     const methods = useForm<VagaFormData>({
         resolver: zodResolver(vagaSchema),
         defaultValues: {
-            vacancyCode: initial.vacancyCode || "", title: initial.title || "",
+            title: initial.title || "",
             projectId: initial.projectId || "", squadId: initial.squadId || "",
             experienceLevel: initial.experienceLevel || "PLENO", modality: initial.modality || "",
             description: initial.description || "", requirements: initial.requirements || "",
@@ -232,7 +232,6 @@ export function VagaWizard({ initial, saving, onSave, onStatusChange, onCancel, 
 
     const vagaSummary = {
         title: formValues.title || initial.title,
-        vacancyCode: formValues.vacancyCode || initial.vacancyCode,
         projectName: currentProjectName,
         squadName: currentSquadName,
         experienceLevel: formValues.experienceLevel || initial.experienceLevel,

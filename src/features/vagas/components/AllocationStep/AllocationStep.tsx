@@ -27,7 +27,6 @@ const MODALITY_MAP: Record<string, string> = {
 export interface AllocationStepProps {
     vaga: {
         title?: string;
-        vacancyCode?: string;
         projectName?: string;
         squadName?: string;
         experienceLevel?: string;
@@ -239,7 +238,6 @@ export function AllocationStep({
                 <div className="mt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-bold text-slate-900">{vaga.title || "Vaga sem título"}</h2>
-                        <p className="text-xs font-mono text-slate-400 mt-0.5">#{vaga.vacancyCode || "—"}</p>
                     </div>
                     <div className="flex items-center gap-2">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-3 py-1 text-xs font-semibold text-blue-700">

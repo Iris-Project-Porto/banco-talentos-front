@@ -39,13 +39,7 @@ export function GeneralFields({ canEdit, canEditStatus = canEdit, dependencies }
     return (
         <div className="flex flex-col gap-5">
             <fieldset disabled={!canEdit} className="flex flex-col gap-5">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Input
-                    label="Código da Vaga *"
-                    placeholder="Ex: VAG-001"
-                    error={errors.vacancyCode?.message}
-                    {...register("vacancyCode")}
-                />
+            <div className="grid grid-cols-1 gap-4">
                 <Input
                     label="Título da Vaga *"
                     placeholder="Ex: Desenvolvedor React Sênior"

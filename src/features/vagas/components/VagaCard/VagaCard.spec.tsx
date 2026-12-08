@@ -6,7 +6,6 @@ import { VagaCard } from './VagaCard';
 describe('VagaCard Component', () => {
     const mockVaga: JobPosting = {
         id: "vaga-1",
-        vacancyCode: "VAG-001",
         projectId: "proj-1",
         projectName: "Projeto Alpha",
         squadId: "sq-1",

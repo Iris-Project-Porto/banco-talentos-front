@@ -57,13 +57,7 @@ export function VagaFilters({ filters, projects = [], squads = [], onChange, onA
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-card">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <SearchField
-          label="Código da Vaga"
-          placeholder="Ex: VAG-001"
-          value={filters.vacancyCode || ""}
-          onChange={(value) => onChange("vacancyCode", value)}
-        />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SearchField
           label="Título da Vaga"
           placeholder="Ex: Desenvolvedor Front-end"

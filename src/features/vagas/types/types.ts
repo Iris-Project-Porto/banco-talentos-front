@@ -18,7 +18,6 @@ export interface JobSkill {
 
 export interface JobPosting {
   id: string;
-  vacancyCode: string;
   title: string;
   projectName?: string;
   projectId: string;
@@ -99,7 +98,6 @@ export interface CandidateFiltersParams {
 
 export type JobPostingPayload = Omit<JobPosting, "id" | "projectName" | "squadName" | "active" | "createdAt" | "updatedAt" | "createdBy" | "updatedBy" | "experienceLevelDescription">;
 export interface VagaFiltersParams {
-  vacancyCode?: string;
   title?: string;
   projectId?: string;
   squadId?: string;

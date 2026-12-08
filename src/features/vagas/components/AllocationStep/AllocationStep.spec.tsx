@@ -39,7 +39,6 @@ function renderWithClient(ui: React.ReactElement) {
 
 const mockVaga: AllocationStepProps["vaga"] = {
     title: "Desenvolvedor Frontend Senior",
-    vacancyCode: "VG-2026-042",
     projectName: "Iris Mobile",
     squadName: "Squad Pagamentos",
     experienceLevel: "SENIOR",
@@ -97,7 +96,6 @@ describe("AllocationStep Component", () => {
 
         expect(screen.getByText("Resumo da Vaga")).toBeInTheDocument();
         expect(screen.getByText("Desenvolvedor Frontend Senior")).toBeInTheDocument();
-        expect(screen.getByText("#VG-2026-042")).toBeInTheDocument();
         expect(screen.getByText(/Em Alocação/i)).toBeInTheDocument();
         expect(screen.getByText(/Urgente/i)).toBeInTheDocument();
 
