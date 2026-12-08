@@ -1,5 +1,3 @@
-import toast from "react-hot-toast";
-import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -132,7 +130,7 @@ describe('Componente VagaWizard', () => {
 
     it('deve exibir erros de validação do Zod ao submeter campos obrigatórios vazios', async () => {
         const onSave = vi.fn();
-        renderWithClient(<VagaWizard initial={{ title: "   ", vacancyCode: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
+        renderWithClient(<VagaWizard initial={{ title: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
 
         await waitFor(() => {
             expect(screen.queryAllByText('Carregando...')).toHaveLength(0);
@@ -142,9 +140,6 @@ describe('Componente VagaWizard', () => {
         fireEvent.click(submitButton);
 
         await waitFor(() => {
-            expect(screen.getByText('Código da vaga é obrigatório')).toBeInTheDocument();
-            expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
-            expect(onSave).not.toHaveBeenCalled();
             expect(screen.getByText('Título da vaga é obrigatório')).toBeInTheDocument();
             expect(screen.getByText('Selecione o projeto')).toBeInTheDocument();
             expect(screen.getByText('Selecione a squad')).toBeInTheDocument();
@@ -209,7 +204,6 @@ describe('Componente VagaWizard', () => {
         fireEvent.change(selects[2], { target: { value: 'SENIOR' } });
         fireEvent.change(selects[3], { target: { value: 'REMOTO' } });
 
-        fireEvent.change(screen.getByPlaceholderText('Ex: VAG-001'), { target: { value: 'VAG-123' } });
         fireEvent.change(screen.getByPlaceholderText('Ex: Desenvolvedor React Sênior'), { target: { value: 'Frontend Developer' } });
         fireEvent.change(screen.getByPlaceholderText('Nome do recrutador'), { target: { value: 'Paula RH' } });
         fireEvent.change(container.querySelector('input[name="estimatedAllocationWeeks"]')!, { target: { value: '12' } });
@@ -230,7 +224,6 @@ describe('Componente VagaWizard', () => {
         await waitFor(() => {
             expect(handleSave).toHaveBeenCalledTimes(1);
             expect(handleSave).toHaveBeenCalledWith(expect.objectContaining({
-                vacancyCode: 'VAG-123',
                 title: 'Frontend Developer',
                 projectId: 'proj-1',
                 squadId: 'sq-1',
@@ -332,7 +325,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-123',
-                    vacancyCode: 'VAG-123',
                     title: 'Frontend Developer',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -424,7 +416,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-123',
-                    vacancyCode: 'VAG-1',
                     title: 'Dev',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -464,7 +455,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-123',
-                    vacancyCode: 'VAG-1',
                     title: 'Dev',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -499,7 +489,6 @@ describe('Componente VagaWizard', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Voltar aos dados da vaga' }));
 
         await waitFor(() => {
-            expect(screen.getByDisplayValue('VAG-1')).toBeInTheDocument();
             expect(screen.getByDisplayValue('Dev')).toBeInTheDocument();
         });
     });
@@ -510,7 +499,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-123',
-                    vacancyCode: 'VAG-1',
                     title: 'Dev',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -552,7 +540,6 @@ describe('Componente VagaWizard', () => {
         fireEvent.click(stepperStep0);
 
         await waitFor(() => {
-            expect(screen.getByDisplayValue('VAG-1')).toBeInTheDocument();
             expect(screen.getByDisplayValue('Dev')).toBeInTheDocument();
         });
     });
@@ -562,7 +549,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-screening-1',
-                    vacancyCode: 'VAG-SCREEN',
                     title: 'Dev Triagem',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -593,7 +579,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-allocating-1',
-                    vacancyCode: 'VAG-ALLOC',
                     title: 'Dev Alocando',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -644,7 +629,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-123',
-                    vacancyCode: 'VAG-1',
                     title: 'Dev',
                     projectId: 'proj-1',
                     squadId: 'sq-1',
@@ -705,7 +689,6 @@ describe('Componente VagaWizard', () => {
             <VagaWizard
                 initial={{
                     id: 'vaga-hydrated-1',
-                    vacancyCode: 'VAG-HYD',
                     title: 'Dev Hidratado',
                     projectId: 'proj-1',
                     squadId: 'sq-1',

@@ -25,7 +25,7 @@ describe('GeneralFields Component', () => {
         );
 
 
-        expect(screen.getByText(/Código da Vaga \*/i)).toBeInTheDocument();
+        expect(screen.queryByText(/Código da Vaga/i)).not.toBeInTheDocument();
         expect(screen.getByText(/Título da Vaga \*/i)).toBeInTheDocument();
         expect(screen.getByText(/Projeto \*/i)).toBeInTheDocument();
         expect(screen.getByText(/Squad Responsável \*/i)).toBeInTheDocument();
@@ -33,7 +33,6 @@ describe('GeneralFields Component', () => {
         expect(screen.getByText(/Recrutador \*/i)).toBeInTheDocument();
         expect(screen.queryByText(/Status da Vaga/i)).not.toBeInTheDocument();
 
-        expect(screen.getByPlaceholderText(/Ex: VAG-001/i)).toBeInTheDocument();
         expect(screen.getByPlaceholderText(/Nome do recrutador/i)).toBeInTheDocument();
     });
 

@@ -56,7 +56,7 @@ export function VagaCard({ vaga, onEdit, onCancel }: Props) {
                         {title}
                     </p>
                     <p className="text-xs text-slate-500 mt-0.5">
-                        <span className="font-semibold text-slate-700">{vaga.vacancyCode}</span> • Squad: {squad} • Recrutador: {vaga.recruiter}
+                        Squad: {squad} • Recrutador: {vaga.recruiter}
                     </p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">

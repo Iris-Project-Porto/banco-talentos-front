@@ -13,10 +13,9 @@ export const jobSkillSchema = z.object({
 });
 
 export const vagaSchema = z.object({
-    vacancyCode: z.string({ required_error: "Código da vaga é obrigatório" }).trim().min(1, "Código da vaga é obrigatório"),
-    title: z.string({ required_error: "Título da vaga é obrigatório" }).trim().min(1, "Título da vaga é obrigatório"),
-    projectId: z.string({ required_error: "Selecione o projeto" }).trim().min(1, "Selecione o projeto"),
-    squadId: z.string({ required_error: "Selecione a squad" }).trim().min(1, "Selecione a squad"),
+    title: z.string({ required_error: "Título da vaga é obrigatório" }).min(1, "Título da vaga é obrigatório"),
+    projectId: z.string({ required_error: "Selecione o projeto" }).min(1, "Selecione o projeto"),
+    squadId: z.string({ required_error: "Selecione a squad" }).min(1, "Selecione a squad"),
     experienceLevel: z.enum(["JUNIOR", "PLENO", "SENIOR", "ESPECIALISTA"], {
         required_error: "O nível de experiência é obrigatório",
         invalid_type_error: "Selecione um nível válido",

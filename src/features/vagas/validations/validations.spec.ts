@@ -3,7 +3,6 @@ import { vagaSchema } from './validations';
 
 describe('Vagas Validations', () => {
     const dadosBase = {
-        vacancyCode: "VAG-001",
         title: "Desenvolvedor React",
         projectId: "proj-123",
         squadId: "sq-123",

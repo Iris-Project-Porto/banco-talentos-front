@@ -28,7 +28,7 @@ describe('Peso da skill', () => {
         { weights: [50, 51], valid: false },
     ])('valida o total dos pesos $weights', ({ weights, valid }) => {
         const result = vagaSchema.safeParse({
-            vacancyCode: 'VAG-001', title: 'Desenvolvedor', projectId: 'proj-123',
+            title: 'Desenvolvedor', projectId: 'proj-123',
             squadId: 'squad-123', experienceLevel: 'PLENO', modality: 'REMOTO',
             recruiter: 'Maria', estimatedAllocationWeeks: 12, status: 'OPEN', openingDate: '2026-11-02',
             skills: weights.map((importanceWeight, index) => ({
