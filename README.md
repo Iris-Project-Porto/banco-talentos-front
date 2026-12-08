@@ -423,7 +423,7 @@ Base path: `/v1/admin/resources`
 | `PATCH`| `/v1/admin/job-postings/:id/activate` | Ativa uma vaga |
 | `PATCH`| `/v1/admin/job-postings/:id/deactivate` | Desativa uma vaga |
 
-> **Campos da vaga:** `vacancyCode`, `title`, `projectId`, `squadId`, `experienceLevel`, `modality`, `recruiter`, `estimatedAllocationWeeks`, `status`, `openingDate`, `skills` (obrigatórias/desejáveis, nível mínimo e peso). Edição bloqueada fora de `OPEN`, `SCREENING` e `ALLOCATING`.
+> **Campos da vaga:** `title`, `projectId`, `squadId`, `experienceLevel`, `modality`, `recruiter`, `estimatedAllocationWeeks`, `status`, `openingDate`, `skills` (obrigatórias/desejáveis, nível mínimo e peso). Edição bloqueada fora de `OPEN`, `SCREENING` e `ALLOCATING`.
 
 ### 🛡️ Squads e Projetos
 
