@@ -1,14 +1,16 @@
-import { Input, Select } from "@/components/ui";
-import { REGISTRATION_STATUS_OPTIONS } from "../../profile";
+import { Input, Select, Textarea } from "@/components/ui";
+import { PROFILE_LIMITS, REGISTRATION_STATUS_OPTIONS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
+import type { ProfileFormErrors } from "../../validations/profileForms";
 
 interface Props {
+    errors?: ProfileFormErrors;
     form: ProfileFormState;
     updateField: ProfileFormUpdater;
 }
 
-export function MatriculaStatusFields({ form, updateField }: Props) {
+export function MatriculaStatusFields({ form, updateField, errors = {} }: Props) {
     const showRegistrationDetails = form.registrationStatus !== "NOT_REQUIRED";
 
     return (
@@ -31,21 +33,24 @@ export function MatriculaStatusFields({ form, updateField }: Props) {
                         <Input
                             label="Nº da Matrícula"
                             value={form.registrationNumber}
+                            error={errors.registrationNumber}
                             onChange={(e) => updateField("registrationNumber", e.target.value)}
                             placeholder="Nº da Matrícula"
+                            maxLength={PROFILE_LIMITS.REGISTRATION_NUMBER}
+                            showCounter
                         />
                     </>
                 )}
             </div>
             {showRegistrationDetails && (
-                <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-medium text-slate-600">Observações da Matrícula</span>
-                    <textarea
-                        className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"
-                        value={form.registrationNotes}
-                        onChange={(e) => updateField("registrationNotes", e.target.value)}
-                    />
-                </label>
+                <Textarea
+                    label="Observações da Matrícula"
+                    className="min-h-[96px] resize-y"
+                    value={form.registrationNotes}
+                    error={errors.registrationNotes}
+                    onChange={(e) => updateField("registrationNotes", e.target.value)}
+                    maxLength={PROFILE_LIMITS.REGISTRATION_NOTES}
+                />
             )}
         </>
     );

@@ -35,6 +35,7 @@ export function TalentoDetalheCorporativaTab({
                 <MatriculaStatusFields
                     form={form}
                     updateField={updateField}
+                    errors={errors}
                 />
             </CorporateCard>
 

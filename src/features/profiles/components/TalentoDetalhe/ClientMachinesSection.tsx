@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
-import { Button, Input, Select, Badge } from "@/components/ui";
+import { Button, Input, Select, Badge, Textarea } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
-import { EQUIPMENT_STATUS_LABELS, EQUIPMENT_STATUS_OPTIONS } from "../../profile";
+import { EQUIPMENT_STATUS_LABELS, EQUIPMENT_STATUS_OPTIONS, PROFILE_LIMITS } from "../../profile";
 import type { EquipmentStatus, ResourceEquipment } from "../../types/profile";
 import { YesNoRadio } from "./YesNoRadio";
 
@@ -54,9 +54,30 @@ export function ClientMachinesSection({
     const [showEquipmentForm, setShowEquipmentForm] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const formRef = useRef<HTMLDivElement>(null);
-    const notesError = submitted && equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()
-        ? "Informe a observação quando o status da máquina for Inativo."
-        : undefined;
+
+    const equipmentErrors = {
+        tag: submitted && equipmentForm.tag.length > PROFILE_LIMITS.EQUIPMENT_TAG
+            ? `Máximo de ${PROFILE_LIMITS.EQUIPMENT_TAG} caracteres.`
+            : undefined,
+        hostname: submitted && equipmentForm.hostname.length > PROFILE_LIMITS.EQUIPMENT_HOSTNAME
+            ? `Máximo de ${PROFILE_LIMITS.EQUIPMENT_HOSTNAME} caracteres.`
+            : undefined,
+        assetNumber: submitted && equipmentForm.assetNumber.length > PROFILE_LIMITS.EQUIPMENT_ASSET_NUMBER
+            ? `Máximo de ${PROFILE_LIMITS.EQUIPMENT_ASSET_NUMBER} caracteres.`
+            : undefined,
+        brandOs: submitted && equipmentForm.brandOs.length > PROFILE_LIMITS.EQUIPMENT_BRAND_OS
+            ? `Máximo de ${PROFILE_LIMITS.EQUIPMENT_BRAND_OS} caracteres.`
+            : undefined,
+        processor: submitted && equipmentForm.processor.length > PROFILE_LIMITS.EQUIPMENT_PROCESSOR
+            ? `Máximo de ${PROFILE_LIMITS.EQUIPMENT_PROCESSOR} caracteres.`
+            : undefined,
+        notes: submitted && equipmentForm.notes.length > PROFILE_LIMITS.EQUIPMENT_NOTES
+            ? `Máximo de ${PROFILE_LIMITS.EQUIPMENT_NOTES} caracteres.`
+            : undefined,
+    };
+    const notesError = equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()
+        ? submitted ? "Informe a observação quando o status da máquina for Inativo." : undefined
+        : equipmentErrors.notes;
 
     function openCreateEquipment() {
         setSubmitted(false);
@@ -83,6 +104,10 @@ export function ClientMachinesSection({
     function handleSaveLocal() {
         setSubmitted(true);
         if (equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()) {
+            showFormValidationErrors(formRef.current);
+            return;
+        }
+        if (Object.values(equipmentErrors).some(Boolean)) {
             showFormValidationErrors(formRef.current);
             return;
         }
@@ -164,30 +189,48 @@ export function ClientMachinesSection({
                     />
 
                     {showEquipmentForm ? (
-                        <div ref={formRef} className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                        <div
+                            ref={formRef}
+                            className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2"
+                        >
                             <Input
                                 label="Tag / Número de Série do Notebook"
                                 value={equipmentForm.tag}
+                                maxLength={PROFILE_LIMITS.EQUIPMENT_TAG}
+                                showCounter
+                                error={equipmentErrors.tag}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, tag: e.target.value }))}
                             />
                             <Input
                                 label="Hostname do Notebook"
                                 value={equipmentForm.hostname}
+                                maxLength={PROFILE_LIMITS.EQUIPMENT_HOSTNAME}
+                                showCounter
+                                error={equipmentErrors.hostname}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, hostname: e.target.value }))}
                             />
                             <Input
                                 label="Número do Ativo"
                                 value={equipmentForm.assetNumber}
+                                maxLength={PROFILE_LIMITS.EQUIPMENT_ASSET_NUMBER}
+                                showCounter
+                                error={equipmentErrors.assetNumber}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, assetNumber: e.target.value }))}
                             />
                             <Input
                                 label="Marca e Sistema Operacional"
                                 value={equipmentForm.brandOs}
+                                maxLength={PROFILE_LIMITS.EQUIPMENT_BRAND_OS}
+                                showCounter
+                                error={equipmentErrors.brandOs}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, brandOs: e.target.value }))}
                             />
                             <Input
                                 label="Processador"
                                 value={equipmentForm.processor}
+                                maxLength={PROFILE_LIMITS.EQUIPMENT_PROCESSOR}
+                                showCounter
+                                error={equipmentErrors.processor}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, processor: e.target.value }))}
                             />
                             <Select
@@ -204,21 +247,22 @@ export function ClientMachinesSection({
                                 options={EQUIPMENT_STATUS_OPTIONS}
                             />
                             {equipmentForm.status === "INACTIVE" && (
-                                <label className="flex flex-col gap-1.5 md:col-span-2">
-                                    <span className="text-xs font-medium text-slate-600">Observação *</span>
-                                    <textarea
+                                <div className="md:col-span-2">
+                                    <Textarea
+                                        label="Observação *"
+                                        required
                                         aria-required="true"
-                                        aria-invalid={!!notesError}
-                                        aria-describedby={notesError ? "equipment-notes-error" : undefined}
-                                        className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"
+                                        aria-invalid={Boolean(notesError)}
+                                        error={notesError}
+                                        className="min-h-[96px] resize-y"
                                         value={equipmentForm.notes}
+                                        maxLength={PROFILE_LIMITS.EQUIPMENT_NOTES}
                                         onChange={(e) =>
                                             setEquipmentForm((p) => ({ ...p, notes: e.target.value }))
                                         }
                                         placeholder="Informe o motivo da inativação"
                                     />
-                                    {notesError && <span id="equipment-notes-error" className="text-xs text-red-500">{notesError}</span>}
-                                </label>
+                                </div>
                             )}
                             <div className="flex items-end gap-2 md:col-span-2">
                                 <Button

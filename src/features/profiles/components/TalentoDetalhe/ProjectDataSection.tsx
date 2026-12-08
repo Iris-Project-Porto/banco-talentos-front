@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Input, Select } from "@/components/ui";
 import { projectsApi } from "@/features/projects/api/projects.api";
 import { squadsApi } from "@/features/squads/api/squads.api";
+import { PROFILE_LIMITS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
 import { YesNoRadio } from "./YesNoRadio";
@@ -56,11 +57,15 @@ export function ProjectDataSection({ form, updateField, errors = {} }: Props) {
                     label="Área Contratante *"
                     value={form.contractingArea}
                     error={errors.contractingArea}
+                    maxLength={PROFILE_LIMITS.CONTRACTING_AREA}
+                    showCounter
                     onChange={(e) => updateField("contractingArea", e.target.value)}
                 />
                 <Input
                     label="Centro de Custo *"
                     value={form.costCenter}
+                    maxLength={PROFILE_LIMITS.COST_CENTER}
+                    showCounter
                     error={errors.costCenter}
                     onChange={(e) => updateField("costCenter", e.target.value)}
                 />

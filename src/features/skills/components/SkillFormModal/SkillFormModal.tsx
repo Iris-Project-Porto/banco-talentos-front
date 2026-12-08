@@ -2,8 +2,9 @@ import { useMemo, useRef } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input, Select, Textarea } from "@/components/ui";
 import {
+    SKILL_LIMITS,
     createSkillSchema,
     skillSchema,
     type SkillFormData,
@@ -12,22 +13,15 @@ import {
 import { useSkillCategories } from "./hooks/useSkillCategories/useSkillCategories";
 import { Skill, SkillPayload } from "../../types/types";
 
-
-const textareaCls =
-    "w-full font-sans text-base rounded-lg px-3.5 py-2.5 outline-none transition-all bg-white border border-slate-300 focus:border-pink focus:shadow-focus-pink text-slate-900 placeholder:text-slate-400 resize-none";
-
 const TYPE_OPTIONS = [
     { value: "", label: "Selecione o tipo" },
     { value: "HARD", label: "HARD" },
     { value: "SOFT", label: "SOFT" },
 ];
 
-const ErrorMsg = ({ msg }: { msg?: string }) =>
-    msg ? <span className="text-xs text-red-500">{msg}</span> : null;
-
 interface Props {
     initial: Partial<SkillPayload> & { id?: string };
-    existingSkills?: Pick<Skill, "id" | "name" | "active"> [];
+    existingSkills?: Pick<Skill, "id" | "name" | "active">[];
     saving: boolean;
     onSave: (data: SkillPayload & { id?: string }) => void;
     onClose: () => void;
@@ -102,6 +96,8 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                     <Input
                         label="NOME DA SKILL *"
                         placeholder="Ex: Kubernetes, Lógica de Programação, Figma..."
+                        maxLength={SKILL_LIMITS.NAME}
+                        showCounter
                         error={errors.name?.message}
                         {...register("name")}
                     />
@@ -121,21 +117,15 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                         {...register("category")}
                     />
 
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="skill-description" className="text-xs font-medium text-slate-600">
-                            DESCRIÇÃO DA COMPETÊNCIA
-                        </label>
-                        <textarea
-                            id="skill-description"
-                            aria-invalid={!!errors.description}
-                            aria-describedby={errors.description ? "skill-description-error" : undefined}
-                            className={`${textareaCls} ${errors.description ? "border-red-400" : ""}`}
-                            rows={4}
-                            placeholder="Descreva brevemente o que compõe essa skill e quais os critérios para avaliação"
-                            {...register("description")}
-                        />
-                        <div id="skill-description-error"><ErrorMsg msg={errors.description?.message} /></div>
-                    </div>
+                    <Textarea
+                        aria-invalid={Boolean(errors.description)}
+                        label="DESCRIÇÃO DA COMPETÊNCIA"
+                        rows={4}
+                        placeholder="Descreva brevemente o que compõe essa skill e quais os critérios para avaliação"
+                        maxLength={SKILL_LIMITS.DESCRIPTION}
+                        error={errors.description?.message}
+                        {...register("description")}
+                    />
                 </form>
 
                 <div className="px-7 py-5 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">

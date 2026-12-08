@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resourceCreateSchema } from "./resourceCreate";
+import { RESOURCE_CREATE_LIMITS, resourceCreateSchema } from "./resourceCreate";
 
 describe("resourceCreateSchema", () => {
     const dadosValidos = {
@@ -50,5 +50,16 @@ describe("resourceCreateSchema", () => {
         if (result.success) {
             expect(result.data.name).toBe("João Silva");
         }
+    });
+
+    it("deve rejeitar nome e e-mail acima dos limites da interface", () => {
+        expect(resourceCreateSchema.safeParse({
+            ...dadosValidos,
+            name: "a".repeat(RESOURCE_CREATE_LIMITS.NAME + 1),
+        }).success).toBe(false);
+        expect(resourceCreateSchema.safeParse({
+            ...dadosValidos,
+            email: `${"a".repeat(RESOURCE_CREATE_LIMITS.EMAIL)}@x.co`,
+        }).success).toBe(false);
     });
 });

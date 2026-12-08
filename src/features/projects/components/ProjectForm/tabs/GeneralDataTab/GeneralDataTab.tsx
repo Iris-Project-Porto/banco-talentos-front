@@ -1,12 +1,9 @@
 import { useFormContext } from "react-hook-form";
-import { Input, Select } from "@/components/ui";
-import type { ProjectEditFormInput } from "../../../../validations/validations";
-
-const textareaCls =
-    "w-full font-sans text-base rounded-lg px-3.5 py-2.5 outline-none transition-all bg-white border border-slate-300 focus:border-pink focus:shadow-focus-pink text-slate-900 placeholder:text-slate-400 resize-none";
-
-const ErrorMsg = ({ msg }: { msg?: string }) =>
-    msg ? <span className="text-xs text-red-500">{msg}</span> : null;
+import { Input, Select, Textarea } from "@/components/ui";
+import {
+    PROJECT_LIMITS,
+    type ProjectEditFormInput,
+} from "../../../../validations/validations";
 
 const STATUS_OPTIONS = [
     { value: "ACTIVE", label: "Ativo" },
@@ -29,6 +26,8 @@ export function GeneralDataTab({ isEdit }: Props) {
                 label="NOME DO PROJETO *"
                 placeholder="Ex: Migração de Cloud, Portal do Cliente..."
                 error={errors.name?.message}
+                maxLength={PROJECT_LIMITS.NAME}
+                showCounter
                 required
                 {...register("name")}
             />
@@ -42,22 +41,18 @@ export function GeneralDataTab({ isEdit }: Props) {
                 />
             )}
 
-            <div className="flex flex-col gap-1.5">
-                <label htmlFor="project-description" className="text-xs font-medium text-slate-600">
-                    DESCRIÇÃO *
-                </label>
-                <textarea
-                    id="project-description"
-                    aria-invalid={!!errors.description}
-                    aria-describedby={errors.description ? "project-description-error" : undefined}
-                    className={`${textareaCls} ${errors.description ? "border-red-400" : ""}`}
-                    rows={4}
-                    placeholder="Descreva brevemente o objetivo do projeto"
-                    required
-                    {...register("description")}
-                />
-                <div id="project-description-error"><ErrorMsg msg={errors.description?.message} /></div>
-            </div>
+            <Textarea
+                id="project-description"
+                aria-invalid={!!errors.description}
+                aria-describedby={errors.description ? "project-description-error" : undefined}
+                label="DESCRIÇÃO *"
+                rows={4}
+                placeholder="Descreva brevemente o objetivo do projeto"
+                error={errors.description?.message}
+                maxLength={PROJECT_LIMITS.DESCRIPTION}
+                required
+                {...register("description")}
+            />
         </div>
     );
 }

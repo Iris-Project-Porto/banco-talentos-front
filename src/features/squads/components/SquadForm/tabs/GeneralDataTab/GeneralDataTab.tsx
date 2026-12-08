@@ -1,6 +1,9 @@
 import { useFormContext } from "react-hook-form";
-import { Button, Input, Select } from "@/components/ui";
-import type { SquadFormData } from "../../../../validations/validations";
+import { Button, Input, Select, Textarea } from "@/components/ui";
+import {
+    SQUAD_LIMITS,
+    type SquadFormData,
+} from "../../../../validations/validations";
 
 const STATUS_OPTIONS = [
     { value: "ACTIVE", label: "Ativo" },
@@ -24,6 +27,8 @@ export function GeneralDataTab({ isEdit, onNext }: Props) {
                 <Input
                     label="Nome da Squad *"
                     placeholder="Digite o nome da squad"
+                    maxLength={SQUAD_LIMITS.NAME}
+                    showCounter
                     {...register("name")}
                     error={errors.name?.message}
                 />
@@ -35,27 +40,24 @@ export function GeneralDataTab({ isEdit, onNext }: Props) {
                         {...register("status")}
                     />
                 )}
-                <div className="flex flex-col gap-1.5">
-                    <label htmlFor="squad-description" className="text-sm font-medium text-slate-700">Descrição *</label>
-                    <textarea
-                        id="squad-description"
-                        aria-required="true"
-                        aria-invalid={!!errors.description}
-                        aria-describedby={errors.description ? "squad-description-error" : undefined}
-                        placeholder="Descreva o propósito e os objetivos da squad"
-                        rows={4}
-                        className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg outline-none transition-colors hover:border-slate-300 focus:border-pink focus:ring-4 focus:ring-pink/10 disabled:bg-slate-50 disabled:text-slate-500 disabled:cursor-not-allowed resize-y min-h-[100px]"
-                        {...register("description")}
-                    />
-                    {errors.description?.message && (
-                        <p id="squad-description-error" className="text-sm text-red-500">{errors.description.message}</p>
-                    )}
-                </div>
+                <Textarea
+                    aria-required="true"
+                    aria-invalid={Boolean(errors.description)}
+                    label="Descrição *"
+                    placeholder="Descreva o propósito e os objetivos da squad"
+                    rows={4}
+                    className="resize-y min-h-[100px]"
+                    maxLength={SQUAD_LIMITS.DESCRIPTION}
+                    error={errors.description?.message}
+                    {...register("description")}
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <Input
                         label="Coordenador Porto *"
                         placeholder="Nome do coordenador"
+                        maxLength={SQUAD_LIMITS.PORTO_COORDINATOR}
+                        showCounter
                         {...register("portoCoordinator")}
                         error={errors.portoCoordinator?.message}
                     />
@@ -63,6 +65,8 @@ export function GeneralDataTab({ isEdit, onNext }: Props) {
                     <Input
                         label="Gerente de Projeto *"
                         placeholder="Nome do gerente"
+                        maxLength={SQUAD_LIMITS.PROJECT_MANAGER}
+                        showCounter
                         {...register("projectManager")}
                         error={errors.projectManager?.message}
                     />

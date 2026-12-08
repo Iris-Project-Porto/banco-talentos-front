@@ -186,4 +186,22 @@ describe("Componente ProjectForm", () => {
 
         expect(screen.getByRole("button", { name: "Salvar" })).toBeDisabled();
     });
+
+    it("deve exibir contadores dinâmicos e truncar texto acima do limite", () => {
+        render(<ProjectForm initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+
+        expect(screen.getByText("0/255")).toBeInTheDocument();
+        expect(screen.getByText("0/500")).toBeInTheDocument();
+
+        const nameInput = screen.getByPlaceholderText("Ex: Migração de Cloud, Portal do Cliente...") as HTMLInputElement;
+        const descriptionInput = screen.getByPlaceholderText("Descreva brevemente o objetivo do projeto") as HTMLTextAreaElement;
+
+        fireEvent.change(nameInput, { target: { value: "a".repeat(300) } });
+        fireEvent.change(descriptionInput, { target: { value: "b".repeat(550) } });
+
+        expect(nameInput.value).toHaveLength(255);
+        expect(descriptionInput.value).toHaveLength(500);
+        expect(screen.getByText("255/255")).toBeInTheDocument();
+        expect(screen.getByText("500/500")).toBeInTheDocument();
+    });
 });

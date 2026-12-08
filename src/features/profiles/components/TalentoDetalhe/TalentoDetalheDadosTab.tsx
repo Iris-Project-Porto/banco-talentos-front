@@ -1,10 +1,12 @@
-import { FloatingActionButton, Input, Select, Section } from "@/components/ui";
-import { AREA_OPTIONS, EXPERIENCE_OPTIONS, NIVEL_OPTIONS } from "../../profile";
+import { FloatingActionButton, Input, Select, Section, Textarea } from "@/components/ui";
+import { AREA_OPTIONS, EXPERIENCE_OPTIONS, NIVEL_OPTIONS, PROFILE_LIMITS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
+import type { ProfileFormErrors } from "../../validations/profileForms";
 
 interface Props {
     form: ProfileFormState;
+    errors?: ProfileFormErrors;
     updateField: ProfileFormUpdater;
     saving: boolean;
     onSave: () => void;
@@ -12,6 +14,7 @@ interface Props {
 
 export function TalentoDetalheDadosTab({
     form,
+    errors = {},
     updateField,
     saving,
     onSave,
@@ -41,12 +44,13 @@ export function TalentoDetalheDadosTab({
                     />
                 </div>
                 <div className="mt-2">
-                    <label className="mb-1 block text-xs text-gray-400">Sobre</label>
-                    <textarea
+                    <Textarea
+                        label="Sobre"
                         value={form.about}
+                        error={errors.about}
                         onChange={(e) => updateField("about", e.target.value)}
                         rows={3}
-                        className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-pink-400"
+                        maxLength={PROFILE_LIMITS.ABOUT}
                     />
                 </div>
             </Section>
@@ -54,14 +58,20 @@ export function TalentoDetalheDadosTab({
                 <Input
                     label="LinkedIn"
                     value={form.linkedinUrl}
+                    error={errors.linkedinUrl}
                     onChange={(e) => updateField("linkedinUrl", e.target.value)}
                     placeholder="https://linkedin.com/in/..."
+                    maxLength={PROFILE_LIMITS.LINKEDIN_URL}
+                    showCounter
                 />
                 <Input
                     label="GitHub"
                     value={form.githubUrl}
+                    error={errors.githubUrl}
                     onChange={(e) => updateField("githubUrl", e.target.value)}
                     placeholder="https://github.com/..."
+                    maxLength={PROFILE_LIMITS.GITHUB_URL}
+                    showCounter
                 />
             </Section>
 

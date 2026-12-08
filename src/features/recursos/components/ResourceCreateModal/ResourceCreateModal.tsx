@@ -7,6 +7,7 @@ import { Button, Input, Select } from "@/components/ui";
 import { authApi } from "@/features/auth/api/auth.api";
 import { formatEmail } from "@/utils/masks";
 import {
+    RESOURCE_CREATE_LIMITS,
     resourceCreateSchema,
     type ResourceCreateFormData,
     type ResourceCreatePayload,
@@ -73,6 +74,8 @@ export function ResourceCreateModal({ saving, onSave, onClose }: Props) {
                         <Input
                             label="Nome completo *"
                             placeholder="Digite o nome completo"
+                            maxLength={RESOURCE_CREATE_LIMITS.NAME}
+                            showCounter
                             {...register("name")}
                             error={errors.name?.message}
                         />
@@ -80,6 +83,8 @@ export function ResourceCreateModal({ saving, onSave, onClose }: Props) {
                             label="E-mail corporativo *"
                             type="email"
                             placeholder="usuario@empresa.com"
+                            maxLength={RESOURCE_CREATE_LIMITS.EMAIL}
+                            showCounter
                             {...emailRegister}
                             onChange={(e) => {
                                 const formatted = formatEmail(e.target.value);
