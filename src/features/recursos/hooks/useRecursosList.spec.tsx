@@ -233,7 +233,7 @@ describe("Hook useRecursosList", () => {
         await waitFor(() => expect(result.current.isLoading).toBe(false));
 
         act(() => result.current.setFilter("statusRecurso", "ALLOCATED"));
-        expect(result.current.profiles[0].name).toBe("Carlos Ramos");
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Carlos Ramos"]);
         act(() => result.current.applyFilters());
         expect(new URLSearchParams(result.current.search).get("statusRecurso")).toBe("ALLOCATED");
         expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Costa", "Rui Santos"]);

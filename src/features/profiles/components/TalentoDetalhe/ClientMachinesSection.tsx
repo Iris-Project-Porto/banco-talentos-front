@@ -1,5 +1,5 @@
-import { useState } from "react";
-import toast from "react-hot-toast";
+import { useRef, useState } from "react";
+import { showFormValidationErrors } from "@/utils/formValidation";
 import { Button, Input, Select, Badge } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
 import { EQUIPMENT_STATUS_LABELS, EQUIPMENT_STATUS_OPTIONS } from "../../profile";
@@ -52,14 +52,21 @@ export function ClientMachinesSection({
     const [equipmentForm, setEquipmentForm] = useState(emptyEquipmentForm);
     const [editingEquipmentId, setEditingEquipmentId] = useState<string | null>(null);
     const [showEquipmentForm, setShowEquipmentForm] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
+    const formRef = useRef<HTMLDivElement>(null);
+    const notesError = submitted && equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()
+        ? "Informe a observação quando o status da máquina for Inativo."
+        : undefined;
 
     function openCreateEquipment() {
+        setSubmitted(false);
         setEditingEquipmentId(null);
         setEquipmentForm(emptyEquipmentForm);
         setShowEquipmentForm(true);
     }
 
     function openEditEquipment(equipment: ResourceEquipment) {
+        setSubmitted(false);
         setEditingEquipmentId(equipment.id);
         setEquipmentForm({
             tag: equipment.tag ?? "",
@@ -74,8 +81,9 @@ export function ClientMachinesSection({
     }
 
     function handleSaveLocal() {
+        setSubmitted(true);
         if (equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()) {
-            toast.error("Informe a observação quando o status da máquina for Inativo.");
+            showFormValidationErrors(formRef.current);
             return;
         }
 
@@ -156,7 +164,7 @@ export function ClientMachinesSection({
                     />
 
                     {showEquipmentForm ? (
-                        <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
+                        <div ref={formRef} className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-4 md:grid-cols-2">
                             <Input
                                 label="Tag / Número de Série do Notebook"
                                 value={equipmentForm.tag}
@@ -183,7 +191,7 @@ export function ClientMachinesSection({
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, processor: e.target.value }))}
                             />
                             <Select
-                                label="Status da Máquina"
+                                label="Status da Máquina *"
                                 value={equipmentForm.status}
                                 onChange={(e) => {
                                     const status = e.target.value as EquipmentStatus;
@@ -199,6 +207,9 @@ export function ClientMachinesSection({
                                 <label className="flex flex-col gap-1.5 md:col-span-2">
                                     <span className="text-xs font-medium text-slate-600">Observação *</span>
                                     <textarea
+                                        aria-required="true"
+                                        aria-invalid={!!notesError}
+                                        aria-describedby={notesError ? "equipment-notes-error" : undefined}
                                         className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"
                                         value={equipmentForm.notes}
                                         onChange={(e) =>
@@ -206,6 +217,7 @@ export function ClientMachinesSection({
                                         }
                                         placeholder="Informe o motivo da inativação"
                                     />
+                                    {notesError && <span id="equipment-notes-error" className="text-xs text-red-500">{notesError}</span>}
                                 </label>
                             )}
                             <div className="flex items-end gap-2 md:col-span-2">

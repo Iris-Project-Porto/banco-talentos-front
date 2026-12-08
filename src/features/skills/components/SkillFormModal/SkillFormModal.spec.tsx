@@ -1,7 +1,11 @@
+import toast from "react-hot-toast";
+import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SkillFormModal } from './SkillFormModal';
+
+vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
 describe('Componente SkillFormModal', () => {
     it('deve renderizar o cabeçalho de Nova skill quando não houver ID inicial', () => {
@@ -13,9 +17,9 @@ describe('Componente SkillFormModal', () => {
     it('deve renderizar os campos do formulário com labels', () => {
         render(<SkillFormModal initial={{}} saving={false} onSave={vi.fn()} onClose={vi.fn()} />);
 
-        expect(screen.getByText('NOME DA SKILL')).toBeInTheDocument();
-        expect(screen.getByText('TIPO')).toBeInTheDocument();
-        expect(screen.getByText('CATEGORIA')).toBeInTheDocument();
+        expect(screen.getByText('NOME DA SKILL *')).toBeInTheDocument();
+        expect(screen.getByText('TIPO *')).toBeInTheDocument();
+        expect(screen.getByText('CATEGORIA *')).toBeInTheDocument();
         expect(screen.getByText('DESCRIÇÃO DA COMPETÊNCIA')).toBeInTheDocument();
     });
 
@@ -47,11 +51,15 @@ describe('Componente SkillFormModal', () => {
     });
 
     it('deve exibir erros de validação ao submeter formulário vazio', async () => {
-        render(<SkillFormModal initial={{}} saving={false} onSave={vi.fn()} onClose={vi.fn()} />);
+        const onSave = vi.fn();
+        render(<SkillFormModal initial={{}} saving={false} onSave={onSave} onClose={vi.fn()} />);
+        expect(screen.getByRole('button', { name: 'Salvar' })).toBeEnabled();
 
         await userEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
         expect(screen.getByText('Nome da skill é obrigatório')).toBeInTheDocument();
+        expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
+        expect(onSave).not.toHaveBeenCalled();
         expect(screen.getByText('Tipo é obrigatório')).toBeInTheDocument();
         expect(screen.getByText('Categoria é obrigatória')).toBeInTheDocument();
     });

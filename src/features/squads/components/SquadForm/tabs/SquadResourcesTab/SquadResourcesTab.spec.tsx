@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FormProvider, useForm } from "react-hook-form";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import toast from "react-hot-toast";
 import { SquadResourcesTab } from "./SquadResourcesTab";
 import { profilesApi } from "@/features/profiles";
 import type { SquadFormData } from "../../../../validations/validations";
@@ -92,14 +93,14 @@ describe("SquadResourcesTab", () => {
         expect(screen.getByText("Dev Fullstack")).toBeInTheDocument();
     });
 
-    it("deve abrir o modal de seleção ao clicar em 'Adicionar Recurso' (Cenário 1)", async () => {
+    it("deve abrir o modal de seleção ao clicar em 'Selecionar Recursos' (Cenário 1)", async () => {
         const user = userEvent.setup();
         render(<TestWrapper />);
 
-        const addButton = screen.getByRole("button", { name: /Adicionar Recurso/i });
-        await user.click(addButton);
+        const selectButton = screen.getByRole("button", { name: "Selecionar Recursos" });
+        await user.click(selectButton);
 
-        expect(screen.getByText("Selecionar Recursos")).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Selecionar Recursos" })).toBeInTheDocument();
         expect(await screen.findByText("Carlos Developer")).toBeInTheDocument();
     });
 
@@ -125,6 +126,7 @@ describe("SquadResourcesTab", () => {
         const saveButton = screen.getByRole("button", { name: "Salvar Alteração" });
         await user.click(saveButton);
 
+        expect(toast.success).not.toHaveBeenCalled();
         expect(await screen.findByText("Tech Lead Senior")).toBeInTheDocument();
     });
 
@@ -149,6 +151,7 @@ describe("SquadResourcesTab", () => {
         const confirmButton = screen.getByRole("button", { name: "Remover" });
         await user.click(confirmButton);
 
+        expect(toast.success).not.toHaveBeenCalled();
         expect(screen.queryByText("Carlos Developer")).not.toBeInTheDocument();
     });
 
