@@ -1,6 +1,11 @@
 import { Squad } from "@/features/squads/types/types";
 import { z } from "zod";
 
+export const PROJECT_LIMITS = {
+    NAME: 255,
+    DESCRIPTION: 500,
+} as const;
+
 export function normalizeProjectName(name: string) {
     return name.trim().toLowerCase();
 }
@@ -10,12 +15,12 @@ export const projectSchema = z.object({
         .string({ required_error: "Nome do projeto é obrigatório" })
         .trim()
         .min(1, "Nome do projeto é obrigatório")
-        .max(255, "Nome deve ter no máximo 255 caracteres"),
+        .max(PROJECT_LIMITS.NAME, `Nome deve ter no máximo ${PROJECT_LIMITS.NAME} caracteres`),
     description: z
         .string({ required_error: "Descrição é obrigatória" })
         .trim()
         .min(1, "Descrição é obrigatória")
-        .max(500, "Descrição deve ter no máximo 500 caracteres"),
+        .max(PROJECT_LIMITS.DESCRIPTION, `Descrição deve ter no máximo ${PROJECT_LIMITS.DESCRIPTION} caracteres`),
         squads: z.array(z.custom<Squad>()).default([]),
 });
 

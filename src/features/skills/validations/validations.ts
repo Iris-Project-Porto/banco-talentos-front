@@ -5,6 +5,11 @@ import {
 } from "../utils/skillCategories";
 import { SkillCategory } from "../types/types";
 
+export const SKILL_LIMITS = {
+  NAME: 255,
+  DESCRIPTION: 500,
+} as const;
+
 export function normalizeSkillName(name: string) {
   return name.trim().toLowerCase();
 }
@@ -14,7 +19,8 @@ export const skillSchema = z
     name: z
       .string({ required_error: "Nome da skill é obrigatório" })
       .trim()
-      .min(1, "Nome da skill é obrigatório"),
+      .min(1, "Nome da skill é obrigatório")
+      .max(SKILL_LIMITS.NAME, `Nome da skill deve ter no máximo ${SKILL_LIMITS.NAME} caracteres`),
     type: z
       .string({ required_error: "Tipo é obrigatório" })
       .min(1, "Tipo é obrigatório")
@@ -22,7 +28,7 @@ export const skillSchema = z
     description: z
       .string()
       .trim()
-      .max(500, "Descrição deve ter no máximo 500 caracteres")
+      .max(SKILL_LIMITS.DESCRIPTION, `Descrição deve ter no máximo ${SKILL_LIMITS.DESCRIPTION} caracteres`)
       .optional()
       .or(z.literal("")),
     category: z

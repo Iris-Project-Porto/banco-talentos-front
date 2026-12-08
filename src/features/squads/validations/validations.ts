@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export const SQUAD_LIMITS = {
+    NAME: 255,
+    DESCRIPTION: 500,
+    PORTO_COORDINATOR: 255,
+    PROJECT_MANAGER: 255,
+} as const;
+
 function normalizeSquadName(name: string) {
     return name.trim().toLowerCase();
 }
@@ -8,19 +15,23 @@ const squadBaseSchema = z.object({
     name: z
         .string({ required_error: "O nome da squad é obrigatório" })
         .trim()
-        .min(1, "O nome da squad é obrigatório"),
+        .min(1, "O nome da squad é obrigatório")
+        .max(SQUAD_LIMITS.NAME, `O nome da squad deve ter no máximo ${SQUAD_LIMITS.NAME} caracteres`),
     description: z
         .string({ required_error: "A descrição é obrigatória" })
         .trim()
-        .min(1, "A descrição é obrigatória"),
+        .min(1, "A descrição é obrigatória")
+        .max(SQUAD_LIMITS.DESCRIPTION, `A descrição deve ter no máximo ${SQUAD_LIMITS.DESCRIPTION} caracteres`),
     portoCoordinator: z
         .string({ required_error: "Coordenador Porto é obrigatório" })
         .trim()
-        .min(1, "Coordenador Porto é obrigatório"),
+        .min(1, "Coordenador Porto é obrigatório")
+        .max(SQUAD_LIMITS.PORTO_COORDINATOR, `Coordenador Porto deve ter no máximo ${SQUAD_LIMITS.PORTO_COORDINATOR} caracteres`),
     projectManager: z
         .string({ required_error: "Gerente de Projeto é obrigatório" })
         .trim()
-        .min(1, "Gerente de Projeto é obrigatório"),
+        .min(1, "Gerente de Projeto é obrigatório")
+        .max(SQUAD_LIMITS.PROJECT_MANAGER, `Gerente de Projeto deve ter no máximo ${SQUAD_LIMITS.PROJECT_MANAGER} caracteres`),
     status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
     recursos: z
         .array(

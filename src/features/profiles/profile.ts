@@ -76,3 +76,25 @@ export const EQUIPMENT_STATUS_OPTIONS: { value: EquipmentStatus; label: string }
 export const EQUIPMENT_STATUS_LABELS: Record<EquipmentStatus, string> = Object.fromEntries(
     EQUIPMENT_STATUS_OPTIONS.map((o) => [o.value, o.label])
 ) as Record<EquipmentStatus, string>;
+
+export const PROFILE_LIMITS = {
+    PHOTO_URL: 500,
+    ABOUT: 500,
+    LINKEDIN_URL: 255,
+    GITHUB_URL: 255,
+    EMAIL: 255,
+    ADDRESS: 255,
+    CITY_STATE: 255,
+    CONTRACTING_AREA: 255,
+    COST_CENTER: 100,
+    REGISTRATION_NUMBER: 100,
+    REGISTRATION_NOTES: 500,
+    TECHNICAL_PROPOSAL_NUMBER: 100,
+    TECHNICAL_PROPOSAL_NOTES: 500,
+    EQUIPMENT_TAG: 100,
+    EQUIPMENT_HOSTNAME: 100,
+    EQUIPMENT_ASSET_NUMBER: 100,
+    EQUIPMENT_BRAND_OS: 150,
+    EQUIPMENT_PROCESSOR: 150,
+    EQUIPMENT_NOTES: 500,
+} as const;
