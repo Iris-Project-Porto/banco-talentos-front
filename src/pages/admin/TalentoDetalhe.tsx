@@ -36,7 +36,11 @@ export default function TalentoDetalhe() {
   function handleSubmit() {
     const firstError = handleSave();
     if (firstError) {
-      setTab("corporativa");
+      setTab(
+        ["about", "linkedinUrl", "githubUrl"].includes(firstError)
+          ? "dados"
+          : "corporativa",
+      );
       showFormValidationErrors(formRef.current);
     }
   }
@@ -74,6 +78,7 @@ export default function TalentoDetalhe() {
       {tab === "dados" && (
         <TalentoDetalheDadosTab
           form={form}
+          errors={errors}
           updateField={updateField}
           saving={saving}
           onSave={handleSubmit}

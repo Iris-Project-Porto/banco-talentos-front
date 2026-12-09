@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Button, FloatingActionButton, Input, Select, Section } from "@/components/ui";
+import { Button, FloatingActionButton, Input, Select, Section, Textarea } from "@/components/ui";
 import {
+    PROFILE_LIMITS,
     StackInput,
     AREA_OPTIONS,
     EXPERIENCE_OPTIONS,
@@ -35,7 +36,13 @@ export default function MeuPerfilEditar() {
     function handleSubmit() {
         const firstError = handleSave();
         if (firstError) {
-            setTab(firstError === "hardSkills" ? "skills" : "identificacao");
+            setTab(
+                firstError === "hardSkills"
+                    ? "skills"
+                    : ["linkedinUrl", "githubUrl"].includes(firstError)
+                        ? "links"
+                        : "identificacao",
+            );
             showFormValidationErrors(formRef.current);
         }
     }
@@ -116,6 +123,9 @@ export default function MeuPerfilEditar() {
                             label="URL da foto de perfil"
                             placeholder="https://..."
                             value={form.photoUrl}
+                            maxLength={PROFILE_LIMITS.PHOTO_URL}
+                            showCounter
+                            error={errors.photoUrl}
                             onChange={(e) => updateField("photoUrl", e.target.value)}
                         />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -134,18 +144,15 @@ export default function MeuPerfilEditar() {
                                 onChange={(e) => updateField("experienceYears", e.target.value)}
                             />
                         </div>
-                        <div>
-                            <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                                Sobre você
-                            </label>
-                            <textarea
-                                placeholder="Um parágrafo curto descrevendo sua experiência e foco de atuação."
-                                rows={3}
-                                value={form.about}
-                                onChange={(e) => updateField("about", e.target.value)}
-                                className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
-                            />
-                        </div>
+                        <Textarea
+                            label="Sobre você"
+                            placeholder="Um parágrafo curto descrevendo sua experiência e foco de atuação."
+                            rows={3}
+                            value={form.about}
+                            maxLength={PROFILE_LIMITS.ABOUT}
+                            error={errors.about}
+                            onChange={(e) => updateField("about", e.target.value)}
+                        />
                     </Section>
                 </div>
             )}
@@ -176,12 +183,18 @@ export default function MeuPerfilEditar() {
                             label="LinkedIn"
                             placeholder="https://linkedin.com/in/..."
                             value={form.linkedinUrl}
+                            maxLength={PROFILE_LIMITS.LINKEDIN_URL}
+                            showCounter
+                            error={errors.linkedinUrl}
                             onChange={(e) => updateField("linkedinUrl", e.target.value)}
                         />
                         <Input
                             label="GitHub"
                             placeholder="https://github.com/..."
                             value={form.githubUrl}
+                            maxLength={PROFILE_LIMITS.GITHUB_URL}
+                            showCounter
+                            error={errors.githubUrl}
                             onChange={(e) => updateField("githubUrl", e.target.value)}
                         />
                     </Section>
