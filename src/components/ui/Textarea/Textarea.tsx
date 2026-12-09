@@ -1,4 +1,4 @@
-import { forwardRef, ReactNode, TextareaHTMLAttributes } from "react";
+import { forwardRef, ReactNode, TextareaHTMLAttributes, useId } from "react";
 import { twMerge } from "tailwind-merge";
 import { useCharacterCounter } from "../hooks/useCharacterCounter";
 
@@ -12,6 +12,8 @@ interface Props extends TextareaHTMLAttributes<HTMLTextAreaElement> {
 export const Textarea = forwardRef<HTMLTextAreaElement, Props>(
   (
     {
+      id,
+      required,
       label,
       error,
       labelRight,
@@ -22,10 +24,18 @@ export const Textarea = forwardRef<HTMLTextAreaElement, Props>(
       defaultValue,
       onChange,
       rows = 4,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
+      "aria-required": ariaRequired,
       ...props
     },
     ref,
   ) => {
+    const generatedId = useId();
+    const fieldId = id ?? generatedId;
+    const errorId = `${fieldId}-error`;
+    const isRequired = required || label?.trim().endsWith("*");
+
     const { currentLength, handleChange, setRef } = useCharacterCounter<HTMLTextAreaElement>({
       value,
       defaultValue,
@@ -41,14 +51,24 @@ export const Textarea = forwardRef<HTMLTextAreaElement, Props>(
       <div className="flex flex-col gap-1.5">
         {(label || labelRight) && (
           <div className="flex items-center justify-between">
-            {label && <label className="text-xs font-medium text-slate-600">{label}</label>}
+            {label && (
+              <label htmlFor={fieldId} className="text-xs font-medium text-slate-600">
+                {label}{required && !label.trim().endsWith("*") ? " *" : ""}
+              </label>
+            )}
             {labelRight}
           </div>
         )}
 
         <textarea
+          {...props}
+          id={fieldId}
           ref={setRef}
           rows={rows}
+          required={required}
+          aria-required={isRequired || ariaRequired || undefined}
+          aria-invalid={error ? true : ariaInvalid}
+          aria-describedby={[ariaDescribedBy, error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
           maxLength={maxLength}
           value={value}
           defaultValue={defaultValue}
@@ -58,12 +78,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, Props>(
             error ? "border-red-400" : "border-slate-300",
             className,
           )}
-          {...props}
         />
 
         {(error || shouldShowCounter) && (
           <div className="flex items-start justify-between gap-2">
-            {error ? <p className="text-xs text-red-500">{error}</p> : <span />}
+            {error ? <p id={errorId} className="text-xs text-red-500">{error}</p> : <span />}
             {shouldShowCounter && (
               <span
                 className={twMerge(

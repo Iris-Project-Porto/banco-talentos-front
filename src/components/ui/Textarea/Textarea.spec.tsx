@@ -11,11 +11,16 @@ describe('Textarea Component', () => {
 
     it('deve renderizar a label e mensagem de erro com estilo de erro', () => {
         render(<Textarea label="Descrição" error="Descrição é obrigatória" />);
-        expect(screen.getByText('Descrição')).toBeInTheDocument();
+        const textarea = screen.getByLabelText('Descrição');
         expect(screen.getByText('Descrição é obrigatória')).toBeInTheDocument();
-
-        const textarea = screen.getByRole('textbox');
+        expect(textarea).toHaveAttribute('aria-invalid', 'true');
+        expect(textarea).toHaveAccessibleDescription('Descrição é obrigatória');
         expect(textarea.className).toContain('border-red-400');
+    });
+
+    it('deve indicar campos obrigatórios e associar o rótulo', () => {
+        render(<Textarea label="Descrição" required />);
+        expect(screen.getByLabelText('Descrição *')).toHaveAttribute('aria-required', 'true');
     });
 
     it('deve exibir contador dinâmico atual/limite por padrão quando maxLength for definido', () => {
