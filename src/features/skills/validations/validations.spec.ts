@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createSkillSchema, skillSchema } from './validations';
+import { createSkillSchema, SKILL_LIMITS, skillSchema } from './validations';
 
 describe('Skills Validations', () => {
     const dadosBase = {
@@ -72,7 +72,15 @@ describe('Skills Validations', () => {
     it('deve rejeitar descrição acima de 500 caracteres', () => {
         const result = skillSchema.safeParse({
             ...dadosBase,
-            description: 'a'.repeat(501),
+            description: 'a'.repeat(SKILL_LIMITS.DESCRIPTION + 1),
+        });
+        expect(result.success).toBe(false);
+    });
+
+    it('deve rejeitar nome acima do limite definido para a interface', () => {
+        const result = skillSchema.safeParse({
+            ...dadosBase,
+            name: 'a'.repeat(SKILL_LIMITS.NAME + 1),
         });
         expect(result.success).toBe(false);
     });

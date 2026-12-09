@@ -3,6 +3,7 @@ import {
     createProjectEditSchema,
     createProjectSchema,
     normalizeProjectName,
+    PROJECT_LIMITS,
     projectEditSchema,
     projectSchema,
 } from './validations';
@@ -42,7 +43,15 @@ describe('Projects Validations', () => {
     it('deve rejeitar descrição acima de 500 caracteres', () => {
         const result = projectSchema.safeParse({
             ...dadosBase,
-            description: 'a'.repeat(501),
+            description: 'a'.repeat(PROJECT_LIMITS.DESCRIPTION + 1),
+        });
+        expect(result.success).toBe(false);
+    });
+
+    it('deve rejeitar nome acima do limite definido para a interface', () => {
+        const result = projectSchema.safeParse({
+            ...dadosBase,
+            name: 'a'.repeat(PROJECT_LIMITS.NAME + 1),
         });
         expect(result.success).toBe(false);
     });
