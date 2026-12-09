@@ -18,6 +18,7 @@ export interface JobSkill {
 
 export interface JobPosting {
   id: string;
+  vacancyCode?: string;
   title: string;
   projectName?: string;
   projectId: string;

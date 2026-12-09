@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { vagaSchema } from './validations';
+import { VAGA_LIMITS, vagaSchema } from './validations';
 
 describe('Vagas Validations', () => {
     const dadosBase = {
+        vacancyCode: "VAG-001",
         title: "Desenvolvedor React",
         projectId: "proj-123",
         squadId: "sq-123",
@@ -20,6 +21,21 @@ describe('Vagas Validations', () => {
     it('deve aprovar dados de vaga válidos', () => {
         const result = vagaSchema.safeParse(dadosBase);
         expect(result.success).toBe(true);
+    });
+
+    it('deve aplicar os limites dos campos de texto da vaga', () => {
+        const overLimitCases = [
+            { vacancyCode: "a".repeat(VAGA_LIMITS.VACANCY_CODE + 1) },
+            { title: "a".repeat(VAGA_LIMITS.TITLE + 1) },
+            { recruiter: "a".repeat(VAGA_LIMITS.RECRUITER + 1) },
+            { description: "a".repeat(VAGA_LIMITS.DESCRIPTION + 1) },
+            { requirements: "a".repeat(VAGA_LIMITS.REQUIREMENTS + 1) },
+            { notes: "a".repeat(VAGA_LIMITS.NOTES + 1) },
+        ];
+
+        for (const field of overLimitCases) {
+            expect(vagaSchema.safeParse({ ...dadosBase, ...field }).success).toBe(false);
+        }
     });
 
     it('deve rejeitar semanas de alocação negativas', () => {

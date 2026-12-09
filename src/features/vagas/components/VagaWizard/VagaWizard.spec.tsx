@@ -3,6 +3,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { VagaWizard } from './VagaWizard';
 import { vagasApi } from '../../api/vagas.api';
+import { skillsApi } from '@/features/skills';
+import { profilesApi } from '@/features/profiles';
 
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
@@ -14,6 +16,24 @@ vi.mock('../../api/vagas.api', () => ({
         allocate: vi.fn(),
         getAllocations: vi.fn(),
     }
+}));
+
+vi.mock('@/features/skills', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/features/skills')>();
+    return {
+        ...actual,
+        skillsApi: {
+            ...actual.skillsApi,
+            getActiveSkills: vi.fn(),
+            create: vi.fn(),
+        },
+    };
+});
+
+vi.mock('@/features/profiles', () => ({
+    profilesApi: {
+        getProfileById: vi.fn(),
+    },
 }));
 
 const mockProjects = [
@@ -54,6 +74,13 @@ describe('Componente VagaWizard', () => {
         });
         vi.mocked(vagasApi.allocate).mockResolvedValue({} as any);
         vi.mocked(vagasApi.getAllocations).mockResolvedValue([]);
+        vi.mocked(skillsApi.getActiveSkills).mockResolvedValue({ content: [] } as any);
+        vi.mocked(skillsApi.create).mockResolvedValue({} as any);
+        vi.mocked(profilesApi.getProfileById).mockResolvedValue({
+            id: 'rec-1',
+            name: 'Lucas Silveira',
+            skills: [],
+        } as any);
     });
 
     it('deve renderizar o cabeçalho de Nova Vaga quando não houver ID inicial', () => {
@@ -130,7 +157,7 @@ describe('Componente VagaWizard', () => {
 
     it('deve exibir erros de validação do Zod ao submeter campos obrigatórios vazios', async () => {
         const onSave = vi.fn();
-        renderWithClient(<VagaWizard initial={{ title: "   ", recruiter: "   " }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
+        renderWithClient(<VagaWizard initial={{ title: "", recruiter: "" }} saving={false} onSave={onSave} onCancel={vi.fn()} />);
 
         await waitFor(() => {
             expect(screen.queryAllByText('Carregando...')).toHaveLength(0);

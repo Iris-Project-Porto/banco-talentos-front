@@ -19,20 +19,14 @@ export const jobSkillSchema = z.object({
     }).int('Informe um peso inteiro de 1 a 100')
         .min(1, 'Informe um peso inteiro de 1 a 100')
         .max(100, 'Informe um peso inteiro de 1 a 100'),
-    description: z
-        .string()
-        .max(VAGA_LIMITS.SKILL_DESCRIPTION, `A descrição da skill deve ter no máximo ${VAGA_LIMITS.SKILL_DESCRIPTION} caracteres`)
-        .optional(),
+    description: z.string().max(VAGA_LIMITS.SKILL_DESCRIPTION, `A descrição da skill deve ter no máximo ${VAGA_LIMITS.SKILL_DESCRIPTION} caracteres`).optional(),
 });
 
 export const vagaSchema = z.object({
-    vacancyCode: z
-        .string({ required_error: "Código da vaga é obrigatório" })
-        .min(1, "Código da vaga é obrigatório")
-        .max(VAGA_LIMITS.VACANCY_CODE, `Código da vaga deve ter no máximo ${VAGA_LIMITS.VACANCY_CODE} caracteres`),
-    title: z
-        .string({ required_error: "Título da vaga é obrigatório" })
-        .min(1, "Título da vaga é obrigatório")
+    vacancyCode: z.string()
+        .max(VAGA_LIMITS.VACANCY_CODE, `O código da vaga deve ter no máximo ${VAGA_LIMITS.VACANCY_CODE} caracteres`)
+        .optional(),
+    title: z.string({ required_error: "Título da vaga é obrigatório" }).min(1, "Título da vaga é obrigatório")
         .max(VAGA_LIMITS.TITLE, `Título da vaga deve ter no máximo ${VAGA_LIMITS.TITLE} caracteres`),
     projectId: z.string({ required_error: "Selecione o projeto" }).min(1, "Selecione o projeto"),
     squadId: z.string({ required_error: "Selecione a squad" }).min(1, "Selecione a squad"),

@@ -96,6 +96,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
     const methods = useForm<VagaFormData>({
         resolver: zodResolver(vagaSchema),
         defaultValues: {
+            vacancyCode: initial.vacancyCode || "",
             title: initial.title || "",
             projectId: initial.projectId || "", squadId: initial.squadId || "",
             experienceLevel: initial.experienceLevel || "PLENO", modality: initial.modality || "",
