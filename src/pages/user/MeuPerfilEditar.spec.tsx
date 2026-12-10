@@ -45,9 +45,10 @@ describe("Obrigatórios de Meu Perfil", () => {
         expect(screen.getByText("Anos de experiência é obrigatório.")).toBeVisible();
         expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
         expect(profilesApi.submitProfile).not.toHaveBeenCalled();
-        await waitFor(() => expect(screen.getByLabelText("Área de atuação *")).toHaveFocus());
+        await waitFor(() => expect(screen.getByLabelText("Senioridade *")).toHaveFocus());
         await user.selectOptions(screen.getByLabelText("Área de atuação *"), "Frontend");
         await user.selectOptions(screen.getByLabelText("Anos de experiência *"), "0");
+        await user.selectOptions(screen.getByLabelText("Senioridade *"), "Pleno");
         expect(screen.queryByText("Área de atuação é obrigatória.")).not.toBeInTheDocument();
         expect(screen.queryByText("Anos de experiência é obrigatório.")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Criar perfil" }));
@@ -60,7 +61,7 @@ describe("Obrigatórios de Meu Perfil", () => {
         expect(screen.queryByText("Adicione pelo menos uma hard skill.")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Criar perfil" }));
         await waitFor(() => expect(profilesApi.submitProfile).toHaveBeenCalledWith(expect.objectContaining({
-            area: "Frontend", experienceYears: 0, skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
+            area: "Frontend", experienceYears: 0, levelOverride: "Pleno", skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
         })));
         expect(await screen.findByRole("heading", { name: "Meu perfil salvo" })).toBeVisible();
     });

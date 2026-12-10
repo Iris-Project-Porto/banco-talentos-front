@@ -117,6 +117,8 @@ export default function MeuPerfilEditar() {
                             value={form.levelOverride}
                             onChange={(e) => updateField("levelOverride", e.target.value)}
                             options={[{ value: "", label: "Selecione..." }, ...NIVEL_OPTIONS]}
+                            aria-label="Senioridade *"
+                            error={errors.levelOverride}
                         />
                     </Section>
                     <Section title="Identificação">

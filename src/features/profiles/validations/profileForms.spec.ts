@@ -7,6 +7,7 @@ describe("My profile validation", () => {
             area: "Frontend",
             experienceYears: "5",
             about: "a".repeat(500),
+            levelOverride: "Pleno",
         };
         const overLimitForm = { ...validForm, about: "a".repeat(501) };
 
