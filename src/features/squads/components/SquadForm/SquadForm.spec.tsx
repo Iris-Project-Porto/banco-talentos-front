@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SquadForm } from "./SquadForm";
 import type { Squad } from "../../types/types";
@@ -24,6 +24,18 @@ describe("SquadForm Component", () => {
         expect(onSave).not.toHaveBeenCalled();
         await waitFor(() => expect(screen.getByLabelText("Nome da Squad *")).toHaveFocus());
     });
+
+    it("deve truncar a descrição no limite e atualizar o contador", () => {
+        render(<SquadForm initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+        const description = screen.getByLabelText("Descrição *");
+
+        fireEvent.change(description, { target: { value: "d".repeat(550) } });
+
+        expect(description).toHaveAttribute("maxLength", "500");
+        expect(description).toHaveValue("d".repeat(500));
+        expect(screen.getByText("500/500")).toBeInTheDocument();
+    });
+
     const mockInitialSquad: Partial<Squad> = {
         id: "sq-1",
         name: "Squad Pagamentos",
