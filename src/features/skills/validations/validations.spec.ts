@@ -29,6 +29,14 @@ describe('Skills Validations', () => {
         }
     });
 
+    it('deve rejeitar nome acima de 255 caracteres', () => {
+        const result = skillSchema.safeParse({
+            ...dadosBase,
+            name: 's'.repeat(256),
+        });
+        expect(result.success).toBe(false);
+    });
+
     it('deve rejeitar tipo inválido', () => {
         const result = skillSchema.safeParse({
             ...dadosBase,
