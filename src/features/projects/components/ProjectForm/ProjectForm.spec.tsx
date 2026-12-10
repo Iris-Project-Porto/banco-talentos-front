@@ -22,6 +22,22 @@ describe("Componente ProjectForm", () => {
         expect(screen.getByText("DESCRIÇÃO *")).toBeInTheDocument();
     });
 
+    it("deve truncar nome e descrição nos respectivos limites e atualizar os contadores", () => {
+        render(<ProjectForm initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+        const name = screen.getByLabelText("NOME DO PROJETO *");
+        const description = screen.getByLabelText("DESCRIÇÃO *");
+
+        fireEvent.change(name, { target: { value: "n".repeat(300) } });
+        fireEvent.change(description, { target: { value: "d".repeat(550) } });
+
+        expect(name).toHaveAttribute("maxLength", "255");
+        expect(name).toHaveValue("n".repeat(255));
+        expect(screen.getByText("255/255")).toBeInTheDocument();
+        expect(description).toHaveAttribute("maxLength", "500");
+        expect(description).toHaveValue("d".repeat(500));
+        expect(screen.getByText("500/500")).toBeInTheDocument();
+    });
+
     it("deve renderizar a página de edição e o campo de status", () => {
         render(
             <ProjectForm
