@@ -1,5 +1,5 @@
 import { Avatar, Tag } from "@/components/ui";
-import { EXPERIENCE_OPTIONS, NIVEL_STYLE, RESOURCE_STATUS_LABELS } from "../../profile";
+import { EXPERIENCE_OPTIONS, NIVEL_LABELS, NIVEL_STYLE, RESOURCE_STATUS_LABELS } from "../../profile";
 import type { ProfileFormState, UserProfile } from "../../types/profile";
 
 interface Props {
@@ -49,7 +49,7 @@ export function TalentoDetalheHeader({ profile, form }: Props) {
                                 className="px-2.5 py-1 rounded-full text-xs font-medium"
                                 style={{ background: ns.bg, color: ns.color }}
                             >
-                                {nivel}
+                                {NIVEL_LABELS[nivel] ?? nivel}
                             </span>
                         )}
                         <span

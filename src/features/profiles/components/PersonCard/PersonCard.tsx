@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Avatar, Badge, Tag } from "@/components/ui";
-import { RESOURCE_STATUS_LABELS } from "../../profile";
+import { NIVEL_LABELS, RESOURCE_STATUS_LABELS } from "../../profile";
 import type { ProfileSkill } from "../../types/profile";
 
 interface Props {
@@ -97,7 +97,7 @@ export function PersonCard({
           {email && <p className="text-xs text-slate-400 truncate">{email}</p>}
         </div>
         {badgeVariant && nivel && (
-          <Badge variant={badgeVariant} className="shrink-0">{nivel}</Badge>
+          <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
         )}
       </div>
 

@@ -1,10 +1,14 @@
 import type { EquipmentStatus } from "./types/profile";
 
 export const NIVEL_OPTIONS = [
-    { value: "Jr", label: "Jr" },
+    { value: "Jr", label: "Júnior" },
     { value: "Pleno", label: "Pleno" },
-    { value: "Sr", label: "Sr" },
+    { value: "Sr", label: "Sênior" },
 ];
+
+export const NIVEL_LABELS: Record<string, string> = Object.fromEntries(
+    NIVEL_OPTIONS.map((o) => [o.value, o.label]),
+);
 
 export const NIVEL_STYLE: Record<string, { color: string; bg: string }> = {
     Sr: { color: "#92400e", bg: "#fef3c7" },

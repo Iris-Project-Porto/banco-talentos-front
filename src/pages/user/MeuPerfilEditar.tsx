@@ -9,6 +9,7 @@ import {
     EXPERIENCE_OPTIONS,
     useMeuPerfilEditar,
     ProfileTabButton,
+    NIVEL_OPTIONS,
 } from "@/features/profiles";
 import { useQuery } from "@tanstack/react-query";
 import { skillsApi } from "@/features/skills";
@@ -111,6 +112,13 @@ export default function MeuPerfilEditar() {
 
             {tab === "identificacao" && (
                 <div className="flex w-full min-w-0 flex-col gap-4">
+                    <Section title="Senioridade *">
+                        <Select
+                            value={form.levelOverride}
+                            onChange={(e) => updateField("levelOverride", e.target.value)}
+                            options={[{ value: "", label: "Selecione..." }, ...NIVEL_OPTIONS]}
+                        />
+                    </Section>
                     <Section title="Identificação">
                         <Input
                             label="URL da foto de perfil"
