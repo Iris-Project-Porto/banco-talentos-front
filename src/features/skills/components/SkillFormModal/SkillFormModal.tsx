@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Select } from "@/components/ui";
+import { Button, Input, Select, Textarea } from "@/components/ui";
 import {
     createSkillSchema,
     skillSchema,
@@ -21,9 +21,6 @@ const TYPE_OPTIONS = [
     { value: "HARD", label: "HARD" },
     { value: "SOFT", label: "SOFT" },
 ];
-
-const ErrorMsg = ({ msg }: { msg?: string }) =>
-    msg ? <span className="text-xs text-red-500">{msg}</span> : null;
 
 interface Props {
     initial: Partial<SkillPayload> & { id?: string };
@@ -103,6 +100,7 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                         label="NOME DA SKILL *"
                         placeholder="Ex: Kubernetes, Lógica de Programação, Figma..."
                         error={errors.name?.message}
+                        maxLength={255}
                         {...register("name")}
                     />
 
@@ -121,21 +119,15 @@ export function SkillFormModal({ initial, existingSkills = [], saving, onSave, o
                         {...register("category")}
                     />
 
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="skill-description" className="text-xs font-medium text-slate-600">
-                            DESCRIÇÃO DA COMPETÊNCIA
-                        </label>
-                        <textarea
-                            id="skill-description"
-                            aria-invalid={!!errors.description}
-                            aria-describedby={errors.description ? "skill-description-error" : undefined}
-                            className={`${textareaCls} ${errors.description ? "border-red-400" : ""}`}
-                            rows={4}
-                            placeholder="Descreva brevemente o que compõe essa skill e quais os critérios para avaliação"
-                            {...register("description")}
-                        />
-                        <div id="skill-description-error"><ErrorMsg msg={errors.description?.message} /></div>
-                    </div>
+                    <Textarea
+                        label="DESCRIÇÃO DA COMPETÊNCIA"
+                        className={textareaCls}
+                        rows={4}
+                        placeholder="Descreva brevemente o que compõe essa skill e quais os critérios para avaliação"
+                        error={errors.description?.message}
+                        maxLength={500}
+                        {...register("description")}
+                    />
                 </form>
 
                 <div className="px-7 py-5 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0">

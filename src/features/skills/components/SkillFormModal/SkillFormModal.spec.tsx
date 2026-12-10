@@ -1,7 +1,7 @@
 import toast from "react-hot-toast";
 import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SkillFormModal } from './SkillFormModal';
 
@@ -21,6 +21,22 @@ describe('Componente SkillFormModal', () => {
         expect(screen.getByText('TIPO *')).toBeInTheDocument();
         expect(screen.getByText('CATEGORIA *')).toBeInTheDocument();
         expect(screen.getByText('DESCRIÇÃO DA COMPETÊNCIA')).toBeInTheDocument();
+    });
+
+    it('deve truncar nome e descrição nos limites e exibir os contadores', () => {
+        render(<SkillFormModal initial={{}} saving={false} onSave={vi.fn()} onClose={vi.fn()} />);
+        const name = screen.getByLabelText('NOME DA SKILL *');
+        const description = screen.getByLabelText('DESCRIÇÃO DA COMPETÊNCIA');
+
+        fireEvent.change(name, { target: { value: 'n'.repeat(300) } });
+        fireEvent.change(description, { target: { value: 'd'.repeat(550) } });
+
+        expect(name).toHaveAttribute('maxLength', '255');
+        expect(name).toHaveValue('n'.repeat(255));
+        expect(screen.getByText('255/255')).toBeInTheDocument();
+        expect(description).toHaveAttribute('maxLength', '500');
+        expect(description).toHaveValue('d'.repeat(500));
+        expect(screen.getByText('500/500')).toBeInTheDocument();
     });
 
     it('deve renderizar o cabeçalho de Editar skill quando um ID inicial for fornecido', () => {
