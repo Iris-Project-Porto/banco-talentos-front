@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { Button, FloatingActionButton, Input, Select, Section } from "@/components/ui";
+import { Button, FloatingActionButton, Input, Select, Section, Textarea } from "@/components/ui";
 import {
     StackInput,
     AREA_OPTIONS,
@@ -134,18 +134,16 @@ export default function MeuPerfilEditar() {
                                 onChange={(e) => updateField("experienceYears", e.target.value)}
                             />
                         </div>
-                        <div>
-                            <label className="mb-1.5 block text-xs font-medium text-gray-600">
-                                Sobre você
-                            </label>
-                            <textarea
-                                placeholder="Um parágrafo curto descrevendo sua experiência e foco de atuação."
-                                rows={3}
-                                value={form.about}
-                                onChange={(e) => updateField("about", e.target.value)}
-                                className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
-                            />
-                        </div>
+                        <Textarea
+                            label="Sobre você"
+                            placeholder="Um parágrafo curto descrevendo sua experiência e foco de atuação."
+                            rows={3}
+                            value={form.about}
+                            onChange={(e) => updateField("about", e.target.value)}
+                            className="resize-none border-gray-200 text-sm focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
+                            maxLength={500}
+                            error={errors.about}
+                        />
                     </Section>
                 </div>
             )}
