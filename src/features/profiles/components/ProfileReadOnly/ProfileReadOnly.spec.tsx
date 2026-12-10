@@ -38,6 +38,7 @@ describe('ProfileReadOnly Component', () => {
 
         expect(screen.getByText('Seu perfil na central de recursos')).toBeInTheDocument();
         expect(screen.getByText('Não ativo')).toBeInTheDocument();
+        expect(screen.getByText('Júnior')).toBeInTheDocument();
         expect(screen.queryByText(/revisão|análise|RH irá/i)).not.toBeInTheDocument();
         expect(screen.queryByText('Ativo')).not.toBeInTheDocument();
     });

@@ -42,7 +42,7 @@ describe('Componente PersonCard', () => {
 
         expect(screen.getByText('Nuno Silva')).toBeInTheDocument();
         expect(screen.getByText('nuno.silva@vilt-group.com')).toBeInTheDocument();
-        expect(screen.getByText('Sr')).toBeInTheDocument();
+        expect(screen.getByText('Sênior')).toBeInTheDocument();
         expect(screen.getByText('Frontend')).toBeInTheDocument();
     });
 

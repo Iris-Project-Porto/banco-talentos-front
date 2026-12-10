@@ -5,7 +5,7 @@ import {
     getRegistrationStatusLabel,
     getResourceStatusLabel,
 } from "../../utils/profileUtils";
-import { NIVEL_STYLE } from "../../profile";
+import { NIVEL_LABELS, NIVEL_STYLE } from "../../profile";
 
 export function ProfileReadOnly({ profile }: { profile: UserProfile }) {
     const isAtivo = profile.status === "ACTIVE";
@@ -24,7 +24,7 @@ export function ProfileReadOnly({ profile }: { profile: UserProfile }) {
                     <div className="flex items-center gap-2">
                         {ns && nivel && (
                             <span className="px-2.5 py-1 rounded-full text-xs font-medium" style={{ background: ns.bg, color: ns.color }}>
-                                {nivel}
+                                {NIVEL_LABELS[nivel] ?? nivel}
                             </span>
                         )}
                         <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${isAtivo ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"}`}>
