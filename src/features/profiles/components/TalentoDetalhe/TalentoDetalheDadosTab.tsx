@@ -18,7 +18,7 @@ export function TalentoDetalheDadosTab({
 }: Props) {
     return (
         <div className="flex w-full min-w-0 flex-col gap-4 pb-24">
-            <Section title="Override de nível">
+            <Section title="Senioridade *">
                 <Select
                     value={form.levelOverride}
                     onChange={(e) => updateField("levelOverride", e.target.value)}

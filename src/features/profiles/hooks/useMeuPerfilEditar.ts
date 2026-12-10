@@ -12,6 +12,7 @@ import { needsFirstProfileSubmit } from "../utils/profileUtils";
 import { validateMyProfile, type MyProfileErrors } from "../validations/profileForms";
 
 export interface MeuPerfilEditForm {
+    levelOverride: string;
     photoUrl: string;
     area: string;
     about: string;
@@ -27,6 +28,7 @@ export interface MeuPerfilEditForm {
 }
 
 const EMPTY_FORM: MeuPerfilEditForm = {
+    levelOverride: "",
     photoUrl: "",
     area: "",
     about: "",
@@ -43,6 +45,7 @@ const EMPTY_FORM: MeuPerfilEditForm = {
 
 function mapProfileToForm(p: UserProfile): MeuPerfilEditForm {
     return {
+        levelOverride: p.levelOverride ?? "",
         photoUrl: p.photoUrl ?? "",
         area: p.area ?? "",
         about: p.about ?? "",
