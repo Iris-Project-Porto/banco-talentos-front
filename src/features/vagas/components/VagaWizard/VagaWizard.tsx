@@ -328,6 +328,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             vaga={vagaSummary}
                             selectedMatches={selectedMatches}
                             onConfirm={handleConfirmAllocation}
+                            onReturnToVagas={onCancel}
                             saving={isAllocating}
                         />
                     )}

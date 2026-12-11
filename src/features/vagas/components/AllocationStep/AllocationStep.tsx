@@ -40,6 +40,7 @@ export interface AllocationStepProps {
     };
     selectedMatches: Match[];
     onConfirm: (allocation: AllocationResourceData) => void;
+    onReturnToVagas?: () => void;
     saving?: boolean;
 }
 
@@ -116,6 +117,7 @@ export function AllocationStep({
     vaga,
     selectedMatches,
     onConfirm,
+    onReturnToVagas,
     saving = false,
 }: AllocationStepProps) {
     const formRef = useRef<HTMLDivElement>(null);
@@ -444,19 +446,26 @@ export function AllocationStep({
                     </div>
                 </div>
             )}
-
             {selectionError && !selectedMatch && <p id="allocation-candidate-error" className="text-xs text-red-500">Selecione um candidato para alocação.</p>}
-
-            <FloatingActionButton
-                label={
-                    selectedMatch
-                        ? `Confirmar Alocação de ${selectedMatch.name.split(" ")[0]}`
-                        : "Confirmar Alocação do Recurso"
-                }
-                disabled={availableMatches.length === 0}
-                loading={saving}
-                onClick={handleConfirm}
-            />
+            <div className="fixed bottom-6 right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-wrap items-center justify-end gap-3">
+                <FloatingActionButton
+                    floating={false}
+                    variant="secondary"
+                    label="Fechar Vaga sem Alocar (Alterações salvas)"
+                    onClick={onReturnToVagas}
+                />
+                <FloatingActionButton
+                    floating={false}
+                    label={
+                        selectedMatch
+                            ? `Confirmar Alocação de ${selectedMatch.name.split(" ")[0]}`
+                            : "Confirmar Alocação do Recurso"
+                    }
+                    disabled={availableMatches.length === 0}
+                    loading={saving}
+                    onClick={handleConfirm}
+                />
+            </div>
         </div>
     );
 }
