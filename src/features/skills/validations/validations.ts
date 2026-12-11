@@ -14,7 +14,8 @@ export const skillSchema = z
     name: z
       .string({ required_error: "Nome da skill é obrigatório" })
       .trim()
-      .min(1, "Nome da skill é obrigatório"),
+      .min(1, "Nome da skill é obrigatório")
+      .max(255, "Nome da skill deve ter no máximo 255 caracteres"),
     type: z
       .string({ required_error: "Tipo é obrigatório" })
       .min(1, "Tipo é obrigatório")

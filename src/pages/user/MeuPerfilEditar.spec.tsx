@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -45,9 +45,10 @@ describe("Obrigatórios de Meu Perfil", () => {
         expect(screen.getByText("Anos de experiência é obrigatório.")).toBeVisible();
         expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
         expect(profilesApi.submitProfile).not.toHaveBeenCalled();
-        await waitFor(() => expect(screen.getByLabelText("Área de atuação *")).toHaveFocus());
+        await waitFor(() => expect(screen.getByLabelText("Senioridade *")).toHaveFocus());
         await user.selectOptions(screen.getByLabelText("Área de atuação *"), "Frontend");
         await user.selectOptions(screen.getByLabelText("Anos de experiência *"), "0");
+        await user.selectOptions(screen.getByLabelText("Senioridade *"), "Pleno");
         expect(screen.queryByText("Área de atuação é obrigatória.")).not.toBeInTheDocument();
         expect(screen.queryByText("Anos de experiência é obrigatório.")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Criar perfil" }));
@@ -60,8 +61,28 @@ describe("Obrigatórios de Meu Perfil", () => {
         expect(screen.queryByText("Adicione pelo menos uma hard skill.")).not.toBeInTheDocument();
         await user.click(screen.getByRole("button", { name: "Criar perfil" }));
         await waitFor(() => expect(profilesApi.submitProfile).toHaveBeenCalledWith(expect.objectContaining({
-            area: "Frontend", experienceYears: 0, skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
+            area: "Frontend", experienceYears: 0, levelOverride: "Pleno", skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
         })));
         expect(await screen.findByRole("heading", { name: "Meu perfil salvo" })).toBeVisible();
+    });
+
+    it("deve truncar Sobre você no limite e atualizar o contador", () => {
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        render(
+            <QueryClientProvider client={client}>
+                <MemoryRouter initialEntries={["/meu-perfil/editar"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Routes>
+                        <Route path="/meu-perfil/editar" element={<MeuPerfilEditar />} />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>,
+        );
+        const about = screen.getByLabelText("Sobre você");
+
+        fireEvent.change(about, { target: { value: "a".repeat(550) } });
+
+        expect(about).toHaveAttribute("maxLength", "500");
+        expect(about).toHaveValue("a".repeat(500));
+        expect(screen.getByText("500/500")).toBeInTheDocument();
     });
 });

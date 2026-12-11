@@ -1,4 +1,4 @@
-import { InputHTMLAttributes, forwardRef, ReactNode, useState, useId } from "react";
+import { ChangeEvent, InputHTMLAttributes, forwardRef, ReactNode, useCallback, useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
@@ -6,11 +6,13 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
   labelRight?: ReactNode;
+  showCounter?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, Props>(
-  ({ label, error, labelRight, className = "", type, max, id, required, ...props }, ref) => {
+  ({ label, error, labelRight, showCounter, className = "", type, max, maxLength, id, required, value, onChange, ...props }, ref) => {
     const [showPassword, setShowPassword] = useState(false);
+    const [charCount, setCharCount] = useState(0);
     const generatedId = useId();
     const fieldId = id ?? generatedId;
     const errorId = `${fieldId}-error`;
@@ -20,29 +22,59 @@ export const Input = forwardRef<HTMLInputElement, Props>(
     const isDateType = type === "date";
     const inputType = isPasswordType && showPassword ? "text" : type;
     const resolvedMax = max ?? (isDateType ? "9999-12-31" : undefined);
+    const hasCharacterLimit = typeof maxLength === "number" && maxLength >= 0;
+    const counterVisible = showCounter ?? (
+      hasCharacterLimit && !["password", "date", "number"].includes(type ?? "")
+    );
+    const hasCounter = counterVisible && hasCharacterLimit;
+    const visibleValue = typeof value === "string" && hasCharacterLimit
+      ? value.slice(0, maxLength)
+      : value;
+    const displayedCount = typeof visibleValue === "string" || typeof visibleValue === "number"
+      ? String(visibleValue).length
+      : charCount;
+    const setInputRef = useCallback((node: HTMLInputElement | null) => {
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+      if (node) setCharCount(node.value.length);
+    }, [ref]);
+
+    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+      if (hasCharacterLimit && type !== "date" && type !== "number" && event.target.value.length > maxLength) {
+        event.target.value = event.target.value.slice(0, maxLength);
+      }
+      setCharCount(event.target.value.length);
+      onChange?.(event);
+    };
 
     return (
       <div className="flex flex-col gap-1.5">
-        {(label || labelRight) && (
+        {(label || labelRight || hasCounter) && (
           <div className="flex items-center justify-between">
             {label && (
               <label htmlFor={fieldId} className="text-xs font-medium text-slate-600">
                 {label}{required && !label.trim().endsWith("*") ? " *" : ""}
               </label>
             )}
-            {labelRight}
+            <div className="flex items-center gap-2">
+              {labelRight}
+              {hasCounter && <span className="text-xs text-slate-500">{displayedCount}/{maxLength}</span>}
+            </div>
           </div>
         )}
 
         <div className="relative">
           <input
             {...props}
+            value={visibleValue}
+            maxLength={maxLength}
+            onChange={handleChange}
             id={fieldId}
             required={required}
             aria-required={isRequired || props["aria-required"] || undefined}
             aria-invalid={error ? true : props["aria-invalid"]}
             aria-describedby={[props["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
-            ref={ref}
+            ref={setInputRef}
             type={inputType}
             max={resolvedMax}
             className={twMerge(

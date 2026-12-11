@@ -12,7 +12,7 @@ const squadBaseSchema = z.object({
     description: z
         .string({ required_error: "A descrição é obrigatória" })
         .trim()
-        .min(1, "A descrição é obrigatória"),
+        .max(500, "A descrição deve ter no máximo 500 caracteres"),
     portoCoordinator: z
         .string({ required_error: "Coordenador Porto é obrigatório" })
         .trim()
