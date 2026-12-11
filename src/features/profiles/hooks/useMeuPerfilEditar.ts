@@ -118,6 +118,7 @@ export function useMeuPerfilEditar() {
         onSuccess: (updated) => {
             markProfileCreated();
             queryClient.setQueryData(["meu-perfil"], updated);
+            queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] });
             toast.success(
                 isFirstSubmit
                     ? "Perfil salvo com sucesso."
