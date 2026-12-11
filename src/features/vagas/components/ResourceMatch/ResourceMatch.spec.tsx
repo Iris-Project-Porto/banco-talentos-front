@@ -5,12 +5,17 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MatchResources } from "./ResourceMatch";
 import { vagasApi } from "../../api/vagas.api";
 import type { Match } from "../../types/types";
+import toast from "react-hot-toast";
 
 vi.mock("../../api/vagas.api", () => ({
     vagasApi: {
         getSquads: vi.fn(),
         getMatches: vi.fn(),
     },
+}));
+
+vi.mock("react-hot-toast", () => ({
+    default: vi.fn(),
 }));
 
 function renderWithClient(ui: React.ReactElement) {
@@ -67,12 +72,15 @@ describe("MatchResources Component", () => {
         } as never);
     });
 
-    it("deve exibir FloatingActionButton 'Avançar para Alocação' desabilitado sem seleção e sem botão Voltar", async () => {
+    it("deve manter o botão habilitado sem seleção e exibir toast informativo ao avançar", async () => {
+        const handleProceed = vi.fn();
+        const user = userEvent.setup();
+
         renderWithClient(
             <MatchResources
                 vagaId="vaga-1"
                 selectedMatches={[]}
-                onProceedToAllocation={vi.fn()}
+                onProceedToAllocation={handleProceed}
             />
         );
 
@@ -82,24 +90,44 @@ describe("MatchResources Component", () => {
 
         expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument();
         const proceedButton = await screen.findByRole("button", { name: /Avançar para Alocação/i });
-        expect(proceedButton).toBeDisabled();
+        expect(proceedButton).toBeEnabled();
         expect(screen.getByText("Nenhum recurso selecionado para alocação")).toBeInTheDocument();
+
+        await user.click(proceedButton);
+
+        expect(toast).toHaveBeenCalledWith(
+            "Preencha os campos obrigatórios e revise os dados destacados.",
+            { icon: "ℹ️" }
+        );
+        expect(handleProceed).not.toHaveBeenCalled();
     });
 
-    it("deve manter o botão 'Avançar para Alocação' desabilitado quando apenas recursos alocados estiverem selecionados", async () => {
+    it("deve exibir toast informativo e não avançar se houver um recurso alocado entre os selecionados", async () => {
+        const handleProceed = vi.fn();
+        const user = userEvent.setup();
+
         renderWithClient(
             <MatchResources
                 vagaId="vaga-1"
-                selectedMatches={[allocatedMatch]}
-                onProceedToAllocation={vi.fn()}
+                selectedMatches={[availableMatch, allocatedMatch]}
+                onProceedToAllocation={handleProceed}
             />
         );
 
         await waitFor(() => {
-            expect(screen.getByText("1 recurso selecionado para alocação")).toBeInTheDocument();
+            expect(screen.getByText("2 recursos selecionados para alocação")).toBeInTheDocument();
         });
 
-        expect(screen.getByRole("button", { name: /Avançar para Alocação/i })).toBeDisabled();
+        const proceedButton = screen.getByRole("button", { name: /Avançar para Alocação/i });
+        expect(proceedButton).toBeEnabled();
+
+        await user.click(proceedButton);
+
+        expect(toast).toHaveBeenCalledWith(
+            "Preencha os campos obrigatórios e revise os dados destacados.",
+            { icon: "ℹ️" }
+        );
+        expect(handleProceed).not.toHaveBeenCalled();
     });
 
     it("deve habilitar e acionar onProceedToAllocation ao clicar no FloatingActionButton com recurso disponível selecionado", async () => {
