@@ -293,6 +293,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             selectedMatches={selectedMatches}
                             onSelectedMatchesChange={handleSelectedMatchesChange}
                             onProceedToAllocation={handleProceedToAllocation}
+                            onBack={() => setStep(0)}
                             isAdvancing={isAdvancingToAllocation}
                         />
                     )}
@@ -302,6 +303,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             vaga={vagaSummary}
                             selectedMatches={selectedMatches}
                             onConfirm={handleConfirmAllocation}
+                            onBack={() => setStep(1)}
                             saving={isAllocating}
                         />
                     )}

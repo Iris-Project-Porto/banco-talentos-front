@@ -1,5 +1,5 @@
 import { FloatingActionButton, Pagination } from "@/components/ui";
-import { ArrowRight, Loader2, UsersRoundIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Loader2, UsersRoundIcon } from "lucide-react";
 import { MatchTable } from "../MatchTable/MatchTable";
 import { useEffect, useMemo, useState } from "react";
 import { MatchFilters } from "../MatchFilters/MatchFilters";
@@ -16,6 +16,7 @@ interface Props {
     selectedMatches?: Match[];
     onSelectedMatchesChange?: (matches: Match[]) => void;
     onProceedToAllocation?: () => void;
+    onBack?: () => void;
     isAdvancing?: boolean;
 }
 
@@ -24,6 +25,7 @@ export function MatchResources({
     selectedMatches = [],
     onSelectedMatchesChange,
     onProceedToAllocation,
+    onBack,
     isAdvancing = false,
 }: Props) {
     const [page, setPage] = useState(0);
@@ -194,27 +196,43 @@ export function MatchResources({
                     </div>
 
                     {onProceedToAllocation && (
-                        <>
-                            <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-                                <div className="text-sm text-slate-600">
-                                    {selectedMatches.length === 0 ? (
-                                        <span>Nenhum recurso selecionado para alocação</span>
-                                    ) : (
-                                        <span className="font-semibold text-slate-800">
-                                            {selectedMatches.length} {selectedMatches.length === 1 ? "recurso selecionado" : "recursos selecionados"} para alocação
-                                        </span>
-                                    )}
-                                </div>
+                        <div className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+                            <div className="text-sm text-slate-600">
+                                {selectedMatches.length === 0 ? (
+                                    <span>Nenhum recurso selecionado para alocação</span>
+                                ) : (
+                                    <span className="font-semibold text-slate-800">
+                                        {selectedMatches.length} {selectedMatches.length === 1 ? "recurso selecionado" : "recursos selecionados"} para alocação
+                                    </span>
+                                )}
                             </div>
+                        </div>
+                    )}
+                </div>
+            )}
 
-                            <FloatingActionButton
-                                label="Avançar para Alocação"
-                                icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                                loading={isAdvancing}
-                                disabled={isAdvancing}
-                                onClick={handleProceedToAllocation}
-                            />
-                        </>
+            {(onBack || (onProceedToAllocation && vagaId && !isLoading && !isError)) && (
+                <div className="fixed bottom-6 right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-wrap items-center justify-end gap-3">
+                    {onBack && (
+                        <FloatingActionButton
+                            floating={false}
+                            variant="secondary"
+                            label="Voltar"
+                            icon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
+                            disabled={isAdvancing}
+                            onClick={onBack}
+                        />
+                    )}
+                    {onProceedToAllocation && vagaId && !isLoading && !isError && (
+                        <FloatingActionButton
+                            floating={false}
+                            label="Avançar para Alocação"
+                            icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                            iconPosition="right"
+                            loading={isAdvancing}
+                            disabled={isAdvancing}
+                            onClick={handleProceedToAllocation}
+                        />
                     )}
                 </div>
             )}
