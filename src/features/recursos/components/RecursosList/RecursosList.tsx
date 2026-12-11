@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Card, Pagination } from "@/components/ui";
 import { PersonCard } from "@/features/profiles";
 import type { UserProfile } from "@/features/profiles";
@@ -8,6 +9,7 @@ export function RecursosList() {
     const {
         filters,
         setFilter,
+        setStatusTab,
         applyFilters,
         clearFilters,
         page,
@@ -23,6 +25,19 @@ export function RecursosList() {
         projects,
     } = useRecursosList();
 
+    const activeStatus = filters.statusRecurso || "AVAILABLE";
+    const statusTabs = [
+        { value: "AVAILABLE" as const, label: "Disponível" },
+        { value: "ALLOCATED" as const, label: "Alocado" },
+        { value: "PENDING_REGISTRATION" as const, label: "Cadastro pendente" },
+    ];
+
+    useEffect(() => {
+        if (!filters.statusRecurso && setStatusTab) {
+            setStatusTab("AVAILABLE");
+        }
+    }, [filters.statusRecurso, setStatusTab]);
+
     return (
         <>
             <RecursosFilters
@@ -32,6 +47,25 @@ export function RecursosList() {
                 onApply={applyFilters}
                 onClear={clearFilters}
             />
+
+            <div className="flex gap-6 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Status dos recursos">
+                {statusTabs.map((tab) => (
+                    <button
+                        key={tab.value}
+                        type="button"
+                        role="tab"
+                        aria-selected={activeStatus === tab.value}
+                        onClick={() => setStatusTab(tab.value)}
+                        className={`whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-medium transition-colors ${
+                            activeStatus === tab.value
+                                ? "border-pink text-pink"
+                                : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
+                        }`}
+                    >
+                        {tab.label}
+                    </button>
+                ))}
+            </div>
 
             {skillParam && (
                 <div className="flex w-fit items-center gap-2 rounded-md border border-pink/20 bg-pink/10 px-3 py-1.5 text-pink">

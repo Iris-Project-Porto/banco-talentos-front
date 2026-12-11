@@ -9,6 +9,9 @@ import type { StatusRecurso } from "../types/recurso";
 import { RECURSOS_PAGE_SIZE, STATUS_RECURSO_FILTER_OPTIONS } from "../utils/profileFilterOptions";
 
 export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
+    if (profile.status === "PENDING" || profile.resourceStatus === "PENDING_REGISTRATION") {
+        return "PENDING_REGISTRATION";
+    }
     return profile.resourceStatus === "AVAILABLE" ||
         profile.resourceStatus === "ALLOCATED"
         ? profile.resourceStatus
@@ -96,7 +99,7 @@ export function useRecursosList() {
 
     const catalogQuery = useQuery({
         queryKey: ["profiles-catalog", skillParam],
-        queryFn: () => profilesApi.getAtivos(0, 1000, skillParam || undefined),
+        queryFn: () => profilesApi.getAllProfiles(0, 1000, skillParam || undefined),
         placeholderData: keepPreviousData,
         staleTime: 0,
         refetchOnMount: "always",
@@ -185,9 +188,18 @@ export function useRecursosList() {
         setPage(0);
     }
 
+    function setStatusTab(status: StatusRecurso) {
+        const next = { ...filters, statusRecurso: status };
+        replaceFilters(next);
+        const params = new URLSearchParams(searchParams);
+        params.set("statusRecurso", status);
+        setSearchParams(params, { replace: true });
+    }
+
     return {
         filters,
         setFilter,
+        setStatusTab,
         applyFilters,
         clearFilters,
         page,

@@ -57,6 +57,7 @@ export const REGISTRATION_STATUS_OPTIONS = [
 export const RESOURCE_STATUS_LABELS: Record<string, string> = {
     AVAILABLE: "Disponível",
     ALLOCATED: "Alocado",
+    PENDING_REGISTRATION: "Cadastro pendente",
 };
 
 export const TECHNICAL_PROPOSAL_STATUS_OPTIONS = [

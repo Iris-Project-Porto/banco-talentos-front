@@ -13,6 +13,7 @@ vi.mock("@/features/profiles", async () => {
         ...actual,
         profilesApi: {
             getAtivos: vi.fn(),
+            getAllProfiles: vi.fn(),
         },
     };
 });
@@ -79,7 +80,7 @@ describe("Hook useRecursosList", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(profilesApi.getAtivos).mockResolvedValue({
+        vi.mocked(profilesApi.getAllProfiles).mockResolvedValue({
             content: mockProfiles,
             totalPages: 1,
             totalElements: 3,
@@ -115,7 +116,7 @@ describe("Hook useRecursosList", () => {
                 { id: "p2", name: "Portal Cliente" },
             ]);
         });
-        expect(profilesApi.getAtivos).toHaveBeenCalledWith(0, 1000, undefined);
+        expect(profilesApi.getAllProfiles).toHaveBeenCalledWith(0, 1000, undefined);
     });
 
     it("deve aplicar filtro por nome somente após applyFilters", async () => {
@@ -180,7 +181,7 @@ describe("Hook useRecursosList", () => {
         await waitFor(() => expect(result.current.isLoading).toBe(false));
 
         expect(result.current.skillParam).toBe("React");
-        expect(profilesApi.getAtivos).toHaveBeenCalledWith(0, 1000, "React");
+        expect(profilesApi.getAllProfiles).toHaveBeenCalledWith(0, 1000, "React");
     });
 
     it("deve aplicar Disponível automaticamente ao abrir a URL do Dashboard", async () => {
@@ -256,6 +257,11 @@ describe("deriveStatusRecurso", () => {
         expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", registrationStatus: "NOT_REQUIRED" })).toBe("AVAILABLE");
         expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", registrationStatus: "REQUESTED_VIA_TICKET" })).toBe("AVAILABLE");
         expect(deriveStatusRecurso({ id: "3", status: "ACTIVE", registrationStatus: "RELEASED" })).toBe("AVAILABLE");
+    });
+
+    it("deve identificar cadastro pendente", () => {
+        expect(deriveStatusRecurso({ id: "1", status: "PENDING" })).toBe("PENDING_REGISTRATION");
+        expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", resourceStatus: "PENDING_REGISTRATION" })).toBe("PENDING_REGISTRATION");
     });
 });
 

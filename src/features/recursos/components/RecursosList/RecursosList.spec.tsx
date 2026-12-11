@@ -25,6 +25,7 @@ describe("Componente RecursosList", () => {
     const baseReturn = {
         filters: { ...EMPTY_PROFILE_FILTERS },
         setFilter: vi.fn(),
+        setStatusTab: vi.fn(),
         applyFilters: vi.fn(),
         clearFilters: vi.fn(),
         page: 0,
