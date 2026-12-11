@@ -174,6 +174,24 @@ describe("AllocationStep Component", () => {
         expect(screen.queryByRole("button", { name: "Voltar" })).not.toBeInTheDocument();
     });
 
+    it("deve acionar onBack ao clicar no botão Voltar", async () => {
+        const onBack = vi.fn();
+        const user = userEvent.setup();
+
+        renderWithClient(
+            <AllocationStep
+                vaga={mockVaga}
+                selectedMatches={mockMatches}
+                onConfirm={vi.fn()}
+                onBack={onBack}
+            />
+        );
+
+        await user.click(screen.getByRole("button", { name: "Voltar" }));
+
+        expect(onBack).toHaveBeenCalledTimes(1);
+    });
+
     it("deve exigir a seleção de 1 candidato entre múltiplos finalistas e disparar onConfirm apenas com ele", async () => {
         const handleConfirm = vi.fn();
         const user = userEvent.setup();

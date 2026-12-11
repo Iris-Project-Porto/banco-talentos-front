@@ -449,7 +449,7 @@ describe('Componente VagaWizard', () => {
         });
     });
 
-    it('deve retornar à etapa de Dados da Vaga ao clicar no botão Voltar aos Dados da Vaga no Match', async () => {
+    it('deve retornar à etapa de Dados da Vaga ao clicar no botão flutuante Voltar no Match', async () => {
         const handleSave = vi.fn().mockResolvedValue({ id: 'vaga-123' });
         renderWithClient(
             <VagaWizard
@@ -481,12 +481,11 @@ describe('Componente VagaWizard', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Avançar para Match' }));
 
         await waitFor(() => {
-            expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Voltar' })).toBeInTheDocument();
             expect(screen.getByText('Ranking de Recursos')).toBeInTheDocument();
         });
 
-        // Clica em voltar aos dados da vaga no cabeçalho
-        fireEvent.click(screen.getByRole('button', { name: 'Voltar aos dados da vaga' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
 
         await waitFor(() => {
             expect(screen.getByDisplayValue('Dev')).toBeInTheDocument();
@@ -602,6 +601,11 @@ describe('Componente VagaWizard', () => {
         });
 
         expect(screen.getByRole('button', { name: /Voltar para etapa 2: Match de Recursos/i })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Voltar' }));
+
+        await waitFor(() => {
+            expect(screen.getByText('Ranking de Recursos')).toBeInTheDocument();
+        });
     });
 
     it('deve salvar a vaga com status ALLOCATING ao clicar em Avançar para Alocação no Match', async () => {
