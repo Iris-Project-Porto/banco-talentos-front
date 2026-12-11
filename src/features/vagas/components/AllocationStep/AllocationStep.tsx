@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/components/ui";
 import { profilesApi } from "@/features/profiles";
 import { isResourceAllocated, type Match } from "../../types/types";
+import { Check } from "lucide-react";
 
 export interface AllocationResourceData {
     resourceId: string;
@@ -451,10 +452,11 @@ export function AllocationStep({
                 <FloatingActionButton
                     floating={false}
                     variant="secondary"
-                    label="Fechar Vaga sem Alocar (Alterações salvas)"
+                    label="Salvar e Fechar"
                     onClick={onReturnToVagas}
                 />
                 <FloatingActionButton
+                    icon={<Check className="h-4 w-4" aria-hidden="true" />}
                     floating={false}
                     label={
                         selectedMatch
