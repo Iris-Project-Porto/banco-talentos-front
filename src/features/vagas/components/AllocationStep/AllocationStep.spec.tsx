@@ -89,6 +89,24 @@ const mockMatches: Match[] = [
 ];
 
 describe("AllocationStep Component", () => {
+    it("deve retornar para vagas ao clicar em fechar sem alocar", async () => {
+        const onReturnToVagas = vi.fn();
+        const user = userEvent.setup();
+
+        renderWithClient(
+            <AllocationStep
+                vaga={mockVaga}
+                selectedMatches={mockMatches}
+                onConfirm={vi.fn()}
+                onReturnToVagas={onReturnToVagas}
+            />
+        );
+
+        await user.click(screen.getByRole("button", { name: /Fechar Vaga sem Alocar/i }));
+
+        expect(onReturnToVagas).toHaveBeenCalledOnce();
+    });
+
     it("deve permitir confirmar sem seleção e orientar a escolha do candidato", async () => {
         const onConfirm = vi.fn();
         const user = userEvent.setup();
