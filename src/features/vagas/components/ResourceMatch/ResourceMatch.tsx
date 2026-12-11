@@ -7,6 +7,7 @@ import { isResourceAllocated, type Match, type MatchAvailabilityFilter, type Mat
 import { SummaryMatchModal } from "../SummaryMatchModal/SummaryMatchModal";
 import { useQuery } from "@tanstack/react-query";
 import { vagasApi } from "../../api/vagas.api";
+import toast from "react-hot-toast";
 
 const MATCH_PAGE_SIZE = 9;
 
@@ -125,6 +126,14 @@ export function MatchResources({
         setSelectedMatch(match);
     }
 
+    function handleProceedToAllocation() {
+        if (selectedMatches.length === 0 || selectedMatches.some((match) => isResourceAllocated(match.availability))) {
+            toast("Preencha os campos obrigatórios e revise os dados destacados.", {icon: "ℹ️",});
+            return;
+        }
+        onProceedToAllocation?.();
+    }
+
     return (
         <div className="flex flex-col gap-6">
             <div className="flex items-center gap-3">
@@ -202,8 +211,8 @@ export function MatchResources({
                                 label="Avançar para Alocação"
                                 icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
                                 loading={isAdvancing}
-                                disabled={isAdvancing || selectedMatches.length === 0 || !selectedMatches.some((m) => !isResourceAllocated(m.availability))}
-                                onClick={onProceedToAllocation}
+                                disabled={isAdvancing}
+                                onClick={handleProceedToAllocation}
                             />
                         </>
                     )}
