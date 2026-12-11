@@ -39,6 +39,7 @@ const ALOC_LABEL: Record<string, string> = {
 const RESOURCE_STATUS_TAG: Record<string, "status-success" | "status-info" | "status-warning"> = {
   AVAILABLE: "status-success",
   ALLOCATED: "status-info",
+  PENDING_REGISTRATION: "status-warning",
 };
 
 const REG_STATUS_TAG: Record<string, "status-success" | "status-info" | "status-warning" | "status-alert"> = {
@@ -85,11 +86,15 @@ export function PersonCard({
 
   const hardSkills = skills?.filter((ps) => ps.type !== "SOFT" && ps.skill?.type !== "SOFT") || [];
 
-  return (
-    <Link
-      to={href ?? `/admin/talentos/${id}`}
-      className="bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all hover:shadow-card-hover hover:-translate-y-px cursor-pointer"
-    >
+  const isPendingRegistration = resourceStatus === "PENDING_REGISTRATION";
+  const cardClassName = `bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all ${
+    isPendingRegistration
+      ? "opacity-50 cursor-default"
+      : "hover:shadow-card-hover hover:-translate-y-px cursor-pointer"
+  }`;
+
+  const content = (
+    <>
       <div className="flex items-start gap-3">
         <Avatar name={name} photoUrl={photoUrl} size={44} />
         <div className="min-w-0 flex-1">
@@ -131,6 +136,19 @@ export function PersonCard({
           Desde {new Date(createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
         </p>
       )}
+    </>
+  );
+
+  if (isPendingRegistration) {
+    return <div className={cardClassName}>{content}</div>;
+  }
+
+  return (
+    <Link
+      to={href ?? `/admin/talentos/${id}`}
+      className={cardClassName}
+    >
+      {content}
     </Link>
   );
 }
