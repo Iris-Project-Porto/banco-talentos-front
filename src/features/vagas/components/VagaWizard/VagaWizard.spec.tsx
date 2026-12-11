@@ -376,6 +376,55 @@ describe('Componente VagaWizard', () => {
         });
     });
 
+    it('deve salvar a seleção de recursos sem avançar para alocação', async () => {
+        const handleSave = vi.fn().mockResolvedValue({ id: 'vaga-selecao' });
+        vi.mocked(vagasApi.getMatches).mockResolvedValue({
+            content: [
+                {
+                    id: 'rec-1',
+                    name: 'Lucas Silveira',
+                    description: 'Senior Frontend',
+                    availability: 'available',
+                    matchScore: 96,
+                    rankingScore: 1,
+                    mainSkills: [],
+                },
+            ],
+            totalElements: 1,
+            totalPages: 1,
+            size: 5,
+            number: 0,
+        });
+
+        renderWithClient(
+            <VagaWizard
+                initial={{ id: 'vaga-selecao', status: 'SCREENING' }}
+                saving={false}
+                onSave={handleSave}
+                onCancel={vi.fn()}
+            />
+        );
+
+        await waitFor(() => {
+            expect(screen.getByRole('checkbox', { name: 'Selecionar Lucas Silveira' })).toBeInTheDocument();
+        });
+
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Selecionar Lucas Silveira' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }));
+
+        await waitFor(() => {
+            expect(handleSave).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    id: 'vaga-selecao',
+                    status: 'SCREENING',
+                    selectedCandidateIds: ['rec-1'],
+                })
+            );
+        });
+        expect(vagasApi.allocate).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: /Avançar para Alocação/i })).toBeInTheDocument();
+    });
+
     it('deve buscar e exibir o motivo do preenchimento quando a vaga estiver com status FILLED', async () => {
         vi.mocked(vagasApi.getAllocations).mockResolvedValue([
             {
