@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/components/ui";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { profilesApi } from "@/features/profiles";
 import { isResourceAllocated, type Match } from "../../types/types";
 
@@ -41,6 +41,7 @@ export interface AllocationStepProps {
     };
     selectedMatches: Match[];
     onConfirm: (allocation: AllocationResourceData) => void;
+    onReturnToVagas?: () => void;
     onBack?: () => void;
     saving?: boolean;
 }
@@ -118,6 +119,7 @@ export function AllocationStep({
     vaga,
     selectedMatches,
     onConfirm,
+    onReturnToVagas,
     onBack,
     saving = false,
 }: AllocationStepProps) {
@@ -449,7 +451,6 @@ export function AllocationStep({
             )}
 
             {selectionError && !selectedMatch && <p id="allocation-candidate-error" className="text-xs text-red-500">Selecione um candidato para alocação.</p>}
-
             <div className="fixed bottom-6 right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-wrap items-center justify-end gap-3">
                 {onBack && (
                     <FloatingActionButton
@@ -462,6 +463,14 @@ export function AllocationStep({
                     />
                 )}
                 <FloatingActionButton
+                    floating={false}
+                    variant="secondary"
+                    label="Salvar e Fechar"
+                    onClick={onReturnToVagas}
+                />
+                
+                <FloatingActionButton
+                    icon={<Check className="h-4 w-4" aria-hidden="true" />}
                     floating={false}
                     label={
                         selectedMatch

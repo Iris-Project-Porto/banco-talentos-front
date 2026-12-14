@@ -15,6 +15,9 @@ interface Props {
     vagaId?: string;
     selectedMatches?: Match[];
     onSelectedMatchesChange?: (matches: Match[]) => void;
+    onSaveSelection?: () => void;
+    saveLabel?: string;
+    isSavingSelection?: boolean;
     onProceedToAllocation?: () => void;
     onBack?: () => void;
     isAdvancing?: boolean;
@@ -24,6 +27,9 @@ export function MatchResources({
     vagaId,
     selectedMatches = [],
     onSelectedMatchesChange,
+    onSaveSelection,
+    saveLabel = "Salvar alterações",
+    isSavingSelection = false,
     onProceedToAllocation,
     onBack,
     isAdvancing = false,
@@ -221,6 +227,16 @@ export function MatchResources({
                             icon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
                             disabled={isAdvancing}
                             onClick={onBack}
+                        />
+                    )}
+                    {onProceedToAllocation && vagaId && !isLoading && !isError && onSaveSelection && (
+                        <FloatingActionButton
+                            floating={false}
+                            variant="secondary"
+                            label={saveLabel}
+                            loading={isSavingSelection}
+                            disabled={isSavingSelection || isAdvancing}
+                            onClick={onSaveSelection}
                         />
                     )}
                     {onProceedToAllocation && vagaId && !isLoading && !isError && (
