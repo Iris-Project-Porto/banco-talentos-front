@@ -176,6 +176,29 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
         }
     }
 
+    async function handleSaveSelection() {
+        if (!canEdit) return;
+        const currentData = methods.getValues();
+        const payload = {
+            ...currentData,
+            status: currentData.status || "SCREENING",
+            description: currentData.description || "",
+            requirements: currentData.requirements || "",
+            notes: currentData.notes || "",
+            openingDate: currentData.openingDate ? new Date(currentData.openingDate).toISOString() : new Date().toISOString(),
+            closingDate: currentData.closingDate ? new Date(currentData.closingDate).toISOString() : undefined,
+            selectedCandidateIds: selectedMatches.map((match) => match.id),
+            id: savedVagaId ?? initial.id,
+        };
+
+        try {
+            const saved = await onSave(payload);
+            setSavedVagaId(saved.id);
+            toast.success("Seleção de recursos salva.");
+        } catch {
+        }
+    }
+
     async function handleConfirmAllocation(allocation: AllocationResourceData) {
         if (!savedVagaId) {
             toast.error("Salve a vaga antes de confirmar a alocação.");
@@ -292,6 +315,9 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             vagaId={savedVagaId ?? initial.id}
                             selectedMatches={selectedMatches}
                             onSelectedMatchesChange={handleSelectedMatchesChange}
+                            onSaveSelection={handleSaveSelection}
+                            saveLabel={isEdit ? "Salvar alterações" : "Salvar"}
+                            isSavingSelection={saving}
                             onProceedToAllocation={handleProceedToAllocation}
                             isAdvancing={isAdvancingToAllocation}
                         />
@@ -302,6 +328,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             vaga={vagaSummary}
                             selectedMatches={selectedMatches}
                             onConfirm={handleConfirmAllocation}
+                            onReturnToVagas={onCancel}
                             saving={isAllocating}
                         />
                     )}
