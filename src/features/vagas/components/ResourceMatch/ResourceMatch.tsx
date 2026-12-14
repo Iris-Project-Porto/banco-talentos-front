@@ -227,6 +227,7 @@ export function MatchResources({
                                     floating={false}
                                     label="Avançar para Alocação"
                                     icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                                    iconPosition="right"
                                     loading={isAdvancing}
                                     disabled={isAdvancing || isSavingSelection}
                                     onClick={handleProceedToAllocation}
