@@ -176,6 +176,9 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
         }
     }
 
+    
+    
+
     async function handleSaveSelection() {
         if (!canEdit) return;
         const currentData = methods.getValues();
@@ -346,6 +349,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                         loading={saving && submittingAction === "saveAndExit"}
                         disabled={saving || isAllocating}
                         onClick={methods.handleSubmit((data) => onSubmit(data, "saveAndExit"), onInvalid)}
+                        style={{ color: "rgb(255, 29, 72)" , border: "2px solid rgb(255, 29, 72)" }}
                     />
                     <FloatingActionButton
                         floating={false}
