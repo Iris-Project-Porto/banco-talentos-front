@@ -15,6 +15,9 @@ interface Props {
     vagaId?: string;
     selectedMatches?: Match[];
     onSelectedMatchesChange?: (matches: Match[]) => void;
+    onSaveSelection?: () => void;
+    saveLabel?: string;
+    isSavingSelection?: boolean;
     onProceedToAllocation?: () => void;
     isAdvancing?: boolean;
 }
@@ -23,6 +26,9 @@ export function MatchResources({
     vagaId,
     selectedMatches = [],
     onSelectedMatchesChange,
+    onSaveSelection,
+    saveLabel = "Salvar alterações",
+    isSavingSelection = false,
     onProceedToAllocation,
     isAdvancing = false,
 }: Props) {
@@ -206,14 +212,26 @@ export function MatchResources({
                                     )}
                                 </div>
                             </div>
-
-                            <FloatingActionButton
-                                label="Avançar para Alocação"
-                                icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-                                loading={isAdvancing}
-                                disabled={isAdvancing}
-                                onClick={handleProceedToAllocation}
-                            />
+                            <div className="fixed bottom-6 right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-wrap items-center justify-end gap-3">
+                                {onSaveSelection && (
+                                    <FloatingActionButton
+                                        floating={false}
+                                        variant="secondary"
+                                        label={saveLabel}
+                                        loading={isSavingSelection}
+                                        disabled={isSavingSelection || isAdvancing}
+                                        onClick={onSaveSelection}
+                                    />
+                                )}
+                                <FloatingActionButton
+                                    floating={false}
+                                    label="Avançar para Alocação"
+                                    icon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                                    loading={isAdvancing}
+                                    disabled={isAdvancing || isSavingSelection}
+                                    onClick={handleProceedToAllocation}
+                                />
+                            </div>
                         </>
                     )}
                 </div>
