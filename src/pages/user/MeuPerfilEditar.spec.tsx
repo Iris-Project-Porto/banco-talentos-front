@@ -8,9 +8,11 @@ import { profilesApi } from "@/features/profiles/api/profiles.api";
 import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import MeuPerfilEditar from "./MeuPerfilEditar";
 
+const authState = vi.hoisted(() => ({ hasProfile: false }));
+
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 vi.mock("@/features/auth", () => ({
-    useAuth: () => ({ user: { hasProfile: false }, markProfileCreated: vi.fn() }),
+    useAuth: () => ({ user: { hasProfile: authState.hasProfile }, markProfileCreated: vi.fn() }),
 }));
 vi.mock("@/features/profiles/api/profiles.api", () => ({
     profilesApi: { getMyProfile: vi.fn(), submitProfile: vi.fn(), updateMyProfile: vi.fn() },
@@ -22,12 +24,22 @@ vi.mock("@/features/skills", () => ({
 describe("Obrigatórios de Meu Perfil", () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.mocked(profilesApi.submitProfile).mockResolvedValue({ id: "profile-1", status: "ACTIVE" });
+        authState.hasProfile = false;
+        vi.mocked(profilesApi.submitProfile).mockResolvedValue({
+            id: "profile-1",
+            status: "ACTIVE",
+            resourceStatus: "AVAILABLE",
+        });
     });
 
     it("deve orientar entre abas, aceitar zero anos e salvar somente depois de corrigir todas as pendências", async () => {
         const user = userEvent.setup();
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        client.setQueryData(["profiles-catalog", ""], {
+            content: [{ id: "profile-1", name: "Recurso", status: "ACTIVE", resourceStatus: "PENDING_REGISTRATION" }],
+            totalPages: 1,
+            totalElements: 1,
+        });
         render(
             <QueryClientProvider client={client}>
                 <MemoryRouter initialEntries={["/meu-perfil/editar"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -64,6 +76,51 @@ describe("Obrigatórios de Meu Perfil", () => {
             area: "Frontend", experienceYears: 0, levelOverride: "Pleno", skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
         })));
         expect(await screen.findByRole("heading", { name: "Meu perfil salvo" })).toBeVisible();
+        await waitFor(() => {
+            const cached = client.getQueryData<{ content: Array<{ resourceStatus?: string }> }>(["profiles-catalog", ""]);
+            expect(cached?.content[0]?.resourceStatus).toBe("AVAILABLE");
+        });
+    });
+
+    it("deve atualizar via PATCH quando já existe perfil sem área", async () => {
+        authState.hasProfile = true;
+        vi.mocked(profilesApi.getMyProfile).mockResolvedValue({
+            id: "profile-1",
+            status: "PENDING",
+            area: "",
+        });
+        vi.mocked(profilesApi.updateMyProfile).mockResolvedValue({
+            id: "profile-1",
+            status: "ACTIVE",
+            resourceStatus: "AVAILABLE",
+        });
+
+        const user = userEvent.setup();
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        render(
+            <QueryClientProvider client={client}>
+                <MemoryRouter initialEntries={["/meu-perfil/editar"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Routes>
+                        <Route path="/meu-perfil/editar" element={<MeuPerfilEditar />} />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>,
+        );
+
+        await user.selectOptions(await screen.findByLabelText("Área de atuação *"), "Frontend");
+        await user.selectOptions(screen.getByLabelText("Anos de experiência *"), "0");
+        await user.selectOptions(screen.getByLabelText("Senioridade *"), "Pleno");
+        const search = screen.getByPlaceholderText("Ex: React, Python, Docker...");
+        await user.type(search, "React");
+        await user.click(await screen.findByRole("button", { name: "React" }));
+        await user.click(screen.getByRole("button", { name: "+ Adicionar" }));
+        await user.click(screen.getByRole("button", { name: "Criar perfil" }));
+
+        await waitFor(() => expect(profilesApi.updateMyProfile).toHaveBeenCalledWith(expect.objectContaining({
+            area: "Frontend",
+            skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
+        })));
+        expect(profilesApi.submitProfile).not.toHaveBeenCalled();
     });
 
     it("deve truncar Sobre você no limite e atualizar o contador", () => {
