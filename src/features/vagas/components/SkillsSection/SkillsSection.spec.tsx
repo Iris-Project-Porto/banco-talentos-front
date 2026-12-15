@@ -79,6 +79,30 @@ describe('SkillsSection Component', () => {
         });
     });
 
+    it('mantém skills selecionadas visíveis e bloqueia a seleção em outras linhas', async () => {
+        renderSection({
+            defaultValues: {
+                skills: [
+                    { name: 'React', importanceWeight: 60, type: 'MANDATORY', minLevel: 'ADVANCED' },
+                    { name: 'Node', importanceWeight: 40, type: 'DESIRABLE', minLevel: 'INTERMEDIATE' }
+                ]
+            }
+        });
+
+        await waitFor(() => {
+            const skillSelects = screen.getAllByRole('combobox').filter((element) =>
+                (element as HTMLSelectElement).getAttribute('aria-label')?.startsWith('Skill ')
+            ) as HTMLSelectElement[];
+
+            expect(skillSelects).toHaveLength(2);
+            expect(skillSelects[0].querySelector('option[value="React"]')).not.toBeNull();
+            expect(skillSelects[0].querySelector('option[value="React"]')).not.toBeDisabled();
+            expect(skillSelects[0].querySelector('option[value="Node"]')).toBeDisabled();
+            expect(skillSelects[1].querySelector('option[value="Node"]')).not.toBeDisabled();
+            expect(skillSelects[1].querySelector('option[value="React"]')).toBeDisabled();
+        });
+    });
+
     it('deve bloquear a fieldset quando canEdit for false', () => {
         renderSection({ canEdit: false });
         expect(screen.getByRole('group')).toBeDisabled();
