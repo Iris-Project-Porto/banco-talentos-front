@@ -2,9 +2,9 @@ import { useMemo, useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { useQuery } from "@tanstack/react-query";
 import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/components/ui";
+import { ArrowLeft, Check } from "lucide-react";
 import { profilesApi } from "@/features/profiles";
 import { isResourceAllocated, type Match } from "../../types/types";
-import { Check } from "lucide-react";
 
 export interface AllocationResourceData {
     resourceId: string;
@@ -41,6 +41,7 @@ export interface AllocationStepProps {
     };
     selectedMatches: Match[];
     onConfirm: (allocation: AllocationResourceData) => void;
+    onBack?: () => void;
     onReturnToVagas?: () => void;
     saving?: boolean;
 }
@@ -118,6 +119,7 @@ export function AllocationStep({
     vaga,
     selectedMatches,
     onConfirm,
+    onBack,
     onReturnToVagas,
     saving = false,
 }: AllocationStepProps) {
@@ -449,12 +451,23 @@ export function AllocationStep({
             )}
             {selectionError && !selectedMatch && <p id="allocation-candidate-error" className="text-xs text-red-500">Selecione um candidato para alocação.</p>}
             <div className="fixed bottom-6 right-6 z-40 flex max-w-[calc(100vw-3rem)] flex-wrap items-center justify-end gap-3">
+                {onBack && (
+                    <FloatingActionButton
+                        floating={false}
+                        variant="secondary"
+                        label="Voltar"
+                        icon={<ArrowLeft className="h-4 w-4" aria-hidden="true" />}
+                        disabled={saving}
+                        onClick={onBack}
+                    />
+                )}
                 <FloatingActionButton
                     floating={false}
                     variant="secondary"
                     label="Salvar e Fechar"
                     onClick={onReturnToVagas}
                 />
+                
                 <FloatingActionButton
                     icon={<Check className="h-4 w-4" aria-hidden="true" />}
                     floating={false}

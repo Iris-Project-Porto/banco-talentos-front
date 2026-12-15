@@ -72,6 +72,17 @@ describe("MatchResources Component", () => {
         } as never);
     });
 
+    it("deve acionar onBack ao clicar no botão Voltar", async () => {
+        const handleBack = vi.fn();
+        const user = userEvent.setup();
+
+        renderWithClient(<MatchResources onBack={handleBack} />);
+
+        await user.click(await screen.findByRole("button", { name: "Voltar" }));
+
+        expect(handleBack).toHaveBeenCalledTimes(1);
+    });
+
     it("deve manter o botão habilitado sem seleção e exibir toast informativo ao avançar", async () => {
         const handleProceed = vi.fn();
         const user = userEvent.setup();
