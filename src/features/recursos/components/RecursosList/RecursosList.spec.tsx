@@ -23,6 +23,8 @@ vi.mock("@/features/profiles", async () => {
 
 describe("Componente RecursosList", () => {
     const baseReturn = {
+        viewActive: true,
+        setViewActive: vi.fn(),
         filters: { ...EMPTY_PROFILE_FILTERS },
         setFilter: vi.fn(),
         applyFilters: vi.fn(),
@@ -56,6 +58,19 @@ describe("Componente RecursosList", () => {
 
         renderList();
         expect(screen.getByText("Carregando...")).toBeInTheDocument();
+    });
+
+    it("deve alternar entre recursos ativos e inativos", () => {
+        const setViewActive = vi.fn();
+        vi.mocked(useRecursosList).mockReturnValue({ ...baseReturn, setViewActive } as never);
+
+        renderList();
+
+        fireEvent.click(screen.getByRole("button", { name: "Inativos / Histórico" }));
+        expect(setViewActive).toHaveBeenCalledWith(false);
+
+        fireEvent.click(screen.getByRole("button", { name: "Ativos" }));
+        expect(setViewActive).toHaveBeenCalledWith(true);
     });
 
     it("deve exibir mensagem de erro quando isError for true", () => {
