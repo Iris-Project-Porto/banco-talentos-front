@@ -6,6 +6,8 @@ import { RecursosFilters } from "../RecursosFilters/RecursosFilters";
 
 export function RecursosList() {
     const {
+        viewActive,
+        setViewActive,
         filters,
         setFilter,
         applyFilters,
@@ -25,6 +27,27 @@ export function RecursosList() {
 
     return (
         <>
+            <div className="flex w-fit items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <button
+                    type="button"
+                    onClick={() => setViewActive(true)}
+                    className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                    }`}
+                >
+                    Ativos
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setViewActive(false)}
+                    className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        !viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                    }`}
+                >
+                    Inativos / Histórico
+                </button>
+            </div>
+
             <RecursosFilters
                 filters={filters}
                 projects={projects}

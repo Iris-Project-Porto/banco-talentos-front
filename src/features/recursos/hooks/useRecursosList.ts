@@ -85,6 +85,7 @@ export function useRecursosList() {
 
     const [filters, setFilters] = useState<ProfileListFilters>(initialFilters);
     const [applied, setApplied] = useState<ProfileListFilters>(initialFilters);
+    const [viewActive, setViewActive] = useState(true);
     const [page, setPage] = useState(0);
     const [pageSize, setPageSizeState] = useState(RECURSOS_PAGE_SIZE);
 
@@ -94,13 +95,24 @@ export function useRecursosList() {
         setPage(0);
     }, [statusParam]);
 
-    const catalogQuery = useQuery({
-        queryKey: ["profiles-catalog", skillParam],
+    const activeProfilesQuery = useQuery({
+        queryKey: ["profiles-catalog", "active", skillParam],
         queryFn: () => profilesApi.getAtivos(0, 1000, skillParam || undefined),
+        enabled: viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
         refetchOnMount: "always",
     });
+
+    const inactiveProfilesQuery = useQuery({
+        queryKey: ["profiles-catalog", "inactive", skillParam],
+        queryFn: () => profilesApi.getInativos(0, 1000, skillParam || undefined),
+        enabled: !viewActive,
+        placeholderData: keepPreviousData,
+        staleTime: 0,
+        refetchOnMount: "always",
+    });
+    const catalogQuery = viewActive ? activeProfilesQuery : inactiveProfilesQuery;
 
     const projectsQuery = useQuery({
         queryKey: ["projects-active-filter"],
@@ -109,17 +121,30 @@ export function useRecursosList() {
         refetchOnMount: "always",
     });
 
-    const allProfiles = useMemo<UserProfile[]>(
+    const activeProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = catalogQuery.data?.content ?? [];
+            const profiles = activeProfilesQuery.data?.content ?? [];
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [catalogQuery.data?.content],
+        [activeProfilesQuery.data?.content],
     );
+
+    const inactiveProfiles = useMemo<UserProfile[]>(
+        () => {
+            const profiles = inactiveProfilesQuery.data?.content ?? [];
+            const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+
+            return [...profiles].sort((a, b) =>
+                collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
+            );
+        },
+        [inactiveProfilesQuery.data?.content],
+    );
+    const currentProfiles = viewActive ? activeProfiles : inactiveProfiles;
 
     const projects = useMemo(
         () =>
@@ -131,9 +156,9 @@ export function useRecursosList() {
     );
 
     const filteredProfiles = useMemo(() => {
-        if (!hasProfileFilters(applied)) return allProfiles;
-        return allProfiles.filter((profile) => matchesProfileFilters(profile, applied));
-    }, [allProfiles, applied]);
+        if (!hasProfileFilters(applied)) return currentProfiles;
+        return currentProfiles.filter((profile) => matchesProfileFilters(profile, applied));
+    }, [currentProfiles, applied]);
 
     const totalElements = filteredProfiles.length;
     const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
@@ -151,6 +176,11 @@ export function useRecursosList() {
     const replaceFilters = useCallback((next: ProfileListFilters) => {
         setFilters(next);
         setApplied(next);
+        setPage(0);
+    }, []);
+
+    const handleViewActiveChange = useCallback((active: boolean) => {
+        setViewActive(active);
         setPage(0);
     }, []);
 
@@ -186,6 +216,8 @@ export function useRecursosList() {
     }
 
     return {
+        viewActive,
+        setViewActive: handleViewActiveChange,
         filters,
         setFilter,
         applyFilters,
