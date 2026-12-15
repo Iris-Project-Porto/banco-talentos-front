@@ -102,6 +102,7 @@ describe("Obrigatórios de Meu Perfil", () => {
                 <MemoryRouter initialEntries={["/meu-perfil/editar"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                     <Routes>
                         <Route path="/meu-perfil/editar" element={<MeuPerfilEditar />} />
+                        <Route path="/meu-perfil" element={<h1>Meu perfil salvo</h1>} />
                     </Routes>
                 </MemoryRouter>
             </QueryClientProvider>,
@@ -110,6 +111,7 @@ describe("Obrigatórios de Meu Perfil", () => {
         await user.selectOptions(await screen.findByLabelText("Área de atuação *"), "Frontend");
         await user.selectOptions(screen.getByLabelText("Anos de experiência *"), "0");
         await user.selectOptions(screen.getByLabelText("Senioridade *"), "Pleno");
+        await user.click(screen.getByRole("button", { name: "Skills" }));
         const search = screen.getByPlaceholderText("Ex: React, Python, Docker...");
         await user.type(search, "React");
         await user.click(await screen.findByRole("button", { name: "React" }));
