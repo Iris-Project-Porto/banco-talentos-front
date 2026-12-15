@@ -260,7 +260,7 @@ describe("deriveStatusRecurso", () => {
     });
 
     it("deve identificar cadastro pendente", () => {
-        expect(deriveStatusRecurso({ id: "1", status: "PENDING" })).toBe("PENDING_REGISTRATION");
+        expect(deriveStatusRecurso({ id: "1", status: "PENDING", resourceStatus: "AVAILABLE" })).toBe("AVAILABLE");
         expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", resourceStatus: "PENDING_REGISTRATION" })).toBe("PENDING_REGISTRATION");
     });
 });
