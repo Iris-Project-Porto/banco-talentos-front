@@ -8,14 +8,14 @@ import { EMPTY_PROFILE_FILTERS } from "../types/profileFilters";
 import type { StatusRecurso } from "../types/recurso";
 import { RECURSOS_PAGE_SIZE, STATUS_RECURSO_FILTER_OPTIONS } from "../utils/profileFilterOptions";
 
-export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
+export function deriveStatusRecurso(profile: UserProfile): StatusRecurso | undefined {
     switch (profile.resourceStatus) {
         case "PENDING_REGISTRATION":
         case "AVAILABLE":
         case "ALLOCATED":
             return profile.resourceStatus;
         default:
-            return "AVAILABLE";
+            return undefined;
     }
 }
 
@@ -98,9 +98,18 @@ export function useRecursosList() {
         setPage(0);
     }, [statusParam]);
 
+    const selectedResourceStatus = applied.statusRecurso || "AVAILABLE";
     const catalogQuery = useQuery({
-        queryKey: ["profiles-catalog", skillParam],
-        queryFn: () => profilesApi.getAllProfiles(0, 1000, skillParam || undefined),
+        queryKey: ["profiles-catalog", skillParam, selectedResourceStatus],
+        queryFn: () =>
+            selectedResourceStatus === "PENDING_REGISTRATION"
+                ? profilesApi.getAllProfiles(
+                    0,
+                    1000,
+                    skillParam || undefined,
+                    "PENDING_REGISTRATION",
+                )
+                : profilesApi.getAtivos(0, 1000, skillParam || undefined),
         placeholderData: keepPreviousData,
         staleTime: 0,
         refetchOnMount: "always",
@@ -115,7 +124,8 @@ export function useRecursosList() {
 
     const allProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = catalogQuery.data?.content ?? [];
+            const profiles = (catalogQuery.data?.content ?? [])
+                .filter((profile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
             return [...profiles].sort((a, b) =>

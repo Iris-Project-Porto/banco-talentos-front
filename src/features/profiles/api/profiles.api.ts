@@ -1,4 +1,5 @@
 import { http } from "@/lib/axios";
+import type { UserProfile } from "../types/profile";
 
 export const profilesApi = {
     getMyProfile: () => http.get("/v1/profile").then((r) => r.data),
@@ -11,9 +12,15 @@ export const profilesApi = {
         return http.get(`/v1/admin/profiles/active?${params.toString()}`).then((r) => r.data);
     },
 
-    getAllProfiles: (page = 0, size = 1000, skill?: string) => {
+    getAllProfiles: (
+        page = 0,
+        size = 1000,
+        skill?: string,
+        resourceStatus?: UserProfile["resourceStatus"],
+    ) => {
         const params = new URLSearchParams({ page: String(page), size: String(size) });
         if (skill) params.append("skill", skill);
+        if (resourceStatus) params.append("resourceStatus", resourceStatus);
         return http.get(`/v1/admin/profiles?${params.toString()}`).then((r) => r.data);
     },
 
