@@ -1,9 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RecursosList } from "./RecursosList";
 import { useRecursosList } from "../../hooks/useRecursosList";
 import { EMPTY_PROFILE_FILTERS } from "../../types/profileFilters";
+import { profilesApi } from "@/features/profiles";
 
 vi.mock("../../hooks/useRecursosList", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../hooks/useRecursosList")>();
@@ -17,7 +19,28 @@ vi.mock("@/features/profiles", async () => {
     const actual = await vi.importActual<typeof import("@/features/profiles")>("@/features/profiles");
     return {
         ...actual,
-        PersonCard: ({ name }: { name: string }) => <div>{name}</div>,
+        PersonCard: ({
+            name,
+            isActive,
+            onDeactivate,
+        }: {
+            name: string;
+            isActive: boolean;
+            onDeactivate?: () => void;
+        }) => (
+            <div>
+                {name}
+                {isActive && onDeactivate && (
+                    <button type="button" aria-label={`Inativar ${name}`} onClick={onDeactivate}>
+                        Inativar
+                    </button>
+                )}
+            </div>
+        ),
+        profilesApi: {
+            ...actual.profilesApi,
+            deactivateProfile: vi.fn(),
+        },
     };
 });
 
@@ -43,13 +66,19 @@ describe("Componente RecursosList", () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.mocked(profilesApi.deactivateProfile).mockResolvedValue({ status: "INACTIVE" } as never);
     });
 
     function renderList() {
+        const queryClient = new QueryClient({
+            defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+        });
         return render(
-            <MemoryRouter>
-                <RecursosList />
-            </MemoryRouter>,
+            <QueryClientProvider client={queryClient}>
+                <MemoryRouter>
+                    <RecursosList />
+                </MemoryRouter>
+            </QueryClientProvider>,
         );
     }
 
@@ -117,5 +146,26 @@ describe("Componente RecursosList", () => {
 
         fireEvent.click(screen.getByTitle("Remover filtro"));
         expect(clearFilters).toHaveBeenCalled();
+    });
+
+    it("deve solicitar confirmação e inativar o perfil pela API", async () => {
+        vi.mocked(useRecursosList).mockReturnValue({
+            ...baseReturn,
+            profiles: [{ id: "1", name: "João Silva", status: "ACTIVE" }],
+        } as never);
+
+        renderList();
+
+        fireEvent.click(screen.getByRole("button", { name: "Inativar João Silva" }));
+        expect(screen.getByText("Deseja realmente inativar João Silva?")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: "Inativar perfil" }));
+
+        await waitFor(() => {
+            expect(profilesApi.deactivateProfile).toHaveBeenCalledWith("1");
+        });
+        await waitFor(() => {
+            expect(screen.queryByText("Deseja realmente inativar João Silva?")).not.toBeInTheDocument();
+        });
     });
 });
