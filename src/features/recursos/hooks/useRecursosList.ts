@@ -125,7 +125,7 @@ export function useRecursosList() {
     const allProfiles = useMemo<UserProfile[]>(
         () => {
             const profiles = (catalogQuery.data?.content ?? [])
-                .filter((profile) => deriveStatusRecurso(profile) !== undefined);
+                .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
             return [...profiles].sort((a, b) =>
