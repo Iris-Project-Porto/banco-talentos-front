@@ -144,7 +144,7 @@ export function PersonCard({
           onClick={onDeactivate}
           aria-label={`Inativar ${name}`}
           title="Inativar perfil"
-          className="absolute right-3 top-3 z-10 text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
+          className="absolute right-3 top-4 z-10 text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
         >
           <Ban className="w-4 h-4" />
         </button>

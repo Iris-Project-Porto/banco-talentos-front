@@ -147,8 +147,8 @@ export function RecursosList() {
                 <ConfirmModal
                     title="Inativar este perfil?"
                     message={`Deseja realmente inativar ${profileToDeactivate.name ?? "este perfil"}?`}
-                    confirmLabel="Inativar perfil"
-                    cancelLabel="Voltar"
+                    confirmLabel="Inativar"
+                    cancelLabel="Cancelar"
                     loading={deactivateMutation.isPending}
                     onConfirm={confirmDeactivation}
                     onClose={() => {
