@@ -176,6 +176,9 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
         }
     }
 
+    
+    
+
     async function handleSaveSelection() {
         if (!canEdit) return;
         const currentData = methods.getValues();
@@ -319,6 +322,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             saveLabel={isEdit ? "Salvar alterações" : "Salvar"}
                             isSavingSelection={saving}
                             onProceedToAllocation={handleProceedToAllocation}
+                            onBack={() => setStep(0)}
                             isAdvancing={isAdvancingToAllocation}
                         />
                     )}
@@ -329,6 +333,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
                             selectedMatches={selectedMatches}
                             onConfirm={handleConfirmAllocation}
                             onReturnToVagas={onCancel}
+                            onBack={() => setStep(1)}
                             saving={isAllocating}
                         />
                     )}
