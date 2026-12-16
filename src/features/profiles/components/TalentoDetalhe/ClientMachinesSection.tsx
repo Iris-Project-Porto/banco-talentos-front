@@ -168,24 +168,29 @@ export function ClientMachinesSection({
                             <Input
                                 label="Tag / Número de Série do Notebook"
                                 value={equipmentForm.tag}
+                                max={50}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, tag: e.target.value }))}
                             />
                             <Input
                                 label="Hostname do Notebook"
+                                maxLength={63}
                                 value={equipmentForm.hostname}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, hostname: e.target.value }))}
                             />
                             <Input
+                            maxLength={30}
                                 label="Número do Ativo"
                                 value={equipmentForm.assetNumber}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, assetNumber: e.target.value }))}
                             />
                             <Input
+                            maxLength={100}
                                 label="Marca e Sistema Operacional"
                                 value={equipmentForm.brandOs}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, brandOs: e.target.value }))}
                             />
                             <Input
+                            maxLength={100}
                                 label="Processador"
                                 value={equipmentForm.processor}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, processor: e.target.value }))}
