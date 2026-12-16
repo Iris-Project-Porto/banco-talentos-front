@@ -92,7 +92,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
             />
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-                <ProjectFormTabs active={activeTab} onChange={setActiveTab} />
+                <ProjectFormTabs active={activeTab} onChange={setActiveTab} isInactive={isInactive} />
 
                 <FormProvider {...methods}>
                     <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
