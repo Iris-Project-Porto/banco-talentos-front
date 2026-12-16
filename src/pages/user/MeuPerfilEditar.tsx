@@ -10,6 +10,7 @@ import {
     useMeuPerfilEditar,
     ProfileTabButton,
     NIVEL_OPTIONS,
+    PROFILE_FIELD_LIMITS,
 } from "@/features/profiles";
 import { useQuery } from "@tanstack/react-query";
 import { skillsApi } from "@/features/skills";
@@ -36,7 +37,13 @@ export default function MeuPerfilEditar() {
     function handleSubmit() {
         const firstError = handleSave();
         if (firstError) {
-            setTab(firstError === "hardSkills" ? "skills" : "identificacao");
+            setTab(
+                firstError === "hardSkills"
+                    ? "skills"
+                    : firstError === "linkedinUrl" || firstError === "githubUrl"
+                        ? "links"
+                        : "identificacao",
+            );
             showFormValidationErrors(formRef.current);
         }
     }
@@ -127,6 +134,9 @@ export default function MeuPerfilEditar() {
                             placeholder="https://..."
                             value={form.photoUrl}
                             onChange={(e) => updateField("photoUrl", e.target.value)}
+                            maxLength={PROFILE_FIELD_LIMITS.url}
+                            showCounter={false}
+                            error={errors.photoUrl}
                         />
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <Select
@@ -151,7 +161,8 @@ export default function MeuPerfilEditar() {
                             value={form.about}
                             onChange={(e) => updateField("about", e.target.value)}
                             className="resize-none border-gray-200 text-sm focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
-                            maxLength={500}
+                            maxLength={PROFILE_FIELD_LIMITS.about}
+                            showCounter={true}
                             error={errors.about}
                         />
                     </Section>
@@ -185,12 +196,18 @@ export default function MeuPerfilEditar() {
                             placeholder="https://linkedin.com/in/..."
                             value={form.linkedinUrl}
                             onChange={(e) => updateField("linkedinUrl", e.target.value)}
+                            maxLength={PROFILE_FIELD_LIMITS.url}
+                            showCounter={false}
+                            error={errors.linkedinUrl}
                         />
                         <Input
                             label="GitHub"
                             placeholder="https://github.com/..."
                             value={form.githubUrl}
                             onChange={(e) => updateField("githubUrl", e.target.value)}
+                            maxLength={PROFILE_FIELD_LIMITS.url}
+                            showCounter={false}
+                            error={errors.githubUrl}
                         />
                     </Section>
                 </div>
