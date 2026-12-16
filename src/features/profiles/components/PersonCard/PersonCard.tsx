@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
+import { Ban } from "lucide-react";
 import { Avatar, Badge, Tag } from "@/components/ui";
 import { NIVEL_LABELS, RESOURCE_STATUS_LABELS } from "../../profile";
 import type { ProfileSkill } from "../../types/profile";
 
 interface Props {
   id: string;
+  isActive: boolean;
   name: string;
   email?: string;
   photoUrl?: string;
@@ -16,6 +18,7 @@ interface Props {
   createdAt?: string;
   href?: string;
   registrationStatus?: string;
+  onDeactivate?: () => void;
 }
 
 const NIVEL_BADGE: Record<string, "senior" | "pleno" | "junior"> = {
@@ -69,6 +72,8 @@ export function PersonCard({
   createdAt,
   href,
   registrationStatus,
+  isActive,
+  onDeactivate,
 }: Props) {
   const badgeVariant = nivel ? NIVEL_BADGE[nivel] : undefined;
 
@@ -86,51 +91,64 @@ export function PersonCard({
   const hardSkills = skills?.filter((ps) => ps.type !== "SOFT" && ps.skill?.type !== "SOFT") || [];
 
   return (
-    <Link
-      to={href ?? `/admin/talentos/${id}`}
-      className="bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all hover:shadow-card-hover hover:-translate-y-px cursor-pointer"
-    >
-      <div className="flex items-start gap-3">
-        <Avatar name={name} photoUrl={photoUrl} size={44} />
-        <div className="min-w-0 flex-1">
-          <p className="font-bold text-base text-slate-900 truncate">{name}</p>
-          {email && <p className="text-xs text-slate-400 truncate">{email}</p>}
-        </div>
-        {badgeVariant && nivel && (
-          <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
-        )}
-      </div>
-
-      <div className="flex flex-wrap gap-1">
-        {area && <Tag kind="area">{area}</Tag>}
-        {resourceLabel && resourceTagKind ? (
-          <Tag kind={resourceTagKind}>{resourceLabel}</Tag>
-        ) : allocationTagKind && allocationLabel ? (
-          <Tag kind={allocationTagKind}>{allocationLabel}</Tag>
-        ) : null}
-        {regLabel && regTagKind ? (
-          <Tag kind={regTagKind}>{regLabel}</Tag>
-        ) : regLabel ? (
-          <span className="inline-flex items-center text-xs bg-slate-100 text-slate-500 rounded-full px-2.5 py-[3px] font-semibold">{regLabel}</span>
-        ) : null}
-      </div>
-
-      {hardSkills.length > 0 && (
-        <div className="flex flex-wrap gap-1">
-          {hardSkills.slice(0, 4).map((ps, i) => (
-            <Tag key={i} kind="skill">{ps.skill?.name || ps.name}</Tag>
-          ))}
-          {hardSkills.length > 4 && (
-            <span className="text-xs text-slate-400 px-2 py-0.5">+{hardSkills.length - 4}</span>
+    <div className="relative">
+      <Link
+        to={href ?? `/admin/talentos/${id}`}
+        className="bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all hover:shadow-card-hover hover:-translate-y-px cursor-pointer"
+      >
+        <div className={`flex items-start gap-3 ${isActive && onDeactivate ? "pr-8" : ""}`}>
+          <Avatar name={name} photoUrl={photoUrl} size={44} />
+          <div className="min-w-0 flex-1">
+            <p className="font-bold text-base text-slate-900 truncate">{name}</p>
+            {email && <p className="text-xs text-slate-400 truncate">{email}</p>}
+          </div>
+          {badgeVariant && nivel && (
+            <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
           )}
         </div>
-      )}
 
-      {createdAt && (
-        <p className="text-xs text-slate-400 mt-auto pt-1">
-          Desde {new Date(createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
-        </p>
+        <div className="flex flex-wrap gap-1">
+          {area && <Tag kind="area">{area}</Tag>}
+          {resourceLabel && resourceTagKind ? (
+            <Tag kind={resourceTagKind}>{resourceLabel}</Tag>
+          ) : allocationTagKind && allocationLabel ? (
+            <Tag kind={allocationTagKind}>{allocationLabel}</Tag>
+          ) : null}
+          {regLabel && regTagKind ? (
+            <Tag kind={regTagKind}>{regLabel}</Tag>
+          ) : regLabel ? (
+            <span className="inline-flex items-center text-xs bg-slate-100 text-slate-500 rounded-full px-2.5 py-[3px] font-semibold">{regLabel}</span>
+          ) : null}
+        </div>
+
+        {hardSkills.length > 0 && (
+          <div className="flex flex-wrap gap-1">
+            {hardSkills.slice(0, 4).map((ps, i) => (
+              <Tag key={i} kind="skill">{ps.skill?.name || ps.name}</Tag>
+            ))}
+            {hardSkills.length > 4 && (
+              <span className="text-xs text-slate-400 px-2 py-0.5">+{hardSkills.length - 4}</span>
+            )}
+          </div>
+        )}
+
+        {createdAt && (
+          <p className="text-xs text-slate-400 mt-auto pt-1">
+            Desde {new Date(createdAt).toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+          </p>
+        )}
+      </Link>
+      {isActive && onDeactivate && (
+        <button
+          type="button"
+          onClick={onDeactivate}
+          aria-label={`Inativar ${name}`}
+          title="Inativar perfil"
+          className="absolute right-3 top-4 z-10 text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
+        >
+          <Ban className="w-4 h-4" />
+        </button>
       )}
-    </Link>
+    </div>
   );
 }

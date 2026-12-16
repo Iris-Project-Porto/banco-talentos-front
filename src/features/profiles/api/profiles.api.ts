@@ -11,6 +11,12 @@ export const profilesApi = {
         return http.get(`/v1/admin/profiles/active?${params.toString()}`).then((r) => r.data);
     },
 
+    getInativos: (page = 0, size = 20, skill?: string) => {
+        const params = new URLSearchParams({ page: String(page), size: String(size) });
+        if (skill) params.append("skill", skill);
+        return http.get(`/v1/admin/profiles/inactive?${params.toString()}`).then((r) => r.data);
+    },
+
     getAllProfiles: (page = 0, size = 1000, skill?: string) => {
         const params = new URLSearchParams({ page: String(page), size: String(size) });
         if (skill) params.append("skill", skill);
@@ -19,6 +25,7 @@ export const profilesApi = {
 
     getProfileById: (id: string) => http.get(`/v1/admin/profiles/${id}`).then((r) => r.data),
     updateProfile: (id: string, data: unknown) => http.patch(`/v1/admin/profiles/${id}`, data).then((r) => r.data),
+    deactivateProfile: (id: string) => http.post(`/v1/admin/profiles/${id}/deactivate`).then((r) => r.data),
     getDashboard: () => http.get("v1/admin/dashboard").then((r) => r.data),
 
     listEquipments: (profileId: string) =>

@@ -11,13 +11,13 @@ interface Props {
 export function VagaDataForm({ canEdit, dependencies }: Props) {
     return (
         <>
-            <div className="rounded-xl border border-slate-200 bg-white shadow-card px-7 py-6">
+            <div className={`rounded-xl border border-slate-200 bg-white shadow-card px-7 py-6 ${!canEdit ? "opacity-60" : ""}`}>
                 <GeneralFields canEdit={canEdit} dependencies={dependencies} />
             </div>
 
             <SkillsSection canEdit={canEdit} />
 
-            <div className="rounded-xl border border-slate-200 bg-white shadow-card px-7 py-6">
+            <div className={`rounded-xl border border-slate-200 bg-white shadow-card px-7 py-6 ${!canEdit ? "opacity-60" : ""}`}>
                 <AdditionalInfoFields canEdit={canEdit} />
             </div>
         </>
