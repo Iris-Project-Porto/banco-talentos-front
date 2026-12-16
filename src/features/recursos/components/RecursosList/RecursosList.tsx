@@ -28,6 +28,7 @@ export function RecursosList() {
         isError,
         skillParam,
         projects,
+        skills,
     } = useRecursosList();
 
     const deactivateMutation = useMutation({
@@ -73,6 +74,7 @@ export function RecursosList() {
 
             <RecursosFilters
                 filters={filters}
+                skills={skills}
                 projects={projects}
                 onChange={setFilter}
                 onApply={applyFilters}

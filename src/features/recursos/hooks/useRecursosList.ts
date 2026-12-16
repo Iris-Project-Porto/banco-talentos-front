@@ -7,6 +7,7 @@ import type { ProfileListFilters } from "../types/profileFilters";
 import { EMPTY_PROFILE_FILTERS } from "../types/profileFilters";
 import type { StatusRecurso } from "../types/recurso";
 import { RECURSOS_PAGE_SIZE, STATUS_RECURSO_FILTER_OPTIONS } from "../utils/profileFilterOptions";
+import { skillsApi } from "@/features/skills";
 
 export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
     return profile.resourceStatus === "AVAILABLE" ||
@@ -58,6 +59,11 @@ function matchesProfileFilters(profile: UserProfile, filters: ProfileListFilters
         }
     }
 
+    if (filters.skillName) {
+        const skillIds = profile.skills?.map((skill) => skill.name) ?? [];
+        if (!skillIds.includes(filters.skillName)) return false;
+    }
+
     return true;
 }
 
@@ -71,7 +77,8 @@ export function hasProfileFilters(filters: ProfileListFilters): boolean {
         filters.billable ||
         filters.portoOnboarding ||
         filters.projectEntryDateFrom ||
-        filters.projectEntryDateTo,
+        filters.projectEntryDateTo ||
+        filters.skillName
     );
 }
 
@@ -121,6 +128,11 @@ export function useRecursosList() {
         refetchOnMount: "always",
     });
 
+    const skillsQuery = useQuery({
+        queryKey: ["skills", "active", "assessment"],
+        queryFn: () => skillsApi.getActiveSkills(0, 500),
+    });
+
     const activeProfiles = useMemo<UserProfile[]>(
         () => {
             const profiles = activeProfilesQuery.data?.content ?? [];
@@ -153,6 +165,15 @@ export function useRecursosList() {
                 name: project.name,
             })),
         [projectsQuery.data?.content],
+    );
+
+    const skills = useMemo(
+        () =>
+            (skillsQuery.data?.content ?? []).map((skill) => ({
+                id: skill.id,
+                name: skill.name,
+            })),
+        [skillsQuery.data?.content],
     );
 
     const filteredProfiles = useMemo(() => {
@@ -234,5 +255,6 @@ export function useRecursosList() {
         skillParam,
         clearSkillFilter,
         projects,
+        skills,
     };
 }
