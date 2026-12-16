@@ -10,13 +10,14 @@ import { SelectSquadsModal } from "./SelectSquadsModal";
 
 interface Props {
   isEdit: boolean;
+  isInactive: boolean;
 }
 
 type ModalState =
   | { type: "select" }
   | { type: "remove"; squad: Squad };
 
-export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
+export function ParticipatingSquadsTab({ isEdit: _isEdit, isInactive }: Props) {
   const { setValue } = useFormContext<ProjectEditFormInput>();
   const selectedSquads =
     useWatch<ProjectEditFormInput, "squads">({ name: "squads" }) ?? [];
@@ -54,7 +55,7 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-5 px-7 py-6">
+    <div className={`flex flex-col gap-5 px-7 py-6 ${isInactive ? 'opacity-50' : ''}`}>
       <div className="bg-white">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3 min-w-0">
@@ -76,6 +77,7 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit }: Props) {
               size="md"
               className="border-pink text-pink hover:bg-pink/5"
               onClick={() => setModal({ type: "select" })}
+              disabled={isInactive}
             >
               <span className="flex items-center gap-2">
                 <SearchIcon className="w-4 h-4" />

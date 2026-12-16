@@ -97,7 +97,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
                 <FormProvider {...methods}>
                     <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
                         {activeTab === "general" && <GeneralDataTab isEdit={isEdit} isInactive={isInactive} />}
-                        {activeTab === "squads" && <ParticipatingSquadsTab isEdit={isEdit} />}
+                        {activeTab === "squads" && <ParticipatingSquadsTab isEdit={isEdit}  isInactive={isInactive}/>}
                     </form>
                 </FormProvider>
             </div>
