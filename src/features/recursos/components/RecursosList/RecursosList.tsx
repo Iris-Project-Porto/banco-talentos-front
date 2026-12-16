@@ -1,12 +1,18 @@
-import { useEffect } from "react";
-import { Card, Pagination } from "@/components/ui";
-import { PersonCard } from "@/features/profiles";
-import type { UserProfile } from "@/features/profiles";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { Card, ConfirmModal, Pagination } from "@/components/ui";
+import { getApiError } from "@/lib/axios";
+import { PersonCard, profilesApi, type UserProfile } from "@/features/profiles";
 import { useRecursosList, deriveStatusRecurso } from "../../hooks/useRecursosList";
 import { RecursosFilters } from "../RecursosFilters/RecursosFilters";
 
 export function RecursosList() {
+    const queryClient = useQueryClient();
+    const [profileToDeactivate, setProfileToDeactivate] = useState<UserProfile | null>(null);
     const {
+        viewActive,
+        setViewActive,
         filters,
         setFilter,
         setStatusTab,
@@ -25,6 +31,24 @@ export function RecursosList() {
         projects,
     } = useRecursosList();
 
+    const deactivateMutation = useMutation({
+        mutationFn: (profileId: string) => profilesApi.deactivateProfile(profileId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] });
+            setProfileToDeactivate(null);
+            toast.success("Perfil inativado com sucesso.");
+        },
+        onError: (error) => {
+            toast.error(getApiError(error, "Não foi possível inativar o perfil."));
+        },
+    });
+
+    function confirmDeactivation() {
+        if (profileToDeactivate) {
+            deactivateMutation.mutate(profileToDeactivate.id);
+        }
+    }
+
     const activeStatus = filters.statusRecurso || "AVAILABLE";
     const statusTabs = [
         { value: "AVAILABLE" as const, label: "Disponível" },
@@ -40,6 +64,27 @@ export function RecursosList() {
 
     return (
         <>
+            <div className="flex w-fit items-center gap-1 rounded-lg bg-slate-100 p-1">
+                <button
+                    type="button"
+                    onClick={() => setViewActive(true)}
+                    className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                    }`}
+                >
+                    Ativos
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setViewActive(false)}
+                    className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        !viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                    }`}
+                >
+                    Inativos / Histórico
+                </button>
+            </div>
+
             <RecursosFilters
                 filters={filters}
                 projects={projects}
@@ -104,6 +149,7 @@ export function RecursosList() {
                                     <PersonCard
                                         key={profile.id}
                                         id={profile.id}
+                                        isActive={profile.status === "ACTIVE"}
                                         name={profile.name ?? "?"}
                                         email={profile.email}
                                         photoUrl={profile.photoUrl}
@@ -113,6 +159,7 @@ export function RecursosList() {
                                         skills={profile.skills}
                                         createdAt={profile.createdAt}
                                         registrationStatus={profile.registrationStatus}
+                                        onDeactivate={() => setProfileToDeactivate(profile)}
                                     />
                                 ))}
                             </div>
@@ -128,6 +175,21 @@ export function RecursosList() {
                         </>
                     )}
                 </>
+            )}
+            {profileToDeactivate && (
+                <ConfirmModal
+                    title="Inativar este perfil?"
+                    message={`Deseja realmente inativar ${profileToDeactivate.name ?? "este perfil"}?`}
+                    confirmLabel="Inativar"
+                    cancelLabel="Cancelar"
+                    loading={deactivateMutation.isPending}
+                    onConfirm={confirmDeactivation}
+                    onClose={() => {
+                        if (!deactivateMutation.isPending) {
+                            setProfileToDeactivate(null);
+                        }
+                    }}
+                />
             )}
         </>
     );

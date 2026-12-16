@@ -1,10 +1,12 @@
 import { Link } from "react-router-dom";
+import { Ban } from "lucide-react";
 import { Avatar, Badge, Tag } from "@/components/ui";
 import { NIVEL_LABELS, RESOURCE_STATUS_LABELS } from "../../profile";
 import type { ProfileSkill } from "../../types/profile";
 
 interface Props {
   id: string;
+  isActive?: boolean;
   name: string;
   email?: string;
   photoUrl?: string;
@@ -16,6 +18,7 @@ interface Props {
   createdAt?: string;
   href?: string;
   registrationStatus?: string;
+  onDeactivate?: () => void;
 }
 
 const NIVEL_BADGE: Record<string, "senior" | "pleno" | "junior"> = {
@@ -70,6 +73,8 @@ export function PersonCard({
   createdAt,
   href,
   registrationStatus,
+  isActive,
+  onDeactivate,
 }: Props) {
   const badgeVariant = nivel ? NIVEL_BADGE[nivel] : undefined;
 
@@ -95,7 +100,7 @@ export function PersonCard({
 
   const content = (
     <>
-      <div className="flex items-start gap-3">
+      <div className={`flex items-start gap-3 ${isActive && onDeactivate ? "pr-8" : ""}`}>
         <Avatar name={name} photoUrl={photoUrl} size={44} />
         <div className="min-w-0 flex-1">
           <p className="font-bold text-base text-slate-900 truncate">{name}</p>
@@ -139,16 +144,29 @@ export function PersonCard({
     </>
   );
 
-  if (isPendingRegistration) {
-    return <div className={cardClassName}>{content}</div>;
-  }
-
   return (
-    <Link
-      to={href ?? `/admin/talentos/${id}`}
-      className={cardClassName}
-    >
-      {content}
-    </Link>
+    <div className="relative">
+      {isPendingRegistration ? (
+        <div className={cardClassName}>{content}</div>
+      ) : (
+        <Link
+          to={href ?? `/admin/talentos/${id}`}
+          className={cardClassName}
+        >
+          {content}
+        </Link>
+      )}
+      {isActive && onDeactivate && (
+        <button
+          type="button"
+          onClick={onDeactivate}
+          aria-label={`Inativar ${name}`}
+          title="Inativar perfil"
+          className="absolute right-3 top-4 z-10 text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
+        >
+          <Ban className="w-4 h-4" />
+        </button>
+      )}
+    </div>
   );
 }

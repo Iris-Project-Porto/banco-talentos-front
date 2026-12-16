@@ -15,7 +15,7 @@ export function TechnicalProposalSection({ form, updateField, errors = {} }: Pro
         <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Select
-                    label="Status da Proposta Técnica *"
+                    label="Status da Proposta Técnica"
                     value={form.technicalProposalStatus}
                     error={errors.technicalProposalStatus}
                     onChange={(e) => updateField("technicalProposalStatus", e.target.value)}
@@ -25,14 +25,14 @@ export function TechnicalProposalSection({ form, updateField, errors = {} }: Pro
                     ]}
                 />
                 <Input
-                    label="Número da Proposta Técnica *"
+                    label="Número da Proposta Técnica"
                     value={form.technicalProposalNumber}
                     error={errors.technicalProposalNumber}
                     onChange={(e) => updateField("technicalProposalNumber", e.target.value)}
                     placeholder="Número da Proposta Técnica"
                 />
                 <Input
-                    label="Data do Envio *"
+                    label="Data do Envio"
                     type="date"
                     value={form.technicalProposalSentAt}
                     error={errors.technicalProposalSentAt}
@@ -40,9 +40,8 @@ export function TechnicalProposalSection({ form, updateField, errors = {} }: Pro
                 />
             </div>
             <label className="flex flex-col gap-1.5">
-                <span className="text-xs font-medium text-slate-600">Observações *</span>
+                <span className="text-xs font-medium text-slate-600">Observações</span>
                 <textarea
-                    aria-required="true"
                     aria-invalid={!!errors.technicalProposalNotes}
                     aria-describedby={errors.technicalProposalNotes ? "proposal-notes-error" : undefined}
                     className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"

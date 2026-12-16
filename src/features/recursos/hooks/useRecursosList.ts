@@ -89,6 +89,7 @@ export function useRecursosList() {
 
     const [filters, setFilters] = useState<ProfileListFilters>(initialFilters);
     const [applied, setApplied] = useState<ProfileListFilters>(initialFilters);
+    const [viewActive, setViewActive] = useState(true);
     const [page, setPage] = useState(0);
     const [pageSize, setPageSizeState] = useState(RECURSOS_PAGE_SIZE);
 
@@ -99,10 +100,12 @@ export function useRecursosList() {
     }, [statusParam]);
 
     const selectedResourceStatus = applied.statusRecurso || "AVAILABLE";
-    const catalogQuery = useQuery({
-        queryKey: ["profiles-catalog", skillParam, selectedResourceStatus],
+    const isPendingRegistrationTab = viewActive && selectedResourceStatus === "PENDING_REGISTRATION";
+
+    const activeOrPendingQuery = useQuery({
+        queryKey: ["profiles-catalog", "active", skillParam, selectedResourceStatus],
         queryFn: () =>
-            selectedResourceStatus === "PENDING_REGISTRATION"
+            isPendingRegistrationTab
                 ? profilesApi.getAllProfiles(
                     0,
                     1000,
@@ -110,10 +113,22 @@ export function useRecursosList() {
                     "PENDING_REGISTRATION",
                 )
                 : profilesApi.getAtivos(0, 1000, skillParam || undefined),
+        enabled: viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
         refetchOnMount: "always",
     });
+
+    const inactiveProfilesQuery = useQuery({
+        queryKey: ["profiles-catalog", "inactive", skillParam],
+        queryFn: () => profilesApi.getInativos(0, 1000, skillParam || undefined),
+        enabled: !viewActive,
+        placeholderData: keepPreviousData,
+        staleTime: 0,
+        refetchOnMount: "always",
+    });
+
+    const catalogQuery = viewActive ? activeOrPendingQuery : inactiveProfilesQuery;
 
     const projectsQuery = useQuery({
         queryKey: ["projects-active-filter"],
@@ -122,9 +137,9 @@ export function useRecursosList() {
         refetchOnMount: "always",
     });
 
-    const allProfiles = useMemo<UserProfile[]>(
+    const activeProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = (catalogQuery.data?.content ?? [])
+            const profiles = (activeOrPendingQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
@@ -132,8 +147,23 @@ export function useRecursosList() {
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [catalogQuery.data?.content],
+        [activeOrPendingQuery.data?.content],
     );
+
+    const inactiveProfiles = useMemo<UserProfile[]>(
+        () => {
+            const profiles = (inactiveProfilesQuery.data?.content ?? [])
+                .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
+            const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+
+            return [...profiles].sort((a, b) =>
+                collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
+            );
+        },
+        [inactiveProfilesQuery.data?.content],
+    );
+
+    const currentProfiles = viewActive ? activeProfiles : inactiveProfiles;
 
     const projects = useMemo(
         () =>
@@ -145,9 +175,9 @@ export function useRecursosList() {
     );
 
     const filteredProfiles = useMemo(() => {
-        if (!hasProfileFilters(applied)) return allProfiles;
-        return allProfiles.filter((profile) => matchesProfileFilters(profile, applied));
-    }, [allProfiles, applied]);
+        if (!hasProfileFilters(applied)) return currentProfiles;
+        return currentProfiles.filter((profile) => matchesProfileFilters(profile, applied));
+    }, [currentProfiles, applied]);
 
     const totalElements = filteredProfiles.length;
     const totalPages = Math.max(1, Math.ceil(totalElements / pageSize));
@@ -165,6 +195,11 @@ export function useRecursosList() {
     const replaceFilters = useCallback((next: ProfileListFilters) => {
         setFilters(next);
         setApplied(next);
+        setPage(0);
+    }, []);
+
+    const handleViewActiveChange = useCallback((active: boolean) => {
+        setViewActive(active);
         setPage(0);
     }, []);
 
@@ -200,6 +235,7 @@ export function useRecursosList() {
     }
 
     function setStatusTab(status: StatusRecurso) {
+        setViewActive(true);
         const next = { ...filters, statusRecurso: status };
         replaceFilters(next);
         const params = new URLSearchParams(searchParams);
@@ -208,6 +244,8 @@ export function useRecursosList() {
     }
 
     return {
+        viewActive,
+        setViewActive: handleViewActiveChange,
         filters,
         setFilter,
         setStatusTab,

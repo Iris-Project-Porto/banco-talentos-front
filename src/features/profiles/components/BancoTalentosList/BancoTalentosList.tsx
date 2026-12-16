@@ -96,6 +96,7 @@ export function BancoTalentosList() {
                             <PersonCard
                                 key={p.id}
                                 id={p.id}
+                                isActive={p.status === "ACTIVE"}
                                 name={p.name ?? "?"}
                                 email={p.email}
                                 photoUrl={p.photoUrl}
