@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +13,6 @@ import {
     type ProjectEditFormData,
 } from "../../validations/validations";
 import { GeneralDataTab } from "./tabs/GeneralDataTab/GeneralDataTab";
-import { ProjectFormTabs, type ProjectFormTab } from "./ProjectFormTabs";
 import { ParticipatingSquadsTab } from "./tabs/ParticipatingSquadsTab/ParticipatingSquadsTab";
 
 interface Props {
@@ -26,7 +25,6 @@ interface Props {
 
 export function ProjectForm({ initial, existingProjects = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
-    const [activeTab, setActiveTab] = useState<ProjectFormTab>("general");
     const formRef = useRef<HTMLDivElement>(null);
 
     const schema = useMemo(
@@ -50,7 +48,6 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
     const { handleSubmit } = methods;
 
     function onInvalid() {
-        setActiveTab("general");
         showFormValidationErrors(formRef.current);
     }
 
@@ -91,12 +88,19 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
             />
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-                <ProjectFormTabs active={activeTab} onChange={setActiveTab} />
 
                 <FormProvider {...methods}>
                     <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
-                        {activeTab === "general" && <GeneralDataTab isEdit={isEdit} />}
-                        {activeTab === "squads" && <ParticipatingSquadsTab isEdit={isEdit} />}
+                        <GeneralDataTab isEdit={isEdit} />
+                    </form>
+                </FormProvider>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
+
+                <FormProvider {...methods}>
+                    <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
+                        <ParticipatingSquadsTab isEdit={isEdit} />
                     </form>
                 </FormProvider>
             </div>
