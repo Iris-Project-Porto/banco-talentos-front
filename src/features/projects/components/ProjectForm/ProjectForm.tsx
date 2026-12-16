@@ -26,6 +26,7 @@ interface Props {
 
 export function ProjectForm({ initial, existingProjects = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
+    const isInactive = initial.active === false;
     const [activeTab, setActiveTab] = useState<ProjectFormTab>("general");
     const formRef = useRef<HTMLDivElement>(null);
 
@@ -95,7 +96,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
 
                 <FormProvider {...methods}>
                     <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
-                        {activeTab === "general" && <GeneralDataTab isEdit={isEdit} />}
+                        {activeTab === "general" && <GeneralDataTab isEdit={isEdit} isInactive={isInactive} />}
                         {activeTab === "squads" && <ParticipatingSquadsTab isEdit={isEdit} />}
                     </form>
                 </FormProvider>
