@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PersonCard } from './PersonCard';
 import type { UserProfile } from '../../types/profile';
@@ -29,6 +29,7 @@ describe('Componente PersonCard', () => {
             <MemoryRouter>
                 <PersonCard
                     id={mockProfile.id}
+                    isActive
                     name={mockProfile.name!}
                     email={mockProfile.email}
                     area={mockProfile.area}
@@ -51,6 +52,7 @@ describe('Componente PersonCard', () => {
             <MemoryRouter>
                 <PersonCard
                     id={mockProfile.id}
+                    isActive={false}
                     name={mockProfile.name!}
                     allocationStatus="Em Transição (saindo de projeto)"
                     registrationStatus="AWAITING_APPROVAL"
@@ -67,6 +69,7 @@ describe('Componente PersonCard', () => {
             <MemoryRouter>
                 <PersonCard
                     id={mockProfile.id}
+                    isActive
                     name={mockProfile.name!}
                     resourceStatus="AVAILABLE"
                 />
@@ -81,6 +84,7 @@ describe('Componente PersonCard', () => {
             <MemoryRouter>
                 <PersonCard
                     id={mockProfile.id}
+                    isActive={false}
                     name={mockProfile.name!}
                     skills={mockProfile.skills}
                 />
@@ -93,5 +97,37 @@ describe('Componente PersonCard', () => {
         expect(screen.getByText('Vitest')).toBeInTheDocument();
         expect(screen.queryByText('Node.js')).not.toBeInTheDocument();
         expect(screen.getByText('+1')).toBeInTheDocument();
+    });
+
+    it('deve exibir e chamar a ação de inativação apenas para perfil ativo', () => {
+        const onDeactivate = vi.fn();
+        render(
+            <MemoryRouter>
+                <PersonCard
+                    id={mockProfile.id}
+                    name={mockProfile.name!}
+                    isActive
+                    onDeactivate={onDeactivate}
+                />
+            </MemoryRouter>
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Inativar Nuno Silva' }));
+        expect(onDeactivate).toHaveBeenCalledOnce();
+    });
+
+    it('não deve exibir a ação de inativação para perfil inativo', () => {
+        render(
+            <MemoryRouter>
+                <PersonCard
+                    id={mockProfile.id}
+                    name={mockProfile.name!}
+                    isActive={false}
+                    onDeactivate={vi.fn()}
+                />
+            </MemoryRouter>
+        );
+
+        expect(screen.queryByRole('button', { name: 'Inativar Nuno Silva' })).not.toBeInTheDocument();
     });
 });

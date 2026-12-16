@@ -13,6 +13,7 @@ vi.mock("@/features/profiles", async () => {
         ...actual,
         profilesApi: {
             getAtivos: vi.fn(),
+            getInativos: vi.fn(),
         },
     };
 });
@@ -76,6 +77,15 @@ describe("Hook useRecursosList", () => {
             projectEntryDate: "2025-06-15",
         },
     ];
+    const mockInactiveProfiles = [
+        {
+            id: "4",
+            name: "Ana Inativa",
+            email: "ana.inativa@vilt-group.com",
+            status: "INACTIVE",
+            resourceStatus: "AVAILABLE",
+        },
+    ];
 
     beforeEach(() => {
         vi.clearAllMocks();
@@ -83,6 +93,11 @@ describe("Hook useRecursosList", () => {
             content: mockProfiles,
             totalPages: 1,
             totalElements: 3,
+        } as never);
+        vi.mocked(profilesApi.getInativos).mockResolvedValue({
+            content: mockInactiveProfiles,
+            totalPages: 1,
+            totalElements: 1,
         } as never);
         vi.mocked(projectsApi.getActive).mockResolvedValue({
             content: [
@@ -116,6 +131,18 @@ describe("Hook useRecursosList", () => {
             ]);
         });
         expect(profilesApi.getAtivos).toHaveBeenCalledWith(0, 1000, undefined);
+    });
+
+    it("deve carregar os perfis inativos quando a visualização for selecionada", async () => {
+        const { result } = renderHook(() => useRecursosList(), { wrapper: wrapperFactory() });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+        act(() => result.current.setViewActive(false));
+
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+        expect(profilesApi.getInativos).toHaveBeenCalledWith(0, 1000, undefined);
+        expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Inativa"]);
+        expect(result.current.totalElements).toBe(1);
     });
 
     it("deve aplicar filtro por nome somente após applyFilters", async () => {

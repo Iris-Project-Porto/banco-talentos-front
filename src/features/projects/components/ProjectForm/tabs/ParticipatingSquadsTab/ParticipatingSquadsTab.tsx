@@ -1,7 +1,8 @@
 import { Button, ConfirmModal, Pagination } from "@/components/ui";
 import { ProjectEditFormInput } from "@/features/projects/validations/validations";
+import { SquadCreateModal } from "@/features/squads/components/SquadCreateModal/SquadCreateModal";
 import { Squad } from "@/features/squads/types/types";
-import { SearchIcon, UsersRoundIcon } from "lucide-react";
+import { PlusIcon, SearchIcon, UsersRoundIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { paginateLocally } from "@/features/projects/utils/projectsList";
@@ -14,11 +15,12 @@ interface Props {
 }
 
 type ModalState =
+  | { type: "add" }
   | { type: "select" }
   | { type: "remove"; squad: Squad };
 
 export function ParticipatingSquadsTab({ isEdit: _isEdit, isInactive }: Props) {
-  const { setValue } = useFormContext<ProjectEditFormInput>();
+  const { getValues, setValue } = useFormContext<ProjectEditFormInput>();
   const selectedSquads =
     useWatch<ProjectEditFormInput, "squads">({ name: "squads" }) ?? [];
   const [modal, setModal] = useState<ModalState | null>(null);
@@ -41,6 +43,15 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit, isInactive }: Props) {
   function setPageSize(size: number) {
     setPage(0);
     setPageSizeState(size);
+  }
+
+  function addCreatedSquad(createdSquad: Squad) {
+    const currentSquads = getValues("squads") ?? [];
+    if (!currentSquads.some((squad) => squad.id === createdSquad.id)) {
+      setValue("squads", [...currentSquads, createdSquad], { shouldDirty: true });
+      setPage(Math.floor(currentSquads.length / pageSize));
+    }
+    closeModal();
   }
 
   function confirmRemoveSquad() {
@@ -71,6 +82,18 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit, isInactive }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              className="border-pink text-pink hover:bg-pink/5"
+              onClick={() => setModal({ type: "add" })}
+            >
+              <span className="flex items-center gap-2">
+                <PlusIcon className="w-4 h-4" aria-hidden="true" />
+                Adicionar Squad
+              </span>
+            </Button>
             <Button
               type="button"
               variant="secondary"
@@ -111,6 +134,9 @@ export function ParticipatingSquadsTab({ isEdit: _isEdit, isInactive }: Props) {
           />
         </div>
       </div>
+      {modal?.type === "add" && (
+        <SquadCreateModal onCreated={addCreatedSquad} onClose={closeModal} />
+      )}
       {modal?.type === "select" && (
         <SelectSquadsModal
           initialSelected={selectedSquads}

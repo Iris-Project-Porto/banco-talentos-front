@@ -53,32 +53,32 @@ export function ProjectDataSection({ form, updateField, errors = {} }: Props) {
         <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <Input
-                    label="Área Contratante *"
+                    label="Área Contratante"
                     value={form.contractingArea}
                     error={errors.contractingArea}
                     onChange={(e) => updateField("contractingArea", e.target.value)}
                 />
                 <Input
-                    label="Centro de Custo *"
+                    label="Centro de Custo"
                     value={form.costCenter}
                     error={errors.costCenter}
                     onChange={(e) => updateField("costCenter", e.target.value)}
                 />
                 <Input
-                    label="Data Entrada *"
+                    label="Data Entrada"
                     type="date"
                     value={form.projectEntryDate}
                     error={errors.projectEntryDate}
                     onChange={(e) => updateField("projectEntryDate", e.target.value)}
                 />
                 <YesNoRadio
-                    label="Recurso Billable? *"
+                    label="Recurso Billable?"
                     value={form.billable}
                     error={errors.billable}
                     onChange={(v) => updateField("billable", v)}
                 />
                 <YesNoRadio
-                    label="Onboarding Porto? *"
+                    label="Onboarding Porto?"
                     value={form.portoOnboarding}
                     error={errors.portoOnboarding}
                     onChange={(v) => updateField("portoOnboarding", v)}
