@@ -116,8 +116,6 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
             </header>
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card flex flex-col">
-                <SquadFormTabs active={activeTab} onChange={setActiveTab} />
-
                 <FormProvider {...methods}>
                     <form
                         noValidate
@@ -127,10 +125,24 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
                         }}
                         className="flex-1 flex flex-col"
                     >
-                        <div className={activeTab === "general" ? "block" : "hidden"}>
-                            <GeneralDataTab isEdit={isEdit} onNext={() => setActiveTab("resources")} />
+                        <div>
+                            <GeneralDataTab isEdit={isEdit}/>
                         </div>
-                        <div className={activeTab === "resources" ? "block" : "hidden"}>
+                    </form>
+                </FormProvider>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card flex flex-col">
+                <FormProvider {...methods}>
+                    <form
+                        noValidate
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleSubmit(onSubmit, onInvalid)(e);
+                        }}
+                        className="flex-1 flex flex-col"
+                    >
+                        <div>
                             <SquadResourcesTab onBack={() => setActiveTab("general")} />
                         </div>
                     </form>
