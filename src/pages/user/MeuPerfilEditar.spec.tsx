@@ -36,7 +36,7 @@ describe("Obrigatórios de Meu Perfil", () => {
         const user = userEvent.setup();
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
         client.setQueryData(["profiles-catalog", ""], {
-            content: [{ id: "profile-1", name: "Recurso", status: "ACTIVE", resourceStatus: "PENDING_REGISTRATION" }],
+            content: [{ id: "profile-1", name: "Recurso", status: "INACTIVE", resourceStatus: "PENDING_REGISTRATION" }],
             totalPages: 1,
             totalElements: 1,
         });
@@ -77,16 +77,18 @@ describe("Obrigatórios de Meu Perfil", () => {
         })));
         expect(await screen.findByRole("heading", { name: "Meu perfil salvo" })).toBeVisible();
         await waitFor(() => {
-            const cached = client.getQueryData<{ content: Array<{ resourceStatus?: string }> }>(["profiles-catalog", ""]);
+            const cached = client.getQueryData<{ content: Array<{ status?: string; resourceStatus?: string }> }>(["profiles-catalog", ""]);
+            expect(cached?.content[0]?.status).toBe("ACTIVE");
             expect(cached?.content[0]?.resourceStatus).toBe("AVAILABLE");
         });
     });
 
-    it("deve atualizar via PATCH quando já existe perfil sem área", async () => {
+    it("deve atualizar via PATCH quando já existe perfil sem área e ativar o recurso pendente", async () => {
         authState.hasProfile = true;
         vi.mocked(profilesApi.getMyProfile).mockResolvedValue({
             id: "profile-1",
-            status: "PENDING",
+            status: "INACTIVE",
+            resourceStatus: "PENDING_REGISTRATION",
             area: "",
         });
         vi.mocked(profilesApi.updateMyProfile).mockResolvedValue({
@@ -97,6 +99,11 @@ describe("Obrigatórios de Meu Perfil", () => {
 
         const user = userEvent.setup();
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        client.setQueryData(["profiles-catalog", ""], {
+            content: [{ id: "profile-1", name: "Recurso", status: "INACTIVE", resourceStatus: "PENDING_REGISTRATION" }],
+            totalPages: 1,
+            totalElements: 1,
+        });
         render(
             <QueryClientProvider client={client}>
                 <MemoryRouter initialEntries={["/meu-perfil/editar"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -123,6 +130,11 @@ describe("Obrigatórios de Meu Perfil", () => {
             skills: [{ name: "React", type: "HARD", proficiencyLevel: 5 }],
         })));
         expect(profilesApi.submitProfile).not.toHaveBeenCalled();
+        await waitFor(() => {
+            const cached = client.getQueryData<{ content: Array<{ status?: string; resourceStatus?: string }> }>(["profiles-catalog", ""]);
+            expect(cached?.content[0]?.status).toBe("ACTIVE");
+            expect(cached?.content[0]?.resourceStatus).toBe("AVAILABLE");
+        });
     });
 
     it("deve truncar Sobre você no limite e atualizar o contador", () => {
