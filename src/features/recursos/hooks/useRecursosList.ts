@@ -7,6 +7,7 @@ import type { ProfileListFilters } from "../types/profileFilters";
 import { EMPTY_PROFILE_FILTERS } from "../types/profileFilters";
 import type { StatusRecurso } from "../types/recurso";
 import { RECURSOS_PAGE_SIZE, STATUS_RECURSO_FILTER_OPTIONS } from "../utils/profileFilterOptions";
+import { skillsApi } from "@/features/skills";
 
 export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
     return profile.resourceStatus === "AVAILABLE" ||
@@ -58,6 +59,11 @@ function matchesProfileFilters(profile: UserProfile, filters: ProfileListFilters
         }
     }
 
+    if (filters.skillName) {
+        const skillIds = profile.skills?.map((skill) => skill.name) ?? [];
+        if (!skillIds.includes(filters.skillName)) return false;
+    }
+
     return true;
 }
 
@@ -71,7 +77,8 @@ export function hasProfileFilters(filters: ProfileListFilters): boolean {
         filters.billable ||
         filters.portoOnboarding ||
         filters.projectEntryDateFrom ||
-        filters.projectEntryDateTo,
+        filters.projectEntryDateTo ||
+        filters.skillName
     );
 }
 
@@ -93,11 +100,15 @@ export function useRecursosList() {
         setFilters((prev) => ({ ...prev, statusRecurso: statusParam }));
         setApplied((prev) => ({ ...prev, statusRecurso: statusParam }));
         setPage(0);
+        if(skillParam) {
+            setFilters((prev) => ({ ...prev, skillName: skillParam }));
+            setApplied((prev) => ({ ...prev, skillName: skillParam }));
+        }
     }, [statusParam]);
 
     const activeProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "active", skillParam],
-        queryFn: () => profilesApi.getAtivos(0, 1000, skillParam || undefined),
+        queryKey: ["profiles-catalog", "active"],
+        queryFn: () => profilesApi.getAtivos(0, 1000),
         enabled: viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
@@ -105,8 +116,8 @@ export function useRecursosList() {
     });
 
     const inactiveProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "inactive", skillParam],
-        queryFn: () => profilesApi.getInativos(0, 1000, skillParam || undefined),
+        queryKey: ["profiles-catalog", "inactive"],
+        queryFn: () => profilesApi.getInativos(0, 1000),
         enabled: !viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
@@ -119,6 +130,11 @@ export function useRecursosList() {
         queryFn: () => projectsApi.getActive({ page: 0, size: 200 }),
         staleTime: 0,
         refetchOnMount: "always",
+    });
+
+    const skillsQuery = useQuery({
+        queryKey: ["skills", "active", "assessment"],
+        queryFn: () => skillsApi.getActiveSkills(0, 500),
     });
 
     const activeProfiles = useMemo<UserProfile[]>(
@@ -155,6 +171,20 @@ export function useRecursosList() {
         [projectsQuery.data?.content],
     );
 
+    const skills = useMemo(
+        () =>
+            (skillsQuery.data?.content ?? []).map((skill) => ({
+                id: skill.id,
+                name: skill.name,
+            })),
+        [skillsQuery.data?.content],
+    );
+
+    const sortedSkills = useMemo(() => {
+        const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+        return [...skills].sort((a, b) => collator.compare(a.name, b.name));
+    }, [skills]);
+
     const filteredProfiles = useMemo(() => {
         if (!hasProfileFilters(applied)) return currentProfiles;
         return currentProfiles.filter((profile) => matchesProfileFilters(profile, applied));
@@ -186,6 +216,13 @@ export function useRecursosList() {
 
     function setFilter(key: keyof ProfileListFilters, value: string) {
         setFilters((prev) => ({ ...prev, [key]: value }));
+        if (key === "skillName") {
+            const params = new URLSearchParams(searchParams);
+            if (value) {
+                params.delete("skill");
+            }
+            setSearchParams(params, { replace: true });
+        }
     }
 
     function applyFilters() {
@@ -234,5 +271,6 @@ export function useRecursosList() {
         skillParam,
         clearSkillFilter,
         projects,
+        skills: sortedSkills,
     };
 }

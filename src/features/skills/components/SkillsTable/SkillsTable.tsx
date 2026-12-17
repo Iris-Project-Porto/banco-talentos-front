@@ -3,6 +3,7 @@ import { Avatar } from "@/components/ui/Avatar/Avatar";
 import { Table } from "@/components/ui/Table/Table";
 import { SkillCategoryBadge } from "../SkillCategoryBadge/SkillCategoryBadge";
 import type { Skill } from "../../types/types";
+import { useState } from "react";
 
 interface Props {
     data: Skill[];
@@ -24,30 +25,39 @@ function shouldShowMoreResources(skill: Skill) {
     return total > MAX_VISIBLE_AVATARS || avatarCount > MAX_VISIBLE_AVATARS;
 }
 
+function handleClickOpenResourcesWithSkillFilter(skillName: string) {
+    const url = new URL(window.location.href);
+    url.pathname = "/admin/talentos";
+    url.searchParams.set("skill", skillName);
+    window.location.href = url.toString();
+}
+
 function ResourcesCell({ skill }: { skill: Skill }) {
     const avatars = skill.avatars ?? [];
     const total = getResourcesTotal(skill);
     const showMore = shouldShowMoreResources(skill);
     const visibleAvatars = avatars.slice(0, MAX_VISIBLE_AVATARS);
+    const [isHovered, setIsHovered] = useState(false);
 
     return (
-        <div className="flex items-center gap-2.5">
-            <span className="font-semibold text-slate-900 tabular-nums shrink-0">{total}</span>
+        <div className="flex items-center gap-2.5 hover:cursor-pointer" onClick={()=> handleClickOpenResourcesWithSkillFilter(skill.name)} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
+            <span className={`font-semibold text-slate-900 tabular-nums shrink-0 ${isHovered ? 'text-decoration: underline' : ''}`}>{total}</span>
 
             {(visibleAvatars.length > 0 || showMore) && (
-                <div className="flex items-center -space-x-2">
+                <div className="flex items-center -space-x-2 hover:*:cursor-pointer border-radius-full -">
                     {visibleAvatars.map((avatar, index) => (
                         <Avatar
                             key={`${skill.id}-avatar-${index}`}
                             name={avatar.type === "INITIALS" && avatar.value ? avatar.value : `${skill.name} ${index + 1}`}
                             photoUrl={avatar.type === "PHOTO" ? avatar.value : undefined}
                             size={28}
+                            shouldGlow={isHovered}
                         />
                     ))}
 
                     {showMore && (
                         <div
-                            className="size-7 rounded-full flex items-center justify-center shrink-0 bg-slate-100 border-2 border-white text-slate-500 text-sm font-semibold leading-none"
+                            className={`size-7 rounded-full flex items-center justify-center shrink-0 bg-slate-100 border-2 border-white text-slate-500 text-sm font-semibold leading-none transition-[box-shadow] duration-300 ease-in-out ${isHovered ? "shadow-[0_0_20px_rgba(255,192,203,1)]" : "shadow-none"}`}
                             aria-label="Mais recursos"
                         >
                             +

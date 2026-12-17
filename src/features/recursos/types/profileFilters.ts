@@ -8,6 +8,7 @@ export interface ProfileListFilters {
     portoOnboarding: string;
     projectEntryDateFrom: string;
     projectEntryDateTo: string;
+    skillName: string;
 }
 
 export const EMPTY_PROFILE_FILTERS: ProfileListFilters = {
@@ -20,4 +21,5 @@ export const EMPTY_PROFILE_FILTERS: ProfileListFilters = {
     portoOnboarding: "",
     projectEntryDateFrom: "",
     projectEntryDateTo: "",
+    skillName: "",
 };
