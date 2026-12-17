@@ -57,8 +57,7 @@ function ResourcesCell({ skill }: { skill: Skill }) {
 
                     {showMore && (
                         <div
-                            className="size-7 rounded-full flex items-center justify-center shrink-0 bg-slate-100 border-2 border-white text-slate-500 text-sm font-semibold leading-none"
-                            style={{ boxShadow: isHovered ? "0 0 20px rgba(255, 192, 203, 1)" : "none", transition: "box-shadow 0.3s ease-in-out" }}
+                            className={`size-7 rounded-full flex items-center justify-center shrink-0 bg-slate-100 border-2 border-white text-slate-500 text-sm font-semibold leading-none transition-[box-shadow] duration-300 ease-in-out ${isHovered ? "shadow-[0_0_20px_rgba(255,192,203,1)]" : "shadow-none"}`}
                             aria-label="Mais recursos"
                         >
                             +

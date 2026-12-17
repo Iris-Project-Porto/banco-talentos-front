@@ -180,6 +180,11 @@ export function useRecursosList() {
         [skillsQuery.data?.content],
     );
 
+    const sortedSkills = useMemo(() => {
+        const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+        return [...skills].sort((a, b) => collator.compare(a.name, b.name));
+    }, [skills]);
+
     const filteredProfiles = useMemo(() => {
         if (!hasProfileFilters(applied)) return currentProfiles;
         return currentProfiles.filter((profile) => matchesProfileFilters(profile, applied));
@@ -266,6 +271,6 @@ export function useRecursosList() {
         skillParam,
         clearSkillFilter,
         projects,
-        skills,
+        skills: sortedSkills,
     };
 }
