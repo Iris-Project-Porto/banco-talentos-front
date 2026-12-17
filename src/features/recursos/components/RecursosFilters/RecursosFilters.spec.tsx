@@ -11,6 +11,10 @@ describe("Componente RecursosFilters", () => {
             { id: "p1", name: "Plataforma Digital" },
             { id: "p2", name: "Portal Cliente" },
         ],
+        skills: [
+            { id: "s1", name: "React" },
+            { id: "s2", name: "Node.js" },
+        ],
         onChange: vi.fn(),
         onApply: vi.fn(),
         onClear: vi.fn(),

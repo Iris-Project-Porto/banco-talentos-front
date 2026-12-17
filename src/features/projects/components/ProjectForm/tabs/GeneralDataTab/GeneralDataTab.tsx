@@ -12,9 +12,10 @@ const STATUS_OPTIONS = [
 
 interface Props {
     isEdit: boolean;
+    isInactive: boolean;
 }
 
-export function GeneralDataTab({ isEdit }: Props) {
+export function GeneralDataTab({ isEdit, isInactive }: Props) {
     const {
         register,
         formState: { errors },
@@ -29,6 +30,7 @@ export function GeneralDataTab({ isEdit }: Props) {
                 maxLength={255}
                 required
                 {...register("name")}
+                disabled={isInactive}
             />
 
             {isEdit && (
@@ -49,6 +51,7 @@ export function GeneralDataTab({ isEdit }: Props) {
                 maxLength={500}
                 required
                 {...register("description")}
+                disabled={isInactive}
             />
         </div>
     );
