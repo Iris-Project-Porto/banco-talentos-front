@@ -14,6 +14,7 @@ vi.mock("@/features/profiles", async () => {
         profilesApi: {
             getAtivos: vi.fn(),
             getInativos: vi.fn(),
+            getAllProfiles: vi.fn(),
         },
     };
 });
@@ -77,6 +78,7 @@ describe("Hook useRecursosList", () => {
             projectEntryDate: "2025-06-15",
         },
     ];
+
     const mockInactiveProfiles = [
         {
             id: "4",
@@ -143,6 +145,34 @@ describe("Hook useRecursosList", () => {
         expect(profilesApi.getInativos).toHaveBeenCalledWith(0, 1000, undefined);
         expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Ana Inativa"]);
         expect(result.current.totalElements).toBe(1);
+    });
+
+    it("deve buscar perfis novamente ao abrir a aba de cadastro pendente", async () => {
+        vi.mocked(profilesApi.getAllProfiles).mockResolvedValue({
+            content: [{
+                id: "pending-1",
+                name: "Recurso Pendente",
+                status: "INACTIVE",
+                resourceStatus: "PENDING_REGISTRATION",
+            }],
+            totalPages: 1,
+            totalElements: 1,
+        } as never);
+
+        const { result } = renderHook(() => useRecursosList(), { wrapper: wrapperFactory() });
+        await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+        act(() => result.current.setStatusTab("PENDING_REGISTRATION"));
+
+        await waitFor(() => {
+            expect(profilesApi.getAllProfiles).toHaveBeenCalledWith(
+                0,
+                1000,
+                undefined,
+                "PENDING_REGISTRATION",
+            );
+            expect(result.current.profiles.map((profile) => profile.name)).toEqual(["Recurso Pendente"]);
+        });
     });
 
     it("deve aplicar filtro por nome somente após applyFilters", async () => {
@@ -279,10 +309,15 @@ describe("deriveStatusRecurso", () => {
         expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", resourceStatus: "ALLOCATED" })).toBe("ALLOCATED");
     });
 
-    it("deve usar AVAILABLE quando resourceStatus estiver ausente", () => {
-        expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", registrationStatus: "NOT_REQUIRED" })).toBe("AVAILABLE");
-        expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", registrationStatus: "REQUESTED_VIA_TICKET" })).toBe("AVAILABLE");
-        expect(deriveStatusRecurso({ id: "3", status: "ACTIVE", registrationStatus: "RELEASED" })).toBe("AVAILABLE");
+    it("deve ignorar perfil sem resourceStatus", () => {
+        expect(deriveStatusRecurso({ id: "1", status: "ACTIVE", registrationStatus: "NOT_REQUIRED" })).toBeUndefined();
+        expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", registrationStatus: "REQUESTED_VIA_TICKET" })).toBeUndefined();
+        expect(deriveStatusRecurso({ id: "3", status: "ACTIVE", registrationStatus: "RELEASED" })).toBeUndefined();
+    });
+
+    it("deve identificar cadastro pendente", () => {
+        expect(deriveStatusRecurso({ id: "1", status: "INACTIVE", resourceStatus: "PENDING_REGISTRATION" })).toBe("PENDING_REGISTRATION");
+        expect(deriveStatusRecurso({ id: "2", status: "ACTIVE", resourceStatus: "PENDING_REGISTRATION" })).toBe("PENDING_REGISTRATION");
     });
 });
 
