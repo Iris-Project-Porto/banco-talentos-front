@@ -477,6 +477,7 @@ export function AllocationStep({
                             : "Confirmar Alocação do Recurso"
                     }
                     disabled={availableMatches.length === 0}
+                    iconPosition="right"
                     loading={saving}
                     onClick={handleConfirm}
                 />

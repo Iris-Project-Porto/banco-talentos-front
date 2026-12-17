@@ -93,6 +93,15 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                 {fields.map((field, index) => {
                     const skillType = watchedSkills[index]?.type || field.type;
                     const skillErr = errors.skills?.[index];
+                    const currentSkillName = watchedSkills[index]?.name || field.name;
+                    const rowSkillOptions = skillOptions.map((option) => ({
+                        ...option,
+                        disabled: option.value !== ""
+                            && option.value !== currentSkillName
+                            && watchedSkills.some((skill, skillIndex) =>
+                                skillIndex !== index && skill.name === option.value
+                            ),
+                    }));
 
                     return (
                         <div key={field.id} className="grid grid-cols-12 gap-x-3 px-1 items-start pb-4 border-b border-slate-100 last:border-0 last:pb-0">
@@ -103,7 +112,7 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                 control={control}
                                 render={({ field }) => (
                                     <Select
-                                        options={skillOptions}
+                                        options={rowSkillOptions}
                                         aria-label={`Skill ${index + 1}`}
                                         aria-required="true"
                                         error={skillErr?.name?.message}

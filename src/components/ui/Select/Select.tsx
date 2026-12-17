@@ -1,7 +1,7 @@
 import { SelectHTMLAttributes, forwardRef, useId } from "react";
 import { twMerge } from "tailwind-merge";
 
-interface Option { value: string; label: string }
+interface Option { value: string; label: string; disabled?: boolean }
 
 interface Props extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -37,7 +37,7 @@ export const Select = forwardRef<HTMLSelectElement, Props>(
           )}
         >
           {options.map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>
           ))}
         </select>
         {error && <p id={errorId} className="text-xs text-red-500">{error}</p>}

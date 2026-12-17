@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +11,6 @@ import {
     type SquadFormInput,
 } from "../../validations/validations";
 import { GeneralDataTab } from "./tabs/GeneralDataTab/GeneralDataTab";
-import { SquadFormTabs, type SquadFormTab } from "./SquadFormTabs";
 import { SquadResourcesTab } from "./tabs/SquadResourcesTab/SquadResourcesTab";
 
 interface Props {
@@ -24,7 +23,6 @@ interface Props {
 
 export function SquadForm({ initial, existingSquads = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
-    const [activeTab, setActiveTab] = useState<SquadFormTab>("general");
     const formRef = useRef<HTMLDivElement>(null);
 
     const schema = useMemo(
@@ -60,7 +58,6 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
     const { handleSubmit } = methods;
 
     function onInvalid() {
-        setActiveTab("general");
         showFormValidationErrors(formRef.current);
     }
 
@@ -116,8 +113,6 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
             </header>
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card flex flex-col">
-                <SquadFormTabs active={activeTab} onChange={setActiveTab} />
-
                 <FormProvider {...methods}>
                     <form
                         noValidate
@@ -127,11 +122,25 @@ export function SquadForm({ initial, existingSquads = [], saving, onSave, onCanc
                         }}
                         className="flex-1 flex flex-col"
                     >
-                        <div className={activeTab === "general" ? "block" : "hidden"}>
-                            <GeneralDataTab isEdit={isEdit} onNext={() => setActiveTab("resources")} />
+                        <div>
+                            <GeneralDataTab isEdit={isEdit}/>
                         </div>
-                        <div className={activeTab === "resources" ? "block" : "hidden"}>
-                            <SquadResourcesTab onBack={() => setActiveTab("general")} />
+                    </form>
+                </FormProvider>
+            </div>
+
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card flex flex-col">
+                <FormProvider {...methods}>
+                    <form
+                        noValidate
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handleSubmit(onSubmit, onInvalid)(e);
+                        }}
+                        className="flex-1 flex flex-col"
+                    >
+                        <div>
+                            <SquadResourcesTab />
                         </div>
                     </form>
                 </FormProvider>
