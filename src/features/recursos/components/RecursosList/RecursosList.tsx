@@ -75,25 +75,12 @@ export function RecursosList() {
             <RecursosFilters
                 filters={filters}
                 skills={skills}
+                skillParam={skillParam}
                 projects={projects}
                 onChange={setFilter}
                 onApply={applyFilters}
                 onClear={clearFilters}
             />
-
-            {skillParam && (
-                <div className="flex w-fit items-center gap-2 rounded-md border border-pink/20 bg-pink/10 px-3 py-1.5 text-pink">
-                    <span className="text-sm font-semibold">Skill: {skillParam}</span>
-                    <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="transition-colors hover:text-pink-dark"
-                        title="Remover filtro"
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
 
             {isLoading ? (
                 <p className="text-sm text-slate-400">Carregando...</p>

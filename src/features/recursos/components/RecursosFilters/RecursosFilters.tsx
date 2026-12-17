@@ -11,6 +11,7 @@ import {
 interface Props {
     filters: ProfileListFilters;
     skills: { id: string; name: string }[];
+    skillParam?: string;
     projects: { id: string; name: string }[];
     onChange: (key: keyof ProfileListFilters, value: string) => void;
     onApply: () => void;
@@ -44,7 +45,7 @@ function SearchField({
     );
 }
 
-export function RecursosFilters({ filters, skills = [], projects = [], onChange, onApply, onClear }: Props) {
+export function RecursosFilters({ filters, skills = [], skillParam = "", projects = [], onChange, onApply, onClear }: Props) {
     const SKILLS_OPTIONS = [
         { value: "", label: "Selecione" },
         ...skills.map((skill) => ({ value: skill.name, label: skill.name })),
@@ -100,7 +101,7 @@ export function RecursosFilters({ filters, skills = [], projects = [], onChange,
                     <label className={FILTER_LABEL_CLS}>Skills</label>
                     <Select
                         options={SKILLS_OPTIONS}
-                        value={filters.skillName}
+                        value={skillParam !== "" ? skillParam : filters.skillName}
                         onChange={(e) => onChange("skillName", e.target.value)}
                     />
                 </div>

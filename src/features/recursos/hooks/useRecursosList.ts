@@ -100,11 +100,15 @@ export function useRecursosList() {
         setFilters((prev) => ({ ...prev, statusRecurso: statusParam }));
         setApplied((prev) => ({ ...prev, statusRecurso: statusParam }));
         setPage(0);
+        if(skillParam) {
+            setFilters((prev) => ({ ...prev, skillName: skillParam }));
+            setApplied((prev) => ({ ...prev, skillName: skillParam }));
+        }
     }, [statusParam]);
 
     const activeProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "active", skillParam],
-        queryFn: () => profilesApi.getAtivos(0, 1000, skillParam || undefined),
+        queryKey: ["profiles-catalog", "active"],
+        queryFn: () => profilesApi.getAtivos(0, 1000),
         enabled: viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
@@ -112,8 +116,8 @@ export function useRecursosList() {
     });
 
     const inactiveProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "inactive", skillParam],
-        queryFn: () => profilesApi.getInativos(0, 1000, skillParam || undefined),
+        queryKey: ["profiles-catalog", "inactive"],
+        queryFn: () => profilesApi.getInativos(0, 1000),
         enabled: !viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
@@ -207,6 +211,13 @@ export function useRecursosList() {
 
     function setFilter(key: keyof ProfileListFilters, value: string) {
         setFilters((prev) => ({ ...prev, [key]: value }));
+        if (key === "skillName") {
+            const params = new URLSearchParams(searchParams);
+            if (value) {
+                params.delete("skill");
+            }
+            setSearchParams(params, { replace: true });
+        }
     }
 
     function applyFilters() {
