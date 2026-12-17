@@ -59,11 +59,6 @@ function ResourcesCell({ skill }: { skill: Skill }) {
     );
 }
 
-function formatAverageProficiency(value?: number) {
-    const proficiency = value ?? 0;
-    return `${proficiency.toFixed(1)}%`;
-}
-
 export function SkillsTable({ data, deletingSkillId, onEdit, onDelete }: Props) {
     const sortedData = [...data].sort((a, b) => {
         const aCreatedAt = a.createdAt;
@@ -95,24 +90,6 @@ export function SkillsTable({ data, deletingSkillId, onEdit, onDelete }: Props) 
         {
             header: "Qtd. Recursos",
             render: (skill: Skill) => <ResourcesCell skill={skill} />,
-        },
-        {
-            header: "Nível Médio",
-            render: (skill: Skill) => {
-                const proficiency = skill.averageProficiency ?? 0;
-
-                return (
-                    <div className="flex flex-col gap-1.5 max-w-[180px]">
-                        <span>{formatAverageProficiency(skill.averageProficiency)}</span>
-                        <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-                            <div
-                                className="h-full rounded-full bg-pink transition-[width] duration-500"
-                                style={{ width: `${Math.min(proficiency, 100)}%` }}
-                            />
-                        </div>
-                    </div>
-                );
-            },
         },
         {
             header: "Ações",
