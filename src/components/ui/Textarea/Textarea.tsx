@@ -64,7 +64,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, Props>(
           aria-describedby={[props["aria-describedby"], error ? errorId : undefined].filter(Boolean).join(" ") || undefined}
           ref={setTextareaRef}
           className={twMerge(
-            "w-full rounded-lg border bg-white px-3 py-2 font-sans text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-pink focus:shadow-focus-pink",
+            "w-full rounded-lg border bg-white px-3 py-2 font-sans text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-pink focus:shadow-focus-pink disabled:opacity-50",
             className,
             error ? "border-red-400" : "border-slate-300",
           )}
