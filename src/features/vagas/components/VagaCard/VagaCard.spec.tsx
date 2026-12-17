@@ -43,6 +43,12 @@ describe('VagaCard Component', () => {
         expect(screen.getByText('01/05/2024')).toBeInTheDocument();
     });
 
+    it('deve exibir um traço quando semanas de alocação não forem informadas', () => {
+        const vagaSemEstimativa = { ...mockVaga, estimatedAllocationWeeks: undefined };
+        render(<VagaCard vaga={vagaSemEstimativa} onEdit={vi.fn()} onCancel={vi.fn()} />);
+        expect(screen.getByText('Alocação: —')).toBeInTheDocument();
+    });
+
     it('deve chamar onEdit ao clicar no botão de editar', () => {
         const handleEdit = vi.fn();
         render(<VagaCard vaga={mockVaga} onEdit={handleEdit} onCancel={vi.fn()} />);
