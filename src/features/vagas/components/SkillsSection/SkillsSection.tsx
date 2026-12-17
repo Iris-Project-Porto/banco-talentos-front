@@ -6,6 +6,7 @@ import { SkillFormModal, type SkillPayload } from "@/features/skills";
 import { type VagaFormData } from "@/features/vagas/validations/validations";
 import { ErrorMsg } from "../FormHelpers/FormHelpers";
 import { useSkillsCatalog } from "./hooks/useSkillsCatalog/useSkillsCatalog";
+import { VAGA_FIELD_LIMITS } from "../../validations/validations";
 
 const SKILL_TYPE_OPTIONS = [
     { value: "MANDATORY", label: "Obrigatória" },
@@ -191,7 +192,8 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                             type="text"
                                             placeholder="Descrição"
                                             error={skillErr?.description?.message}
-                                            maxLength={255}
+                                            maxLength={VAGA_FIELD_LIMITS.skillDescription}
+                                            showCounter={false}
                                             {...field}
                                         />
                                     )}
