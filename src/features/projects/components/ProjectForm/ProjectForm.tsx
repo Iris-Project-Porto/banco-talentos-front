@@ -26,7 +26,6 @@ interface Props {
 export function ProjectForm({ initial, existingProjects = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
     const isInactive = initial.active === false;
-    const [activeTab, setActiveTab] = useState<ProjectFormTab>("general");
     const formRef = useRef<HTMLDivElement>(null);
 
     const schema = useMemo(
