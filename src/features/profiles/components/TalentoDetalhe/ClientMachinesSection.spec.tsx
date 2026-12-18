@@ -11,7 +11,7 @@ describe("Validação da máquina", () => {
     it("deve exigir observação apenas para máquina inativa e permitir corrigir antes de salvar", async () => {
         const onSave = vi.fn();
         const user = userEvent.setup();
-        render(<ClientMachinesSection equipments={[]} onSaveEquipment={onSave} hasClientMachine onHasClientMachineChange={vi.fn()} />);
+        render(<ClientMachinesSection equipments={[]} onSaveEquipment={onSave} onDeleteEquipment={vi.fn()} hasClientMachine onHasClientMachineChange={vi.fn()} />);
         await user.click(screen.getByRole("button", { name: /Adicionar Máquina/i }));
         await user.selectOptions(screen.getByLabelText("Status da Máquina *"), "INACTIVE");
         const save = screen.getByRole("button", { name: "Salvar Máquina" });

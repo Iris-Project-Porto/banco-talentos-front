@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Ban } from "lucide-react";
+import { Ban, Trash2 } from "lucide-react";
 import { Avatar, Badge, Tag } from "@/components/ui";
 import { NIVEL_LABELS, RESOURCE_STATUS_LABELS } from "../../profile";
 import type { ProfileSkill } from "../../types/profile";
@@ -19,6 +19,7 @@ interface Props {
   href?: string;
   registrationStatus?: string;
   onDeactivate?: () => void;
+  onDelete?: () => void;
 }
 
 const NIVEL_BADGE: Record<string, "senior" | "pleno" | "junior"> = {
@@ -75,6 +76,7 @@ export function PersonCard({
   registrationStatus,
   isActive,
   onDeactivate,
+  onDelete,
 }: Props) {
   const badgeVariant = nivel ? NIVEL_BADGE[nivel] : undefined;
 
@@ -92,6 +94,8 @@ export function PersonCard({
   const hardSkills = skills?.filter((ps) => ps.type !== "SOFT" && ps.skill?.type !== "SOFT") || [];
 
   const isPendingRegistration = resourceStatus === "PENDING_REGISTRATION";
+  const showDeactivate = Boolean(isActive && onDeactivate);
+  const actionsPadding = showDeactivate && onDelete ? "pr-16" : showDeactivate || onDelete ? "pr-8" : "";
   const cardClassName = `bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all ${
     isPendingRegistration
       ? "opacity-50 cursor-default"
@@ -100,7 +104,7 @@ export function PersonCard({
 
   const content = (
     <>
-      <div className={`flex items-start gap-3 ${isActive && onDeactivate ? "pr-8" : ""}`}>
+      <div className={`flex items-start gap-3 ${actionsPadding}`}>
         <Avatar name={name} photoUrl={photoUrl} size={44} />
         <div className="min-w-0 flex-1">
           <p className="font-bold text-base text-slate-900 truncate">{name}</p>
@@ -156,16 +160,31 @@ export function PersonCard({
           {content}
         </Link>
       )}
-      {isActive && onDeactivate && (
-        <button
-          type="button"
-          onClick={onDeactivate}
-          aria-label={`Inativar ${name}`}
-          title="Inativar perfil"
-          className="absolute right-3 top-4 z-10 text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
-        >
-          <Ban className="w-4 h-4" />
-        </button>
+      {(showDeactivate || onDelete) && (
+        <div className="absolute right-3 top-4 z-10 flex items-center gap-1">
+          {showDeactivate && (
+            <button
+              type="button"
+              onClick={onDeactivate}
+              aria-label={`Inativar ${name}`}
+              title="Inativar perfil"
+              className="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
+            >
+              <Ban className="w-4 h-4" />
+            </button>
+          )}
+          {onDelete && (
+            <button
+              type="button"
+              onClick={onDelete}
+              aria-label={`Excluir ${name}`}
+              title="Excluir"
+              className="text-slate-400 hover:text-red-600 hover:bg-red-50 p-1.5 rounded-md transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

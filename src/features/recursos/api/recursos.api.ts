@@ -22,6 +22,9 @@ export const recursosApi = {
   create: (data: ResourceCreatePayload) =>
     http.post("/v1/admin/resources", data).then((r) => r.data),
 
+  delete: (id: string): Promise<void> =>
+    http.delete(`/v1/admin/cleaning_delete/${id}`).then((r) => r.data),
+
   listar: (filtros: RecursoFilterParams, page = 0, size = 20): Promise<RecursoPage> =>
     http.get(`/v1/admin/resources?${buildParams({ ...filtros, page, size })}`).then((r) => r.data),
 

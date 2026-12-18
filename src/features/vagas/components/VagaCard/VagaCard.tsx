@@ -1,6 +1,6 @@
 import { Badge, Tag } from "@/components/ui";
 import { type JobPosting, type ExperienceLevel, type JobSkill } from "../../types/types";
-import { Pencil, Clock, Calendar, Ban } from "lucide-react";
+import { Pencil, Clock, Calendar, Ban, Trash2 } from "lucide-react";
 
 const SENIORIDADE_BADGE: Record<ExperienceLevel, "junior" | "pleno" | "senior" | "warning"> = {
     JUNIOR: "junior",
@@ -37,9 +37,10 @@ interface Props {
     vaga: JobPosting;
     onEdit: (v: JobPosting) => void;
     onCancel: (vaga: JobPosting) => void;
+    onDelete: (vaga: JobPosting) => void;
 }
 
-export function VagaCard({ vaga, onEdit, onCancel }: Props) {
+export function VagaCard({ vaga, onEdit, onCancel, onDelete }: Props) {
     const title = vaga.title || vaga.projectName || vaga.projectId;
     const squad = vaga.squadName || vaga.squadId;
     const normalizedStatus = vaga.status?.toUpperCase() || "OPEN";
@@ -76,6 +77,14 @@ export function VagaCard({ vaga, onEdit, onCancel }: Props) {
                             <Ban className="w-4 h-4" />
                         </button>
                     )}
+                    <button
+                        type="button"
+                        onClick={() => onDelete(vaga)}
+                        className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                        title="Excluir"
+                    >
+                        <Trash2 className="h-4 w-4" />
+                    </button>
                 </div>
             </div>
             <div className="flex flex-wrap gap-1.5 items-center mb-3">

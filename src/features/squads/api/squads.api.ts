@@ -20,6 +20,9 @@ export const squadsApi = {
     getActive: (params?: any) =>
         http.get<PageableResponse<Squad>>("/v1/admin/squads/active", { params }).then((r) => r.data),
 
+    delete: (id: string) =>
+    http.delete(`/v1/admin/squads/cleaning_delete/${id}`),
+    
     getInactive: (params?: any) =>
         http.get<PageableResponse<Squad>>("/v1/admin/squads/inactive", { params }).then((r) => r.data),
 };
