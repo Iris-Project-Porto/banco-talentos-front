@@ -1,7 +1,8 @@
-import { Eye } from "lucide-react";
+import { ExternalLink, Eye } from "lucide-react";
 import { Avatar, Badge, ProgressRing, Tag } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
 import { isResourceAllocated, type Match } from "../../types/types";
+import { useState } from "react";
 
 interface Props {
     data: Match[];
@@ -12,11 +13,12 @@ interface Props {
 }
 
 export function MatchTable({ data, selectedIds = [], onToggleSelect, onSelectAll, onView }: Props) {
+    const [doNotSelect, setDoNotSelect] = useState(false);
     const selection = onToggleSelect
         ? {
               selectedKeys: selectedIds,
               onToggleRow: (match: Match) => {
-                  if (isResourceAllocated(match.availability)) return;
+                  if (isResourceAllocated(match.availability) || doNotSelect) return;
                   onToggleSelect(match);
               },
               onToggleAll: (checked: boolean) => {
@@ -60,6 +62,10 @@ export function MatchTable({ data, selectedIds = [], onToggleSelect, onSelectAll
                                 {match.description}
                             </p>
                         )}
+                        <div onClick={() => {window.open(`/admin/talentos/${match.id}`, "_blank");}} onMouseEnter={() => setDoNotSelect(true)} onMouseLeave={() => setDoNotSelect(false)}>
+                            <span className={"text-blue-500 text-xs font-semibold hover:underline cursor-pointer"}>Ver Perfil Completo</span> 
+                            <ExternalLink className="h-4 w-4 ml-1 inline text-blue-500" />
+                        </div>
                     </div>
                 </div>
             ),
