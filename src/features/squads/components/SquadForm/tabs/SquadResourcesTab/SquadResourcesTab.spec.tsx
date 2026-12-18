@@ -120,6 +120,8 @@ describe("SquadResourcesTab", () => {
         expect(screen.getByText("Editar Recurso da Squad")).toBeInTheDocument();
 
         const inputCargo = screen.getByDisplayValue("Dev Fullstack");
+        expect(inputCargo).toHaveAttribute("maxLength", "100");
+        expect(screen.queryByText("0/100")).not.toBeInTheDocument();
         await user.clear(inputCargo);
         await user.type(inputCargo, "Tech Lead Senior");
 
@@ -128,6 +130,53 @@ describe("SquadResourcesTab", () => {
 
         expect(toast.success).not.toHaveBeenCalled();
         expect(await screen.findByText("Tech Lead Senior")).toBeInTheDocument();
+    });
+
+    it("deve bloquear o salvamento de um cargo legado acima de 100 caracteres", async () => {
+        const user = userEvent.setup();
+        const oldJobTitle = "J".repeat(101);
+        render(
+            <TestWrapper
+                defaultRecursos={[
+                    { id: "rec-1", name: "Carlos Developer", email: "carlos@vilt.com", jobTitle: oldJobTitle },
+                ]}
+            />,
+        );
+
+        await user.click(screen.getByTitle("Editar"));
+        expect(screen.getByRole("heading", { name: "Editar Recurso da Squad" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Salvar Alteração" }));
+
+        expect(screen.getByText("O cargo/função deve ter no máximo 100 caracteres")).toBeVisible();
+        expect(screen.getByRole("heading", { name: "Editar Recurso da Squad" })).toBeInTheDocument();
+        expect(screen.queryByText(oldJobTitle)).toBeInTheDocument();
+    });
+
+    it("deve limpar o erro e salvar depois que o cargo legado for corrigido", async () => {
+        const user = userEvent.setup();
+        const oldJobTitle = "J".repeat(101);
+        render(
+            <TestWrapper
+                defaultRecursos={[
+                    { id: "rec-1", name: "Carlos Developer", email: "carlos@vilt.com", jobTitle: oldJobTitle },
+                ]}
+            />,
+        );
+
+        await user.click(screen.getByTitle("Editar"));
+        await user.click(screen.getByRole("button", { name: "Salvar Alteração" }));
+        expect(screen.getByText("O cargo/função deve ter no máximo 100 caracteres")).toBeVisible();
+
+        const jobTitleInput = screen.getByLabelText("Cargo/Função");
+        await user.clear(jobTitleInput);
+        await user.type(jobTitleInput, "Tech Lead");
+
+        expect(screen.queryByText("O cargo/função deve ter no máximo 100 caracteres")).not.toBeInTheDocument();
+        await user.click(screen.getByRole("button", { name: "Salvar Alteração" }));
+
+        expect(screen.queryByRole("heading", { name: "Editar Recurso da Squad" })).not.toBeInTheDocument();
+        expect(await screen.findByText("Tech Lead")).toBeInTheDocument();
     });
 
     it("deve solicitar confirmação e remover o recurso (Cenário 4)", async () => {

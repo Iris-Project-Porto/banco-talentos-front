@@ -1,6 +1,6 @@
 import { useFormContext } from "react-hook-form";
 import { Button, Input, Select, Textarea } from "@/components/ui";
-import type { SquadFormData } from "../../../../validations/validations";
+import { SQUAD_FIELD_LIMITS, type SquadFormData } from "../../../../validations/validations";
 
 const STATUS_OPTIONS = [
     { value: "ACTIVE", label: "Ativo" },
@@ -26,6 +26,8 @@ export function GeneralDataTab({ isEdit, onNext }: Props) {
                     placeholder="Digite o nome da squad"
                     {...register("name")}
                     error={errors.name?.message}
+                    maxLength={SQUAD_FIELD_LIMITS.name}
+                    showCounter={false}
                 />
 
                 {isEdit && (
@@ -52,6 +54,8 @@ export function GeneralDataTab({ isEdit, onNext }: Props) {
                         placeholder="Nome do coordenador"
                         {...register("portoCoordinator")}
                         error={errors.portoCoordinator?.message}
+                        maxLength={SQUAD_FIELD_LIMITS.coordinator}
+                        showCounter={false}
                     />
 
                     <Input
@@ -59,6 +63,8 @@ export function GeneralDataTab({ isEdit, onNext }: Props) {
                         placeholder="Nome do gerente"
                         {...register("projectManager")}
                         error={errors.projectManager?.message}
+                        maxLength={SQUAD_FIELD_LIMITS.projectManager}
+                        showCounter={false}
                     />
                 </div>
 

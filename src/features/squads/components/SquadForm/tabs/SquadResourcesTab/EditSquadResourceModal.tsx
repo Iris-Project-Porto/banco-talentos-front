@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Input } from "@/components/ui";
 import type { Recurso } from "@/features/recursos/types/recurso";
+import { SQUAD_FIELD_LIMITS } from "../../../../validations/validations";
 
 interface Props {
     recurso: Recurso;
@@ -10,9 +11,17 @@ interface Props {
 
 export function EditSquadResourceModal({ recurso, onClose, onSave }: Props) {
     const [jobTitle, setJobTitle] = useState(recurso.jobTitle || "");
+    const [error, setError] = useState("");
 
     function handleSave(e?: React.SyntheticEvent) {
         e?.preventDefault?.();
+
+        const normalizedJobTitle = jobTitle.trim();
+        if (normalizedJobTitle.length > SQUAD_FIELD_LIMITS.jobTitle) {
+            setError(`Cargo/Função deve ter no máximo ${SQUAD_FIELD_LIMITS.jobTitle} caracteres`);
+            return;
+        }
+
         onSave(recurso, jobTitle.trim());
         onClose();
     }
@@ -58,7 +67,16 @@ export function EditSquadResourceModal({ recurso, onClose, onSave }: Props) {
                             label="Cargo/Função"
                             placeholder="Ex: Tech Lead, Desenvolvedor Frontend, Scrum Master"
                             value={jobTitle}
-                            onChange={(e) => setJobTitle(e.target.value)}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                setJobTitle(value);
+                                if (value.trim().length <= SQUAD_FIELD_LIMITS.jobTitle) {
+                                    setError("");
+                                }
+                            }}
+                            maxLength={SQUAD_FIELD_LIMITS.jobTitle}
+                            showCounter={false}
+                            error={error}
                         />
                     </div>
 
