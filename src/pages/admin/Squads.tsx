@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
-import { Search, Pencil } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { Search, Pencil, Trash2 } from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { PageHeader, Button, Badge, Input, Pagination, StatCard } from "@/components/ui";
+import toast from "react-hot-toast";
+import { PageHeader, Button, Badge, Input, Pagination, StatCard, ConfirmModal } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
 import { squadsApi, type Squad } from "@/features/squads";
 
 export default function Squads() {
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [search, setSearch] = useState("");
     const [statusType, setStatusType] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
     const [page, setPage] = useState(0);
     const [pageSize, setPageSizeState] = useState(9);
+    const [squadToDelete, setSquadToDelete] = useState<Squad | null>(null);
     const viewActive = statusType === "ACTIVE";
 
     useEffect(() => {
@@ -64,6 +67,21 @@ export default function Squads() {
         setSearch("");
         setStatusType("ACTIVE");
         setPage(0);
+    }
+    
+    const ExcluirSquad = useMutation({
+        mutationFn: (id: string) => squadsApi.delete(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["squads"] });
+            setSquadToDelete(null);
+            toast.success("Squad excluída com sucesso!");
+        },
+        onError: () => toast.error("Ocorreu um erro ao excluir a squad. Tente novamente."),
+    });
+
+    function confirmDeleteSquad() {
+        if (!squadToDelete || ExcluirSquad.isPending) return;
+        ExcluirSquad.mutate(squadToDelete.id);
     }
 
     return (
@@ -191,6 +209,14 @@ export default function Squads() {
                                         >
                                             <Pencil className="h-4 w-4" />
                                         </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setSquadToDelete(squad)}
+                                            className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                                            title="Excluir"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </button>
                                     </div>
                                 ),
                             },
@@ -210,6 +236,18 @@ export default function Squads() {
                         onPageSizeChange={setPageSize}
                     />
                 </div>
+            )}
+            {squadToDelete && (
+                <ConfirmModal
+                    title="Excluir squad?"
+                    message={`Deseja realmente excluir a squad "${squadToDelete.name}"?`}
+                    confirmLabel="Excluir"
+                    loading={ExcluirSquad.isPending}
+                    onConfirm={confirmDeleteSquad}
+                    onClose={() => {
+                        if (!ExcluirSquad.isPending) setSquadToDelete(null);
+                    }}
+                />
             )}
         </div>
     );

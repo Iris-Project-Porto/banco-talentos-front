@@ -160,7 +160,7 @@ describe("Componente RecursosList", () => {
         fireEvent.click(screen.getByRole("button", { name: "Inativar João Silva" }));
         expect(screen.getByText("Deseja realmente inativar João Silva?")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Inativar perfil" }));
+        fireEvent.click(screen.getByRole("button", { name: "Inativar" }));
 
         await waitFor(() => {
             expect(profilesApi.deactivateProfile).toHaveBeenCalledWith("1");

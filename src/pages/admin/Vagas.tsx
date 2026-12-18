@@ -12,6 +12,8 @@ export default function Vagas() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [vagaToCancel, setVagaToCancel] = useState<JobPosting | null>(null);
+  const [vagaToDelete, setVagaToDelete] = useState<JobPosting | null>(null);
+  const ExcluirVaga = useMutation({ mutationFn: vagasApi.delete})
 
   const {
     viewActive,
@@ -61,6 +63,21 @@ export default function Vagas() {
     }
   }
 
+  function excluirVaga(vaga: JobPosting) {
+    if (ExcluirVaga.isPending) return;
+    ExcluirVaga.mutate(vaga.id, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["vagas"] });
+        setVagaToDelete(null);
+        toast.success("Vaga excluída com sucesso!");
+      },
+      onError: (error) => {
+        console.error("Erro ao excluir vaga", error);
+        toast.error("Ocorreu um erro ao excluir a vaga. Tente novamente.");
+      },
+    });
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -107,7 +124,7 @@ export default function Vagas() {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {vagas.map((v: JobPosting) => (
-              <VagaCard key={v.id} vaga={v} onEdit={openEdit} onCancel={handleCancelJob} />
+              <VagaCard key={v.id} vaga={v} onEdit={openEdit} onCancel={handleCancelJob} onDelete={setVagaToDelete} />
             ))}
           </div>
           
@@ -131,6 +148,18 @@ export default function Vagas() {
           loading={cancelMutation.isPending}
           onConfirm={confirmCancelJob}
           onClose={() => setVagaToCancel(null)}
+        />
+      )}
+      {vagaToDelete && (
+        <ConfirmModal
+          title="Excluir vaga?"
+          message={`Deseja realmente excluir a vaga "${vagaToDelete.title || vagaToDelete.projectName || vagaToDelete.projectId}"?`}
+          confirmLabel="Excluir"
+          loading={ExcluirVaga.isPending}
+          onConfirm={() => excluirVaga(vagaToDelete)}
+          onClose={() => {
+            if (!ExcluirVaga.isPending) setVagaToDelete(null);
+          }}
         />
       )}
     </div>

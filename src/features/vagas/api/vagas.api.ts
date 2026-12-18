@@ -86,4 +86,7 @@ export const vagasApi = {
 
   deactivate: (id: string) =>
     http.patch(`/v1/admin/job-postings/${id}/deactivate`).then((r) => r.data),
+
+  delete: (id: string) =>
+  http.delete(`/v1/admin/job-postings/cleaning_delete/${id}`),
 };

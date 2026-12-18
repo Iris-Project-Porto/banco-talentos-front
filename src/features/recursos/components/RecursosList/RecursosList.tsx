@@ -6,10 +6,12 @@ import { getApiError } from "@/lib/axios";
 import { PersonCard, profilesApi, type UserProfile } from "@/features/profiles";
 import { useRecursosList, deriveStatusRecurso } from "../../hooks/useRecursosList";
 import { RecursosFilters } from "../RecursosFilters/RecursosFilters";
+import { recursosApi } from "../../api/recursos.api";
 
 export function RecursosList() {
     const queryClient = useQueryClient();
     const [profileToDeactivate, setProfileToDeactivate] = useState<UserProfile | null>(null);
+    const [profileToDelete, setProfileToDelete] = useState<UserProfile | null>(null);
     const {
         viewActive,
         setViewActive,
@@ -43,6 +45,28 @@ export function RecursosList() {
             toast.error(getApiError(error, "Não foi possível inativar o perfil."));
         },
     });
+
+    const deleteMutation = useMutation({
+        mutationFn: recursosApi.delete,
+        onSuccess: (_, id) => {
+            queryClient.removeQueries({ queryKey: ["talento", id] });
+            queryClient.removeQueries({ queryKey: ["profile-equipments", id] });
+            for (const key of ["profiles-catalog", "profiles-ativos", "dashboard-data", "squads"]) {
+                queryClient.invalidateQueries({ queryKey: [key] });
+            }
+            setProfileToDelete(null);
+            setPage(0);
+            toast.success("Recurso e conta de acesso excluídos com sucesso.");
+        },
+        onError: (error) => {
+            toast.error(getApiError(error, "Não foi possível excluir o recurso."));
+        },
+    });
+
+    function confirmDeletion() {
+        if (!profileToDelete || deleteMutation.isPending) return;
+        deleteMutation.mutate(profileToDelete.id);
+    }
 
     function confirmDeactivation() {
         if (profileToDeactivate) {
@@ -163,6 +187,7 @@ export function RecursosList() {
                                         createdAt={profile.createdAt}
                                         registrationStatus={profile.registrationStatus}
                                         onDeactivate={() => setProfileToDeactivate(profile)}
+                                        onDelete={() => setProfileToDelete(profile)}
                                     />
                                 ))}
                             </div>
@@ -178,6 +203,18 @@ export function RecursosList() {
                         </>
                     )}
                 </>
+            )}
+            {profileToDelete && (
+                <ConfirmModal
+                    title="Excluir recurso?"
+                    message={`Deseja realmente excluir ${profileToDelete.name ?? "este recurso"}? O perfil e a conta de acesso serão excluídos permanentemente.`}
+                    confirmLabel="Excluir"
+                    loading={deleteMutation.isPending}
+                    onConfirm={confirmDeletion}
+                    onClose={() => {
+                        if (!deleteMutation.isPending) setProfileToDelete(null);
+                    }}
+                />
             )}
             {profileToDeactivate && (
                 <ConfirmModal
