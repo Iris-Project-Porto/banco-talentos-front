@@ -72,12 +72,16 @@ export function ResourceCreateModal({ saving, onSave, onClose }: Props) {
                     <div className="flex flex-col gap-4">
                         <Input
                             label="Nome completo *"
+                            maxLength={120}
+                            showCounter={false}
                             placeholder="Digite o nome completo"
                             {...register("name")}
                             error={errors.name?.message}
                         />
                         <Input
                             label="E-mail corporativo *"
+                            maxLength={254}
+                            showCounter={false}
                             type="email"
                             placeholder="usuario@empresa.com"
                             {...emailRegister}
