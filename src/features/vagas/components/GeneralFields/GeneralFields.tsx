@@ -1,6 +1,6 @@
 import { useFormContext, Controller } from "react-hook-form";
 import { Input, Select } from "@/components/ui";
-import { type VagaFormData } from "../../validations/validations";
+import { type VagaFormData, VAGA_FIELD_LIMITS } from "../../validations/validations";
 import { useVagaDependencies } from "../VagaWizard/hooks/useVagaDependencies/useVagaDependencies";
 
 const EXPERIENCE_LEVEL_OPTIONS = [
@@ -34,6 +34,8 @@ export function GeneralFields({ canEdit, dependencies }: Props) {
                     label="Título da Vaga *"
                     placeholder="Ex: Desenvolvedor React Sênior"
                     error={errors.title?.message}
+                    maxLength={VAGA_FIELD_LIMITS.title}
+                    showCounter={false}
                     {...register("title")}
                 />
             </div>
@@ -117,11 +119,15 @@ export function GeneralFields({ canEdit, dependencies }: Props) {
                     label="Recrutador *"
                     placeholder="Nome do recrutador"
                     error={errors.recruiter?.message}
+                    maxLength={VAGA_FIELD_LIMITS.recruiter}
+                    showCounter={false}
                     {...register("recruiter")}
                 />
                 <Input
                     label="Semanas de Alocação Estimadas (Opcional)"
                     type="number"
+                    min={VAGA_FIELD_LIMITS.estimatedAllocationWeeks.min}
+                    max={VAGA_FIELD_LIMITS.estimatedAllocationWeeks.max}
                     error={errors.estimatedAllocationWeeks?.message}
                     {...register("estimatedAllocationWeeks")}
                 />

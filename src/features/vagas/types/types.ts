@@ -28,7 +28,7 @@ export interface JobPosting {
   description: string;
   requirements: string;
   recruiter: string;
-  estimatedAllocationWeeks: number;
+  estimatedAllocationWeeks?: number;
   status: JobStatus;
   modality: string;
   notes: string;

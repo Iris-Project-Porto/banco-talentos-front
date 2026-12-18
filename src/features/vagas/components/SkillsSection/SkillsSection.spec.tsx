@@ -62,6 +62,18 @@ describe('SkillsSection Component', () => {
         expect(screen.getAllByRole('combobox').length).toBeGreaterThan(0);
     });
 
+    it('deve limitar a descrição da skill a 500 caracteres sem contador', () => {
+        renderSection();
+        fireEvent.click(screen.getByRole('button', { name: '+ Adicionar Skill' }));
+
+        const description = screen.getByPlaceholderText('Descrição');
+        expect(description).toHaveAttribute('maxLength', '500');
+        expect(screen.queryByText('0/500')).not.toBeInTheDocument();
+
+        fireEvent.change(description, { target: { value: 'D'.repeat(510) } });
+        expect(description).toHaveValue('D'.repeat(500));
+    });
+
     it('deve exibir os pesos individuais das skills', async () => {
         renderSection({
             defaultValues: {

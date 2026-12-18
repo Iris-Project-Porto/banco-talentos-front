@@ -5,6 +5,7 @@ import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/co
 import { ArrowLeft, Check } from "lucide-react";
 import { profilesApi } from "@/features/profiles";
 import { isResourceAllocated, type Match } from "../../types/types";
+import { VAGA_FIELD_LIMITS } from "../../validations/validations";
 
 export interface AllocationResourceData {
     resourceId: string;
@@ -197,7 +198,16 @@ export function AllocationStep({
             },
         }));
         if (effectiveSelectedId === match.id) {
-            setFieldErrors((prev) => ({ ...prev, [field]: value.trim() ? undefined : prev[field] }));
+            setFieldErrors((prev) => ({
+                ...prev,
+                [field]: field === "role"
+                    ? value.trim() && value.length <= VAGA_FIELD_LIMITS.allocationRole
+                        ? undefined
+                        : prev[field]
+                    : value.trim()
+                        ? undefined
+                        : prev[field],
+            }));
         }
     }
 
@@ -215,6 +225,8 @@ export function AllocationStep({
         }
         if (!current.role.trim()) {
             errors.role = "Informe o cargo/função";
+        } else if (current.role.length > VAGA_FIELD_LIMITS.allocationRole) {
+            errors.role = `Cargo/função deve ter no máximo ${VAGA_FIELD_LIMITS.allocationRole} caracteres`;
         }
         if (errors.startDate || errors.role) {
             setFieldErrors(errors);
@@ -438,6 +450,8 @@ export function AllocationStep({
                                                 placeholder="Ex: Tech Lead Frontend"
                                                 disabled={isAllocated}
                                                 value={item.role}
+                                                maxLength={VAGA_FIELD_LIMITS.allocationRole}
+                                                showCounter={false}
                                                 error={isSelected ? fieldErrors.role : undefined}
                                                 onChange={(e) => updateField(match, "role", e.target.value)}
                                             />

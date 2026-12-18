@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { GeneralFields } from './GeneralFields';
 import { type VagaFormData } from '../../validations/validations';
@@ -45,6 +45,29 @@ describe('GeneralFields Component', () => {
 
         expect(screen.getByRole('option', { name: 'Projeto Alpha' })).toBeInTheDocument();
         expect(screen.getByRole('option', { name: 'Squad A' })).toBeInTheDocument();
+    });
+
+    it('deve limitar título e recrutador sem exibir contadores, e limitar semanas a 1–260', () => {
+        render(
+            <FormWrapper>
+                <GeneralFields canEdit={true} dependencies={mockDependencies} />
+            </FormWrapper>
+        );
+
+        const title = screen.getByLabelText('Título da Vaga *');
+        const recruiter = screen.getByLabelText('Recrutador *');
+        const weeks = screen.getByLabelText('Semanas de Alocação Estimadas (Opcional)');
+
+        expect(title).toHaveAttribute('maxLength', '120');
+        expect(recruiter).toHaveAttribute('maxLength', '120');
+        expect(screen.queryByText('0/120')).not.toBeInTheDocument();
+        expect(weeks).toHaveAttribute('min', '1');
+        expect(weeks).toHaveAttribute('max', '260');
+
+        fireEvent.change(title, { target: { value: 'T'.repeat(130) } });
+        fireEvent.change(recruiter, { target: { value: 'R'.repeat(130) } });
+        expect(title).toHaveValue('T'.repeat(120));
+        expect(recruiter).toHaveValue('R'.repeat(120));
     });
 
     it('deve bloquear as fieldsets quando canEdit for false', () => {
