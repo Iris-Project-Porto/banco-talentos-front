@@ -62,6 +62,28 @@ describe('SkillsSection Component', () => {
         expect(screen.getAllByRole('combobox').length).toBeGreaterThan(0);
     });
 
+    it('exibe no cabeçalho a contagem da descrição em foco', () => {
+        renderSection({
+            defaultValues: {
+                skills: [
+                    { name: 'React', importanceWeight: 50, type: 'MANDATORY', minLevel: 'BASIC', description: 'API' },
+                    { name: 'Node', importanceWeight: 50, type: 'DESIRABLE', minLevel: 'BASIC', description: 'Node.js' },
+                ],
+            },
+        });
+
+        const descriptions = screen.getAllByPlaceholderText('Descrição');
+        expect(screen.getByText('3/255')).toBeInTheDocument();
+        expect(screen.queryByText('7/255')).not.toBeInTheDocument();
+
+        fireEvent.focus(descriptions[1]);
+        expect(screen.getByText('7/255')).toBeInTheDocument();
+
+        fireEvent.change(descriptions[1], { target: { value: 'GraphQL!' } });
+        expect(screen.getByText('8/255')).toBeInTheDocument();
+        expect(screen.queryByText('3/255')).not.toBeInTheDocument();
+    });
+
     it('deve exibir os pesos individuais das skills', async () => {
         renderSection({
             defaultValues: {
