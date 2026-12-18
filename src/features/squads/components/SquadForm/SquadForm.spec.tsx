@@ -36,6 +36,28 @@ describe("SquadForm Component", () => {
         expect(screen.getByText("500/500")).toBeInTheDocument();
     });
 
+    it("deve limitar os campos gerais da squad sem exibir contadores", () => {
+        render(<SquadForm initial={{}} saving={false} onSave={vi.fn()} onCancel={vi.fn()} />);
+
+        const name = screen.getByLabelText("Nome da Squad *");
+        const coordinator = screen.getByLabelText("Coordenador Porto *");
+        const projectManager = screen.getByLabelText("Gerente de Projeto *");
+
+        expect(name).toHaveAttribute("maxLength", "80");
+        expect(coordinator).toHaveAttribute("maxLength", "120");
+        expect(projectManager).toHaveAttribute("maxLength", "120");
+        expect(screen.queryByText("0/80")).not.toBeInTheDocument();
+        expect(screen.queryByText("0/120")).not.toBeInTheDocument();
+
+        fireEvent.change(name, { target: { value: "S".repeat(90) } });
+        fireEvent.change(coordinator, { target: { value: "C".repeat(130) } });
+        fireEvent.change(projectManager, { target: { value: "G".repeat(130) } });
+
+        expect(name).toHaveValue("S".repeat(80));
+        expect(coordinator).toHaveValue("C".repeat(120));
+        expect(projectManager).toHaveValue("G".repeat(120));
+    });
+
     const mockInitialSquad: Partial<Squad> = {
         id: "sq-1",
         name: "Squad Pagamentos",
