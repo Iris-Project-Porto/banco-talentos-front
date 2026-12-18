@@ -137,7 +137,7 @@ describe("Obrigatórios de Meu Perfil", () => {
         });
     });
 
-    it("deve truncar Sobre você no limite e atualizar o contador", () => {
+    it("deve truncar Sobre você no limite de 1000 e atualizar o contador", () => {
         const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
         render(
             <QueryClientProvider client={client}>
@@ -150,10 +150,38 @@ describe("Obrigatórios de Meu Perfil", () => {
         );
         const about = screen.getByLabelText("Sobre você");
 
-        fireEvent.change(about, { target: { value: "a".repeat(550) } });
+        fireEvent.change(about, { target: { value: "a".repeat(1100) } });
 
-        expect(about).toHaveAttribute("maxLength", "500");
-        expect(about).toHaveValue("a".repeat(500));
-        expect(screen.getByText("500/500")).toBeInTheDocument();
+        expect(about).toHaveAttribute("maxLength", "1000");
+        expect(about).toHaveValue("a".repeat(1000));
+        expect(screen.getByText("1000/1000")).toBeInTheDocument();
+    });
+
+    it("deve truncar URLs em 2048 caracteres sem exibir contador", () => {
+        const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        render(
+            <QueryClientProvider client={client}>
+                <MemoryRouter initialEntries={["/meu-perfil/editar"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Routes>
+                        <Route path="/meu-perfil/editar" element={<MeuPerfilEditar />} />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>,
+        );
+
+        const photoUrl = screen.getByLabelText("URL da foto de perfil");
+        expect(photoUrl).toHaveAttribute("maxLength", "2048");
+        expect(screen.queryByText("0/2048")).not.toBeInTheDocument();
+        fireEvent.change(photoUrl, { target: { value: "a".repeat(2100) } });
+        expect(photoUrl).toHaveValue("a".repeat(2048));
+
+        fireEvent.click(screen.getByRole("button", { name: "Links" }));
+        const linkedin = screen.getByLabelText("LinkedIn");
+        const github = screen.getByLabelText("GitHub");
+        expect(linkedin).toHaveAttribute("maxLength", "2048");
+        expect(github).toHaveAttribute("maxLength", "2048");
+        expect(screen.queryByText("0/2048")).not.toBeInTheDocument();
+        fireEvent.change(linkedin, { target: { value: "a".repeat(2100) } });
+        expect(linkedin).toHaveValue("a".repeat(2048));
     });
 });

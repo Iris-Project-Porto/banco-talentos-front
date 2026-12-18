@@ -1,5 +1,10 @@
 import type { EquipmentStatus } from "./types/profile";
 
+export const PROFILE_FIELD_LIMITS = {
+    about: 1000,
+    url: 2048,
+} as const;
+
 export const NIVEL_OPTIONS = [
     { value: "Jr", label: "Júnior" },
     { value: "Pleno", label: "Pleno" },
