@@ -10,7 +10,7 @@ vi.mock("react-hot-toast", () => ({ default: vi.fn() }));
 describe("Validação da máquina", () => {
     it("deve aplicar limites nos campos da máquina sem exibir contadores", async () => {
         const user = userEvent.setup();
-        render(<ClientMachinesSection equipments={[]} onSaveEquipment={vi.fn()} hasClientMachine onHasClientMachineChange={vi.fn()} />);
+        render(<ClientMachinesSection equipments={[]} onSaveEquipment={vi.fn()} onDeleteEquipment={vi.fn()} hasClientMachine onHasClientMachineChange={vi.fn()} />);
         await user.click(screen.getByRole("button", { name: /Adicionar Máquina/i }));
 
         const limits = [
