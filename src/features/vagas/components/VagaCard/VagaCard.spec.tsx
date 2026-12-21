@@ -45,7 +45,7 @@ describe('VagaCard Component', () => {
 
     it('deve exibir um traço quando semanas de alocação não forem informadas', () => {
         const vagaSemEstimativa = { ...mockVaga, estimatedAllocationWeeks: undefined };
-        render(<VagaCard vaga={vagaSemEstimativa} onEdit={vi.fn()} onCancel={vi.fn()} />);
+        render(<VagaCard vaga={vagaSemEstimativa} onEdit={vi.fn()} onCancel={vi.fn()} onDelete={vi.fn()} />);
         expect(screen.getByText('Alocação: —')).toBeInTheDocument();
     });
 
