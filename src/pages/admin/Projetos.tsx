@@ -1,6 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { getApiError } from "@/lib/axios";
 import {
     ProjectDetailModal,
     ProjectsTable,
@@ -11,17 +13,35 @@ import {
     getProjectsCounts,
     getProjectsCatalog,
     PROJECTS_PAGE_SIZE,
+    projectsApi,
     type Project,
 } from "@/features/projects";
-import { Button, PageHeader, Pagination, StatCard } from "@/components/ui";
+import { Button, ConfirmModal, PageHeader, Pagination, StatCard } from "@/components/ui";
 
 export default function Projetos() {
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
     const [detailProject, setDetailProject] = useState<Project | null>(null);
+    const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
     const [search, setSearch] = useState("");
     const [statusType, setStatusType] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
     const [page, setPage] = useState(0);
     const [pageSize, setPageSizeState] = useState(PROJECTS_PAGE_SIZE);
+
+    const deleteMutation = useMutation({
+        mutationFn: projectsApi.delete,
+        onSuccess: () => {
+            for (const key of ["projects", "projects-active-filter", "squads", "vagas", "profiles-catalog"]) {
+                queryClient.invalidateQueries({ queryKey: [key] });
+            }
+            setProjectToDelete(null);
+            setPage(0);
+            toast.success("Projeto excluído com sucesso.");
+        },
+        onError: (error) => {
+            toast.error(getApiError(error, "Não foi possível excluir o projeto."));
+        },
+    });
 
     const trimmedSearch = search.trim();
     const hasSearch = trimmedSearch.length > 0;
@@ -69,6 +89,11 @@ export default function Projetos() {
     function setPageSize(size: number) {
         setPage(0);
         setPageSizeState(size);
+    }
+
+    function confirmDeletion() {
+        if (!projectToDelete || deleteMutation.isPending) return;
+        deleteMutation.mutate(projectToDelete.id);
     }
 
     function openNew() {
@@ -134,6 +159,7 @@ export default function Projetos() {
                         data={projects}
                         onView={openView}
                         onEdit={openEdit}
+                        onDelete={setProjectToDelete}
                     />
 
                     <Pagination
@@ -146,6 +172,19 @@ export default function Projetos() {
                         onPageSizeChange={setPageSize}
                     />
                 </div>
+            )}
+
+            {projectToDelete && (
+                <ConfirmModal
+                    title="Excluir projeto?"
+                    message={`Deseja realmente excluir o projeto "${projectToDelete.name}"? Essa ação não pode ser desfeita.`}
+                    confirmLabel="Excluir"
+                    loading={deleteMutation.isPending}
+                    onConfirm={confirmDeletion}
+                    onClose={() => {
+                        if (!deleteMutation.isPending) setProjectToDelete(null);
+                    }}
+                />
             )}
 
             {detailProject && (

@@ -78,7 +78,7 @@ export const Input = forwardRef<HTMLInputElement, Props>(
             type={inputType}
             max={resolvedMax}
             className={twMerge(
-              "h-10 w-full rounded-lg border bg-white px-3 font-sans text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-pink focus:shadow-focus-pink",
+              "h-10 w-full rounded-lg border bg-white px-3 font-sans text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-pink focus:shadow-focus-pink disabled:opacity-50",
               error ? "border-red-400" : "border-slate-300",
               isPasswordType ? "pr-11" : "",
               className,

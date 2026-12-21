@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { Button, Input, Select, Badge } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
@@ -39,6 +40,8 @@ const EQUIPMENT_STATUS_BADGE: Record<EquipmentStatus, "pending" | "info" | "succ
 interface Props {
     equipments: ResourceEquipment[];
     onSaveEquipment: (draft: EquipmentDraft, editingId: string | null) => void;
+    onDeleteEquipment: (equipment: ResourceEquipment) => void;
+    disabled?: boolean;
     hasClientMachine: boolean;
     onHasClientMachineChange: (value: boolean) => void;
 }
@@ -46,6 +49,8 @@ interface Props {
 export function ClientMachinesSection({
     equipments,
     onSaveEquipment,
+    onDeleteEquipment,
+    disabled = false,
     hasClientMachine,
     onHasClientMachineChange,
 }: Props) {
@@ -57,6 +62,15 @@ export function ClientMachinesSection({
     const notesError = submitted && equipmentForm.status === "INACTIVE" && !equipmentForm.notes.trim()
         ? "Informe a observação quando o status da máquina for Inativo."
         : undefined;
+
+    useEffect(() => {
+        if (editingEquipmentId && !equipments.some((item) => item.id === editingEquipmentId)) {
+            setEditingEquipmentId(null);
+            setShowEquipmentForm(false);
+            setEquipmentForm(emptyEquipmentForm);
+            setSubmitted(false);
+        }
+    }, [equipments, editingEquipmentId]);
 
     function openCreateEquipment() {
         setSubmitted(false);
@@ -148,13 +162,26 @@ export function ClientMachinesSection({
                             {
                                 header: "Ações",
                                 render: (row) => (
-                                    <button
-                                        type="button"
-                                        className="text-sm font-medium text-sky-600 hover:underline"
-                                        onClick={() => openEditEquipment(row)}
-                                    >
-                                        Editar
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            disabled={disabled}
+                                            className="text-sm font-medium text-sky-600 hover:underline"
+                                            onClick={() => openEditEquipment(row)}
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            type="button"
+                                            disabled={disabled}
+                                            onClick={() => onDeleteEquipment(row)}
+                                            title="Excluir"
+                                            aria-label={`Excluir máquina ${row.tag || row.hostname || row.assetNumber || row.id}`}
+                                            className="text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors p-1.5 rounded-md disabled:opacity-50"
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                        </button>
+                                    </div>
                                 ),
                             },
                         ]}
@@ -168,24 +195,29 @@ export function ClientMachinesSection({
                             <Input
                                 label="Tag / Número de Série do Notebook"
                                 value={equipmentForm.tag}
+                                max={50}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, tag: e.target.value }))}
                             />
                             <Input
                                 label="Hostname do Notebook"
+                                maxLength={63}
                                 value={equipmentForm.hostname}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, hostname: e.target.value }))}
                             />
                             <Input
+                            maxLength={30}
                                 label="Número do Ativo"
                                 value={equipmentForm.assetNumber}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, assetNumber: e.target.value }))}
                             />
                             <Input
+                            maxLength={100}
                                 label="Marca e Sistema Operacional"
                                 value={equipmentForm.brandOs}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, brandOs: e.target.value }))}
                             />
                             <Input
+                            maxLength={100}
                                 label="Processador"
                                 value={equipmentForm.processor}
                                 onChange={(e) => setEquipmentForm((p) => ({ ...p, processor: e.target.value }))}
@@ -225,6 +257,7 @@ export function ClientMachinesSection({
                                     type="button"
                                     variant="primary"
                                     onClick={handleSaveLocal}
+                                    disabled={disabled}
                                 >
                                     {editingEquipmentId ? "Atualizar Máquina" : "Salvar Máquina"}
                                 </Button>
@@ -243,7 +276,7 @@ export function ClientMachinesSection({
                         </div>
                     ) : (
                         <div>
-                            <Button type="button" variant="secondary" onClick={openCreateEquipment}>
+                            <Button type="button" variant="secondary" onClick={openCreateEquipment} disabled={disabled}>
                                 + Adicionar Máquina
                             </Button>
                         </div>

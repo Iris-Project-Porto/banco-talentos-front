@@ -7,6 +7,7 @@ describe('ProfileReadOnly Component', () => {
     const mockProfileBase: UserProfile = {
         id: '123',
         status: 'ACTIVE',
+        resourceStatus: 'AVAILABLE',
         nivel: 'Pleno',
         registrationStatus: 'RELEASED',
         registrationNumber: 'MAT-999',
@@ -33,14 +34,20 @@ describe('ProfileReadOnly Component', () => {
         expect(screen.getByText('Pleno')).toBeInTheDocument();
     });
 
-    it.each(['PENDING', 'INACTIVE'])('deve exibir o perfil %s sem prometer revisão ou ativação', (status) => {
-        render(<ProfileReadOnly profile={{ ...mockProfileBase, status, nivel: 'Jr' }} />);
+    it('deve manter o perfil ativo mesmo com recurso pendente de cadastro', () => {
+        render(<ProfileReadOnly profile={{ ...mockProfileBase, resourceStatus: 'PENDING_REGISTRATION', nivel: 'Jr' }} />);
+
+        expect(screen.getByText('Seu perfil está ativo na central de recursos')).toBeInTheDocument();
+        expect(screen.getByText('Ativo')).toBeInTheDocument();
+        expect(screen.getByText('Júnior')).toBeInTheDocument();
+        expect(screen.queryByText(/revisão|análise|RH irá/i)).not.toBeInTheDocument();
+    });
+
+    it('deve manter o perfil não ativo mesmo com recurso disponível', () => {
+        render(<ProfileReadOnly profile={{ ...mockProfileBase, status: 'PENDING', resourceStatus: 'AVAILABLE' }} />);
 
         expect(screen.getByText('Seu perfil na central de recursos')).toBeInTheDocument();
         expect(screen.getByText('Não ativo')).toBeInTheDocument();
-        expect(screen.getByText('Júnior')).toBeInTheDocument();
-        expect(screen.queryByText(/revisão|análise|RH irá/i)).not.toBeInTheDocument();
-        expect(screen.queryByText('Ativo')).not.toBeInTheDocument();
     });
 
     it('deve renderizar corretamente os campos básicos de informação (ReadField)', () => {

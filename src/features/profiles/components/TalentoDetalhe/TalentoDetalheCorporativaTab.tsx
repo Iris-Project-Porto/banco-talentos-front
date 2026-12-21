@@ -15,6 +15,7 @@ interface Props {
   errors?: ProfileFormErrors;
   equipments: ResourceEquipment[];
   onSaveEquipment: (draft: EquipmentDraft, editingId: string | null) => void;
+  onDeleteEquipment: (equipment: ResourceEquipment) => void;
   form: ProfileFormState;
   updateField: ProfileFormUpdater;
   saving: boolean;
@@ -25,6 +26,7 @@ export function TalentoDetalheCorporativaTab({
   errors,
   equipments,
   onSaveEquipment,
+  onDeleteEquipment,
   form,
   updateField,
   saving,
@@ -41,6 +43,8 @@ export function TalentoDetalheCorporativaTab({
         <ClientMachinesSection
           equipments={equipments}
           onSaveEquipment={onSaveEquipment}
+          onDeleteEquipment={onDeleteEquipment}
+          disabled={saving}
           hasClientMachine={form.hasClientMachine}
           onHasClientMachineChange={(v) => updateField("hasClientMachine", v)}
         />

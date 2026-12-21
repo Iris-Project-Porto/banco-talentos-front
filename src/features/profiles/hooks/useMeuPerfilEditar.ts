@@ -110,14 +110,36 @@ export function useMeuPerfilEditar() {
 
     const saveMutation = useMutation({
         mutationFn: async (payload: Record<string, unknown>) => {
-            if (isFirstSubmit) {
-                return profilesApi.submitProfile(payload);
-            }
-            return profilesApi.updateMyProfile(payload);
+            return profileMissing
+                ? profilesApi.submitProfile(payload)
+                : profilesApi.updateMyProfile(payload);
         },
         onSuccess: (updated) => {
             markProfileCreated();
             queryClient.setQueryData(["meu-perfil"], updated);
+
+            if (updated.resourceStatus === "AVAILABLE") {
+                queryClient.setQueriesData(
+                    { queryKey: ["profiles-catalog"] },
+                    (cached: unknown) => {
+                        if (!cached || typeof cached !== "object") return cached;
+
+                        const page = cached as { content?: UserProfile[] };
+                        if (!Array.isArray(page.content)) return cached;
+
+                        return {
+                            ...page,
+                            content: page.content.map((profile) =>
+                                profile.id === updated.id
+                                    ? { ...profile, resourceStatus: "AVAILABLE" as const }
+                                    : profile,
+                            ),
+                        };
+                    },
+                );
+            }
+
+            queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] });
             toast.success(
                 isFirstSubmit
                     ? "Perfil salvo com sucesso."

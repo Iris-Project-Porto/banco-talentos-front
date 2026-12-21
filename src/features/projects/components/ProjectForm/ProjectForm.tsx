@@ -25,6 +25,7 @@ interface Props {
 
 export function ProjectForm({ initial, existingProjects = [], saving, onSave, onCancel }: Props) {
     const isEdit = Boolean(initial.id);
+    const isInactive = initial.active === false;
     const formRef = useRef<HTMLDivElement>(null);
 
     const schema = useMemo(
@@ -91,7 +92,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
 
                 <FormProvider {...methods}>
                     <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
-                        <GeneralDataTab isEdit={isEdit} />
+                        <GeneralDataTab isEdit={isEdit} isInactive={isInactive} />
                     </form>
                 </FormProvider>
             </div>
@@ -100,7 +101,7 @@ export function ProjectForm({ initial, existingProjects = [], saving, onSave, on
 
                 <FormProvider {...methods}>
                     <form noValidate onSubmit={handleSubmit(onSubmit, onInvalid)}>
-                        <ParticipatingSquadsTab isEdit={isEdit} />
+                        <ParticipatingSquadsTab isEdit={isEdit} isInactive={isInactive}/>
                     </form>
                 </FormProvider>
             </div>

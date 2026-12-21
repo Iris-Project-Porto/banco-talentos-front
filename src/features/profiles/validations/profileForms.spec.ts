@@ -6,12 +6,40 @@ describe("My profile validation", () => {
         const validForm = {
             area: "Frontend",
             experienceYears: "5",
-            about: "a".repeat(500),
+            about: "a".repeat(1000),
             levelOverride: "Pleno",
+            photoUrl: "",
+            linkedinUrl: "",
+            githubUrl: "",
         };
-        const overLimitForm = { ...validForm, about: "a".repeat(501) };
+        const overLimitForm = { ...validForm, about: "a".repeat(1001) };
 
         expect(validateMyProfile(validForm, 1).about).toBeUndefined();
-        expect(validateMyProfile(overLimitForm, 1).about).toBe("Sobre você deve ter no máximo 500 caracteres.");
+        expect(validateMyProfile(overLimitForm, 1).about).toBe("Sobre você deve ter no máximo 1000 caracteres.");
+    });
+
+    it("accepts URLs at 2048 characters and rejects longer photo and social URLs", () => {
+        const validForm = {
+            area: "Frontend",
+            experienceYears: "5",
+            about: "",
+            levelOverride: "Pleno",
+            photoUrl: "a".repeat(2048),
+            linkedinUrl: "a".repeat(2048),
+            githubUrl: "a".repeat(2048),
+        };
+        const overLimitForm = {
+            ...validForm,
+            photoUrl: "a".repeat(2049),
+            linkedinUrl: "a".repeat(2049),
+            githubUrl: "a".repeat(2049),
+        };
+
+        expect(validateMyProfile(validForm, 1)).toEqual({});
+        expect(validateMyProfile(overLimitForm, 1)).toMatchObject({
+            photoUrl: "URL da foto de perfil deve ter no máximo 2048 caracteres.",
+            linkedinUrl: "LinkedIn deve ter no máximo 2048 caracteres.",
+            githubUrl: "GitHub deve ter no máximo 2048 caracteres.",
+        });
     });
 });
