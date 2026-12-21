@@ -1,4 +1,4 @@
-import { Eye, Pencil } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { Table } from "@/components/ui/Table/Table";
 import type { Project } from "../../types/types";
@@ -7,6 +7,7 @@ interface Props {
     data: Project[];
     onView?: (project: Project) => void;
     onEdit?: (project: Project) => void;
+    onDelete?: (project: Project) => void;
 }
 
 function formatDate(date?: string) {
@@ -14,7 +15,7 @@ function formatDate(date?: string) {
     return new Date(date).toLocaleDateString("pt-BR");
 }
 
-export function ProjectsTable({ data, onView, onEdit }: Props) {
+export function ProjectsTable({ data, onView, onEdit, onDelete }: Props) {
     const columns = [
         {
             header: "Projeto",
@@ -72,6 +73,17 @@ export function ProjectsTable({ data, onView, onEdit }: Props) {
                     >
                         <Pencil className="w-4 h-4" />
                     </button>
+                    {onDelete && (
+                        <button
+                            type="button"
+                            onClick={() => onDelete(project)}
+                            className="text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors p-1.5 rounded-md"
+                            title="Excluir"
+                            aria-label={`Excluir ${project.name}`}
+                        >
+                            <Trash2 className="w-4 h-4" />
+                        </button>
+                    )}
                 </div>
             ),
         },

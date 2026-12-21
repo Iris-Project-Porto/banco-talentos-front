@@ -26,8 +26,12 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
 
     const { skills: skillCatalog, createMutation, isLoading } = useSkillsCatalog();
     const [isSkillModalOpen, setIsSkillModalOpen] = useState(false);
+    const [activeDescriptionId, setActiveDescriptionId] = useState<string | null>(null);
 
     const watchedSkills = useWatch({ control, name: "skills" }) || [];
+    const activeDescriptionIndex = fields.findIndex((field) => field.id === activeDescriptionId);
+    const descriptionIndex = activeDescriptionIndex >= 0 ? activeDescriptionIndex : 0;
+    const descriptionLength = watchedSkills[descriptionIndex]?.description?.length ?? 0;
     const totalWeight = watchedSkills.reduce((total, skill) =>
         total + (Number.isFinite(skill.importanceWeight) ? skill.importanceWeight : 0), 0);
 
@@ -80,7 +84,12 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                 <div className="col-span-1">Tipo *</div>
                 <div className="col-span-1">Peso (%) *</div>
                 <div className="col-span-2">Nível Mínimo *</div>
-                <div className="col-span-4">Descrição (Opcional)</div>
+                <div className="col-span-4 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <span>Descrição (Opcional)</span>
+                    <span className="shrink-0 whitespace-nowrap text-xs font-normal text-slate-500" aria-live="polite">
+                        {descriptionLength}/255
+                    </span>
+                </div>
                 <div className="col-span-1 text-center">Ações</div>
             </div>
 
@@ -150,6 +159,7 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                                 type="text"
                                                 inputMode="numeric"
                                                 maxLength={3}
+                                                showCounter={false}
                                                 placeholder="1 a 100"
                                                 aria-label={`Peso da skill ${index + 1}`}
                                                 aria-required="true"
@@ -187,14 +197,15 @@ export function SkillsSection({ canEdit }: { canEdit: boolean }) {
                                 <Controller
                                     name={`skills.${index}.description`}
                                     control={control}
-                                    render={({ field }) => (
+                                    render={({ field: descriptionField }) => (
                                         <Input
                                             type="text"
                                             placeholder="Descrição"
                                             error={skillErr?.description?.message}
                                             maxLength={VAGA_FIELD_LIMITS.skillDescription}
                                             showCounter={false}
-                                            {...field}
+                                            onFocus={() => setActiveDescriptionId(field.id)}
+                                            {...descriptionField}
                                         />
                                     )}
                                 />

@@ -57,12 +57,17 @@ export function ProjectDataSection({ form, updateField, errors = {} }: Props) {
                     value={form.contractingArea}
                     error={errors.contractingArea}
                     onChange={(e) => updateField("contractingArea", e.target.value)}
+                    maxLength={100}
+                    showCounter={false}
+
                 />
                 <Input
                     label="Centro de Custo"
                     value={form.costCenter}
                     error={errors.costCenter}
                     onChange={(e) => updateField("costCenter", e.target.value)}
+                    maxLength={50}
+                    showCounter={false}
                 />
                 <Input
                     label="Data Entrada"

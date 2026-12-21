@@ -79,6 +79,22 @@ describe('Componente PersonCard', () => {
         expect(screen.getByText('Disponível')).toBeInTheDocument();
     });
 
+    it('deve renderizar cadastro pendente sem link clicável', () => {
+        const { container } = render(
+            <MemoryRouter>
+                <PersonCard
+                    id={mockProfile.id}
+                    name={mockProfile.name!}
+                    resourceStatus="PENDING_REGISTRATION"
+                />
+            </MemoryRouter>
+        );
+
+        expect(screen.getByText('Cadastro pendente')).toBeInTheDocument();
+        expect(container.querySelector('a')).not.toBeInTheDocument();
+        expect(container.querySelector('.opacity-50')).toBeInTheDocument();
+    });
+
     it('deve limitar a exibição a no máximo 4 skills e mostrar o contador restante', () => {
         render(
             <MemoryRouter>

@@ -1,5 +1,5 @@
 import { beforeEach, describe, it, expect, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -31,6 +31,72 @@ function renderProfile(profile: UserProfile) {
 
 describe("Edição de recurso sem aprovação manual", () => {
     beforeEach(() => vi.clearAllMocks());
+
+    it("deve limitar o Sobre e cada URL nos Dados Básicos, com contador apenas no TEXT", async () => {
+        renderProfile({ id: "recurso-limites", name: "Recurso de teste", status: "ACTIVE" });
+        await screen.findByRole("heading", { name: "Recurso de teste" });
+
+        const textboxes = screen.getAllByRole("textbox");
+        const about = textboxes[0];
+        const linkedin = screen.getByLabelText("LinkedIn");
+        const github = screen.getByLabelText("GitHub");
+
+        expect(about).toHaveAttribute("maxLength", "1000");
+        expect(screen.getByText("0/1000")).toBeInTheDocument();
+        expect(linkedin).toHaveAttribute("maxLength", "2048");
+        expect(github).toHaveAttribute("maxLength", "2048");
+        expect(screen.queryByText("0/2048")).not.toBeInTheDocument();
+
+        fireEvent.change(linkedin, { target: { value: "l".repeat(2100) } });
+        expect(linkedin).toHaveValue("l".repeat(2048));
+    });
+
+    it("deve limitar matrícula e observações aos valores definidos", async () => {
+        const user = userEvent.setup();
+        renderProfile({
+            id: "recurso-limites",
+            name: "Recurso de teste",
+            status: "ACTIVE",
+            registrationStatus: "RELEASED",
+        });
+        await screen.findByRole("heading", { name: "Recurso de teste" });
+        await user.click(screen.getByRole("button", { name: "Informações do Recurso" }));
+
+        const registrationNumbers = screen.getAllByLabelText("Nº da Matrícula");
+        expect(registrationNumbers).toHaveLength(1);
+        expect(registrationNumbers[0]).toHaveAttribute("maxLength", "20");
+        expect(screen.queryByText("0/20")).not.toBeInTheDocument();
+
+        const registrationNotes = screen.getByLabelText("Observações da Matrícula");
+        expect(registrationNotes).toHaveAttribute("maxLength", "500");
+        expect(screen.getByText("0/500")).toBeInTheDocument();
+    });
+
+    it("deve limitar dados de projeto e proposta, exibindo contador somente nas observações", async () => {
+        const user = userEvent.setup();
+        renderProfile({
+            id: "recurso-limites",
+            name: "Recurso de teste",
+            status: "ACTIVE",
+            registrationStatus: "NOT_REQUIRED",
+        });
+        await screen.findByRole("heading", { name: "Recurso de teste" });
+        await user.click(screen.getByRole("button", { name: "Informações do Recurso" }));
+
+        const contractingArea = screen.getByLabelText("Área Contratante");
+        const costCenter = screen.getByLabelText("Centro de Custo");
+        const proposalNumber = screen.getByLabelText("Número da Proposta Técnica");
+        const proposalNotes = screen.getByLabelText("Observações");
+
+        expect(contractingArea).toHaveAttribute("maxLength", "100");
+        expect(costCenter).toHaveAttribute("maxLength", "50");
+        expect(proposalNumber).toHaveAttribute("maxLength", "30");
+        expect(screen.queryByText("0/100")).not.toBeInTheDocument();
+        expect(screen.queryByText("0/50")).not.toBeInTheDocument();
+        expect(screen.queryByText("0/30")).not.toBeInTheDocument();
+        expect(proposalNotes).toHaveAttribute("maxLength", "1000");
+        expect(screen.getByText("0/1000")).toBeInTheDocument();
+    });
 
     it("deve salvar os campos corporativos vazios por serem opcionais", async () => {
         const user = userEvent.setup();

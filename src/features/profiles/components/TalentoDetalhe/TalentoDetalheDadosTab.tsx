@@ -1,4 +1,4 @@
-import { FloatingActionButton, Input, Select, Section } from "@/components/ui";
+import { FloatingActionButton, Input, Select, Section, Textarea } from "@/components/ui";
 import { AREA_OPTIONS, EXPERIENCE_OPTIONS, NIVEL_OPTIONS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
@@ -42,11 +42,13 @@ export function TalentoDetalheDadosTab({
                 </div>
                 <div className="mt-2">
                     <label className="mb-1 block text-xs text-gray-400">Sobre</label>
-                    <textarea
-                        value={form.about}
+                    <Textarea
+                     value={form.about}
                         onChange={(e) => updateField("about", e.target.value)}
                         rows={3}
                         className="w-full resize-none rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-pink-400"
+                        maxLength={1000}
+                        showCounter={true}                    
                     />
                 </div>
             </Section>

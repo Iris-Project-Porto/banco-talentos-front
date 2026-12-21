@@ -25,7 +25,7 @@ vi.mock("@/features/vagas/api/vagas.api", () => ({
 }));
 
 describe("Atalho de recursos disponíveis no Dashboard", () => {
-    it("deve abrir Recursos com Disponível selecionado e aplicado, permitindo limpar o filtro", async () => {
+    it("deve abrir Recursos com Disponível selecionado e manter a aba após limpar os filtros", async () => {
         const profiles: UserProfile[] = [
             { id: "1", name: "Carlos Ramos", status: "ACTIVE", resourceStatus: "AVAILABLE", allocationStatus: "Disponível (Bench)" },
             { id: "2", name: "Ana Costa", status: "ACTIVE", resourceStatus: "ALLOCATED" },
@@ -68,9 +68,11 @@ describe("Atalho de recursos disponíveis no Dashboard", () => {
         expect(screen.queryByText("Rui Santos")).not.toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Limpar filtros" }));
-        expect(screen.queryByDisplayValue("Disponível")).not.toBeInTheDocument();
-        expect(await screen.findByText("Ana Costa")).toBeInTheDocument();
-        expect(screen.getByText("Rui Santos")).toBeInTheDocument();
-        expect(screen.getByText("3 pessoas no total")).toBeInTheDocument();
+        expect(screen.getByRole("tab", { name: "Disponível" })).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByDisplayValue("Disponível")).toBeInTheDocument();
+        expect(screen.getByText("Carlos Ramos")).toBeInTheDocument();
+        expect(screen.queryByText("Ana Costa")).not.toBeInTheDocument();
+        expect(screen.queryByText("Rui Santos")).not.toBeInTheDocument();
+        expect(screen.getByText("1 pessoa no total")).toBeInTheDocument();
     });
 });

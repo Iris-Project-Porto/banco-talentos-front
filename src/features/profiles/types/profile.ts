@@ -49,7 +49,7 @@ export interface UserProfile {
     githubUrl?: string;
     registrationNumber?: string;
     registrationStatus?: string;
-    resourceStatus?: "AVAILABLE" | "ALLOCATED" ;
+    resourceStatus?: "AVAILABLE" | "ALLOCATED" | "PENDING_REGISTRATION";
     registrationRequestedAt?: string;
     registrationNotes?: string;
     hasClientMachine?: boolean;

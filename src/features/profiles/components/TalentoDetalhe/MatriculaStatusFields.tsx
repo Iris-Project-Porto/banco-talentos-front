@@ -1,4 +1,4 @@
-import { Input, Select } from "@/components/ui";
+import { Input, Select, Textarea } from "@/components/ui";
 import { REGISTRATION_STATUS_OPTIONS } from "../../profile";
 import type { ProfileFormState } from "../../types/profile";
 import type { ProfileFormUpdater } from "./ContactAddressFields";
@@ -33,6 +33,16 @@ export function MatriculaStatusFields({ form, updateField }: Props) {
                             value={form.registrationNumber}
                             onChange={(e) => updateField("registrationNumber", e.target.value)}
                             placeholder="Nº da Matrícula"
+                            maxLength={20}
+                            showCounter={false}
+                        />
+                        <Textarea 
+                            label="Nº da Matrícula"
+                            value={form.registrationNumber}
+                            onChange={(e) => updateField("registrationNumber", e.target.value)}
+                            placeholder="Nº da Matrícula"
+                            maxLength={500}
+                            showCounter={true}
                         />
                     </>
                 )}
@@ -44,6 +54,7 @@ export function MatriculaStatusFields({ form, updateField }: Props) {
                         className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 outline-none focus:border-sky-500"
                         value={form.registrationNotes}
                         onChange={(e) => updateField("registrationNotes", e.target.value)}
+
                     />
                 </label>
             )}
