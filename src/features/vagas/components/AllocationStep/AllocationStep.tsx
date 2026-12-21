@@ -5,6 +5,7 @@ import { Avatar, FloatingActionButton, getProgressColor, Input, Tag } from "@/co
 import { ArrowLeft, Check } from "lucide-react";
 import { profilesApi } from "@/features/profiles";
 import { isResourceAllocated, type Match } from "../../types/types";
+import { ExternalLink } from "lucide-react";
 import { VAGA_FIELD_LIMITS } from "../../validations/validations";
 
 export interface AllocationResourceData {
@@ -433,7 +434,7 @@ export function AllocationStep({
                                         className="mt-4 border-t border-slate-100 pt-4 cursor-default"
                                         onClick={(e) => e.stopPropagation()}
                                     >
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3  sm:place-items-stretch">
                                             <Input
                                                 aria-label="Data Início"
                                                 label="Data Início *"
@@ -455,6 +456,10 @@ export function AllocationStep({
                                                 error={isSelected ? fieldErrors.role : undefined}
                                                 onChange={(e) => updateField(match, "role", e.target.value)}
                                             />
+                                            <div className="col-span-2 text-center" onClick={() => window.open(`/admin/talentos/${match.id}`, "_blank")}>
+                                                <span className={"text-blue-500 text-xs font-semibold hover:underline cursor-pointer"}>Ver Perfil Completo</span> 
+                                                <ExternalLink className="h-4 w-4 ml-1 inline text-blue-500" />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

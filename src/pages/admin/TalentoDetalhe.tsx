@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { ConfirmModal } from "@/components/ui";
 import {
   useTalentoDetalhe,
   ProfileTabButton,
@@ -27,6 +28,10 @@ export default function TalentoDetalhe() {
     setStacks,
     updateField,
     upsertEquipment,
+    equipmentToDelete,
+    setEquipmentToDelete,
+    deletingEquipment,
+    confirmDeleteEquipment,
     handleSave,
   } = useTalentoDetalhe(id);
 
@@ -96,10 +101,23 @@ export default function TalentoDetalhe() {
           errors={errors}
           equipments={equipments}
           onSaveEquipment={upsertEquipment}
+          onDeleteEquipment={setEquipmentToDelete}
           form={form}
           updateField={updateField}
           saving={saving}
           onSave={handleSubmit}
+        />
+      )}
+      {equipmentToDelete && (
+        <ConfirmModal
+          title="Excluir máquina?"
+          message={`Deseja realmente excluir a máquina "${equipmentToDelete.tag || equipmentToDelete.hostname || equipmentToDelete.assetNumber || equipmentToDelete.id}"? A exclusão será imediata, sem precisar salvar o recurso.`}
+          confirmLabel="Excluir"
+          loading={deletingEquipment}
+          onConfirm={confirmDeleteEquipment}
+          onClose={() => {
+            if (!deletingEquipment) setEquipmentToDelete(null);
+          }}
         />
       )}
     </div>

@@ -1,11 +1,12 @@
 import toast from "react-hot-toast";
 import { FORM_VALIDATION_MESSAGE } from "@/utils/formValidation";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ResourceCreateModal } from "./ResourceCreateModal";
 import { authApi } from "@/features/auth/api/auth.api";
+import { resourceCreateSchema } from "../../validations/resourceCreate";
 
 vi.mock("react-hot-toast", () => ({ default: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
 
@@ -48,6 +49,55 @@ describe("Componente ResourceCreateModal", () => {
         expect(screen.getByText("E-mail corporativo *")).toBeInTheDocument();
         expect(screen.getByText("Grupo *")).toBeInTheDocument();
         expect(await screen.findByRole("option", { name: "Delivery" })).toBeInTheDocument();
+    });
+
+    it("deve limitar nome e e-mail sem exibir contador", async () => {
+        renderModal();
+        await screen.findByRole("option", { name: "Delivery" });
+
+        const name = screen.getByLabelText("Nome completo *");
+        const email = screen.getByLabelText("E-mail corporativo *");
+
+        expect(name).toHaveAttribute("maxLength", "120");
+        expect(email).toHaveAttribute("maxLength", "254");
+        expect(screen.queryByText("0/120")).not.toBeInTheDocument();
+        expect(screen.queryByText("0/254")).not.toBeInTheDocument();
+
+        fireEvent.change(name, { target: { value: "N".repeat(130) } });
+        expect(name).toHaveValue("N".repeat(120));
+    });
+
+    it("deve validar os limites de nome e e-mail no schema", () => {
+        const domain = [
+            "a".repeat(63),
+            "b".repeat(63),
+            "c".repeat(57),
+            "com",
+        ].join(".");
+        const validAtLimits = resourceCreateSchema.safeParse({
+            name: "N".repeat(120),
+            email: `${"u".repeat(64)}@${domain}`,
+            groupId: "group-1",
+        });
+        const invalidName = resourceCreateSchema.safeParse({
+            name: "N".repeat(121),
+            email: "user@company.com",
+            groupId: "group-1",
+        });
+        const invalidEmail = resourceCreateSchema.safeParse({
+            name: "Nome",
+            email: `${"u".repeat(64)}@${[
+                "a".repeat(63),
+                "b".repeat(63),
+                "c".repeat(58),
+                "com",
+            ].join(".")}`,
+            groupId: "group-1",
+        });
+
+        expect(validAtLimits.success).toBe(true);
+        expect(invalidName.success).toBe(false);
+        expect(invalidEmail.success).toBe(false);
     });
 
     it("deve invocar onClose ao clicar no botão de fechar", async () => {

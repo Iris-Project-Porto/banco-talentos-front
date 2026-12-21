@@ -1,5 +1,10 @@
 import type { EquipmentStatus } from "./types/profile";
 
+export const PROFILE_FIELD_LIMITS = {
+    about: 1000,
+    url: 2048,
+} as const;
+
 export const NIVEL_OPTIONS = [
     { value: "Jr", label: "Júnior" },
     { value: "Pleno", label: "Pleno" },
@@ -57,6 +62,7 @@ export const REGISTRATION_STATUS_OPTIONS = [
 export const RESOURCE_STATUS_LABELS: Record<string, string> = {
     AVAILABLE: "Disponível",
     ALLOCATED: "Alocado",
+    PENDING_REGISTRATION: "Cadastro pendente",
 };
 
 export const TECHNICAL_PROPOSAL_STATUS_OPTIONS = [

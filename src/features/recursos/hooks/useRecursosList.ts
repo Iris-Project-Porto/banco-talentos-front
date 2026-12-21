@@ -9,11 +9,15 @@ import type { StatusRecurso } from "../types/recurso";
 import { RECURSOS_PAGE_SIZE, STATUS_RECURSO_FILTER_OPTIONS } from "../utils/profileFilterOptions";
 import { skillsApi } from "@/features/skills";
 
-export function deriveStatusRecurso(profile: UserProfile): StatusRecurso {
-    return profile.resourceStatus === "AVAILABLE" ||
-        profile.resourceStatus === "ALLOCATED"
-        ? profile.resourceStatus
-        : "AVAILABLE";
+export function deriveStatusRecurso(profile: UserProfile): StatusRecurso | undefined {
+    switch (profile.resourceStatus) {
+        case "PENDING_REGISTRATION":
+        case "AVAILABLE":
+        case "ALLOCATED":
+            return profile.resourceStatus;
+        default:
+            return undefined;
+    }
 }
 
 function matchesBooleanFilter(value: boolean | null | undefined, filter: string): boolean {
@@ -106,9 +110,20 @@ export function useRecursosList() {
         }
     }, [statusParam]);
 
-    const activeProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "active"],
-        queryFn: () => profilesApi.getAtivos(0, 1000),
+    const selectedResourceStatus = applied.statusRecurso || "AVAILABLE";
+    const isPendingRegistrationTab = viewActive && selectedResourceStatus === "PENDING_REGISTRATION";
+
+    const activeOrPendingQuery = useQuery({
+        queryKey: ["profiles-catalog", "active", selectedResourceStatus],
+        queryFn: () =>
+            isPendingRegistrationTab
+                ? profilesApi.getAllProfiles(
+                    0,
+                    1000,
+                    undefined,
+                    "PENDING_REGISTRATION",
+                )
+                : profilesApi.getAtivos(0, 1000),
         enabled: viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
@@ -123,7 +138,8 @@ export function useRecursosList() {
         staleTime: 0,
         refetchOnMount: "always",
     });
-    const catalogQuery = viewActive ? activeProfilesQuery : inactiveProfilesQuery;
+
+    const catalogQuery = viewActive ? activeOrPendingQuery : inactiveProfilesQuery;
 
     const projectsQuery = useQuery({
         queryKey: ["projects-active-filter"],
@@ -139,19 +155,21 @@ export function useRecursosList() {
 
     const activeProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = activeProfilesQuery.data?.content ?? [];
+            const profiles = (activeOrPendingQuery.data?.content ?? [])
+                .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [activeProfilesQuery.data?.content],
+        [activeOrPendingQuery.data?.content],
     );
 
     const inactiveProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = inactiveProfilesQuery.data?.content ?? [];
+            const profiles = (inactiveProfilesQuery.data?.content ?? [])
+                .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
             return [...profiles].sort((a, b) =>
@@ -160,6 +178,7 @@ export function useRecursosList() {
         },
         [inactiveProfilesQuery.data?.content],
     );
+
     const currentProfiles = viewActive ? activeProfiles : inactiveProfiles;
 
     const projects = useMemo(
@@ -252,11 +271,21 @@ export function useRecursosList() {
         setPage(0);
     }
 
+    function setStatusTab(status: StatusRecurso) {
+        setViewActive(true);
+        const next = { ...filters, statusRecurso: status };
+        replaceFilters(next);
+        const params = new URLSearchParams(searchParams);
+        params.set("statusRecurso", status);
+        setSearchParams(params, { replace: true });
+    }
+
     return {
         viewActive,
         setViewActive: handleViewActiveChange,
         filters,
         setFilter,
+        setStatusTab,
         applyFilters,
         clearFilters,
         page,

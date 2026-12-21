@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import type { StackItem } from "../components/StackInput/StackInput";
 import { SOFTSKILLS_LIST } from "../profile";
 import { profilesApi } from "../api/profiles.api";
+import { getApiError } from "@/lib/axios";
 import type {
   EquipmentStatus,
   ProfileFormState,
@@ -99,6 +100,8 @@ export function useTalentoDetalhe(id: string | undefined) {
   const [stacks, setStacks] = useState<StackItem[]>([]);
   const [initialEquipments, setInitialEquipments] = useState<ResourceEquipment[]>([]);
   const [equipments, setEquipments] = useState<ResourceEquipment[]>([]);
+  const [equipmentToDelete, setEquipmentToDelete] = useState<ResourceEquipment | null>(null);
+  const equipmentSnapshot = useRef<{ id: string | undefined; items: ResourceEquipment[] }>({ id, items: [] });
   const queryClient = useQueryClient();
   const [form, setForm] = useState<ProfileFormState>(emptyForm());
   const [submitted, setSubmitted] = useState(false);
@@ -119,13 +122,22 @@ export function useTalentoDetalhe(id: string | undefined) {
   });
 
   useEffect(() => {
-    if (!fetchedEquipments) {
-      setInitialEquipments([]);
-      setEquipments([]);
-      return;
-    }
-    setInitialEquipments(fetchedEquipments);
-    setEquipments(fetchedEquipments);
+    const previous = equipmentSnapshot.current;
+    const next = fetchedEquipments ?? [];
+    // Preserve as edições locais das outras máquinas ao atualizar a lista após excluir.
+    setEquipments((current) => {
+      if (previous.id !== id) return next;
+      return [
+        ...next.map((item) => {
+          const draft = current.find((equipment) => equipment.id === item.id);
+          const original = previous.items.find((equipment) => equipment.id === item.id);
+          return draft && original && hasEquipmentChanged(draft, original) ? draft : item;
+        }),
+        ...current.filter((item) => item.id.startsWith(TEMP_EQUIPMENT_PREFIX)),
+      ];
+    });
+    setInitialEquipments(next);
+    equipmentSnapshot.current = { id, items: next };
   }, [id, fetchedEquipments]);
 
   useEffect(() => {
@@ -293,8 +305,35 @@ export function useTalentoDetalhe(id: string | undefined) {
       );
     },
   });
+  const deleteEquipmentMutation = useMutation({
+    mutationFn: async ({ profileId, equipmentId }: { profileId: string; equipmentId: string }) => {
+      if (equipmentId.startsWith(TEMP_EQUIPMENT_PREFIX)) return;
+      await queryClient.cancelQueries({ queryKey: ["profile-equipments", profileId] });
+      await profilesApi.deleteEquipment(profileId, equipmentId);
+    },
+    onSuccess: (_, { profileId, equipmentId }) => {
+      setEquipments((current) => current.filter((item) => item.id !== equipmentId));
+      setInitialEquipments((current) => current.filter((item) => item.id !== equipmentId));
+      if (!equipmentId.startsWith(TEMP_EQUIPMENT_PREFIX)) {
+        queryClient.setQueryData<ResourceEquipment[]>(["profile-equipments", profileId], (current) =>
+          current?.filter((item) => item.id !== equipmentId),
+        );
+      }
+      setEquipmentToDelete(null);
+      toast.success("Máquina excluída com sucesso.");
+    },
+    onError: (error) => {
+      toast.error(getApiError(error, "Não foi possível excluir a máquina."));
+    },
+  });
+
+  const confirmDeleteEquipment = () => {
+    if (!id || !equipmentToDelete || deleteEquipmentMutation.isPending || saveMutation.isPending) return;
+    deleteEquipmentMutation.mutate({ profileId: id, equipmentId: equipmentToDelete.id });
+  };
+
   const handleSave = () => {
-    if (!id) return;
+    if (!id || saveMutation.isPending || deleteEquipmentMutation.isPending) return;
 
     const registrationRequired = form.registrationStatus !== "NOT_REQUIRED";
     const validationErrors = validateProfileDetails(form);
@@ -339,7 +378,11 @@ export function useTalentoDetalhe(id: string | undefined) {
     form,
     stacks,
     equipments,
-    saving: saveMutation.isPending,
+    saving: saveMutation.isPending || deleteEquipmentMutation.isPending,
+    equipmentToDelete,
+    setEquipmentToDelete,
+    deletingEquipment: deleteEquipmentMutation.isPending,
+    confirmDeleteEquipment,
     loading,
     setStacks,
     updateField,

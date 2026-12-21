@@ -50,6 +50,7 @@ describe("Componente RecursosList", () => {
         setViewActive: vi.fn(),
         filters: { ...EMPTY_PROFILE_FILTERS },
         setFilter: vi.fn(),
+        setStatusTab: vi.fn(),
         applyFilters: vi.fn(),
         clearFilters: vi.fn(),
         page: 0,
@@ -159,7 +160,7 @@ describe("Componente RecursosList", () => {
         fireEvent.click(screen.getByRole("button", { name: "Inativar João Silva" }));
         expect(screen.getByText("Deseja realmente inativar João Silva?")).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Inativar perfil" }));
+        fireEvent.click(screen.getByRole("button", { name: "Inativar" }));
 
         await waitFor(() => {
             expect(profilesApi.deactivateProfile).toHaveBeenCalledWith("1");
