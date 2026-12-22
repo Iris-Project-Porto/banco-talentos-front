@@ -114,13 +114,13 @@ export function PersonCard({
           <p className="font-bold text-base text-slate-900 truncate">{name}</p>
           {email && <p className="text-xs text-slate-400 truncate">{email}</p>}
         </div>
-        {badgeVariant && nivel && (
-          <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
-        )}
       </div>
 
       <div className="flex flex-wrap gap-1">
         {area && <Tag kind="area">{area}</Tag>}
+        {badgeVariant && nivel && (
+          <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
+        )}
         {resourceLabel && resourceTagKind ? (
           <Tag kind={resourceTagKind}>{resourceLabel}</Tag>
         ) : allocationTagKind && allocationLabel ? (
