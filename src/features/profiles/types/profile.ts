@@ -33,7 +33,7 @@ export interface ResourceEquipment {
 
 export interface UserProfile {
     id: string;
-    status: "PENDING" | "ACTIVE" | string;
+    status: "PENDING" | "ACTIVE" | "INACTIVE" | string;
     nivel?: string;
     level?: string;
     levelOverride?: string;
