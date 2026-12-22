@@ -12,7 +12,7 @@ export function TalentoDetalheHeader({ profile, form }: Props) {
     const rawResourceStatus = profile.resourceStatus;
     const normalizedResourceStatus = rawResourceStatus === "ALLOCATED" ? "ALLOCATED" : "AVAILABLE";
     const isAllocated = normalizedResourceStatus === "ALLOCATED";
-    const resourceStatusLabel = RESOURCE_STATUS_LABELS[normalizedResourceStatus];
+    const resourceStatusLabel = !isAtivo ? RESOURCE_STATUS_LABELS.INACTIVE : RESOURCE_STATUS_LABELS[normalizedResourceStatus];
     const nivel = form.levelOverride || profile.nivel;
     const ns = nivel ? NIVEL_STYLE[nivel] : null;
     const expLabel =
@@ -31,7 +31,7 @@ export function TalentoDetalheHeader({ profile, form }: Props) {
                             >
                                 {profile.name}
                             </h1>
-                            <Tag kind={isAllocated ? "status-info" : "status-success"}>
+                            <Tag kind={!isAtivo ? "area" :isAllocated ? "status-info" : "status-success"}>
                                 {resourceStatusLabel}
                             </Tag>
                         </div>
@@ -52,13 +52,6 @@ export function TalentoDetalheHeader({ profile, form }: Props) {
                                 {NIVEL_LABELS[nivel] ?? nivel}
                             </span>
                         )}
-                        <span
-                            className={`px-2.5 py-1 rounded-full text-xs font-medium ${
-                                isAtivo ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-600"
-                            }`}
-                        >
-                            {isAtivo ? "Ativo" : "Não ativo"}
-                        </span>
                     </div>
                 </div>
                 {expLabel && <p className="text-xs text-gray-400 mt-1">{expLabel} de experiência</p>}
