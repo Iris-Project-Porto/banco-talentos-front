@@ -18,6 +18,7 @@ interface Props {
   createdAt?: string;
   href?: string;
   registrationStatus?: string;
+  status?: "ACTIVE" | "INACTIVE" | "PENDING" | string;
   onDeactivate?: () => void;
   onDelete?: () => void;
 }
@@ -40,10 +41,11 @@ const ALOC_LABEL: Record<string, string> = {
   "Em Transição (saindo de projeto)": "Em Transição",
 };
 
-const RESOURCE_STATUS_TAG: Record<string, "status-success" | "status-info" | "status-warning"> = {
+const RESOURCE_STATUS_TAG: Record<string, "area" | "status-success" | "status-info" | "status-warning"> = {
   AVAILABLE: "status-success",
   ALLOCATED: "status-info",
   PENDING_REGISTRATION: "status-warning",
+  INACTIVE: "area",
 };
 
 const REG_STATUS_TAG: Record<string, "status-success" | "status-info" | "status-warning" | "status-alert"> = {
@@ -74,14 +76,16 @@ export function PersonCard({
   createdAt,
   href,
   registrationStatus,
+  status,
   isActive,
   onDeactivate,
   onDelete,
 }: Props) {
   const badgeVariant = nivel ? NIVEL_BADGE[nivel] : undefined;
 
-  const resourceLabel = resourceStatus ? RESOURCE_STATUS_LABELS[resourceStatus] : undefined;
-  const resourceTagKind = resourceStatus ? RESOURCE_STATUS_TAG[resourceStatus] : undefined;
+  const isInactive = status === "INACTIVE";
+  const resourceLabel = isInactive ? RESOURCE_STATUS_LABELS.INACTIVE : resourceStatus ? RESOURCE_STATUS_LABELS[resourceStatus] : undefined;
+  const resourceTagKind = isInactive ? RESOURCE_STATUS_TAG.INACTIVE : resourceStatus ? RESOURCE_STATUS_TAG[resourceStatus] : undefined;
 
   const allocationTagKind = allocationStatus ? ALOC_TAG[allocationStatus] : undefined;
   const allocationLabel = allocationStatus
@@ -110,13 +114,13 @@ export function PersonCard({
           <p className="font-bold text-base text-slate-900 truncate">{name}</p>
           {email && <p className="text-xs text-slate-400 truncate">{email}</p>}
         </div>
-        {badgeVariant && nivel && (
-          <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
-        )}
       </div>
 
       <div className="flex flex-wrap gap-1">
         {area && <Tag kind="area">{area}</Tag>}
+        {badgeVariant && nivel && (
+          <Badge variant={badgeVariant} className="shrink-0">{NIVEL_LABELS[nivel] ?? nivel}</Badge>
+        )}
         {resourceLabel && resourceTagKind ? (
           <Tag kind={resourceTagKind}>{resourceLabel}</Tag>
         ) : allocationTagKind && allocationLabel ? (

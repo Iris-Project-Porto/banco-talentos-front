@@ -186,6 +186,7 @@ export function RecursosList() {
                                         skills={profile.skills}
                                         createdAt={profile.createdAt}
                                         registrationStatus={profile.registrationStatus}
+                                        status={profile.status}
                                         onDeactivate={() => setProfileToDeactivate(profile)}
                                         onDelete={() => setProfileToDelete(profile)}
                                     />
