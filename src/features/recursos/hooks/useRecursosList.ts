@@ -96,6 +96,7 @@ export function useRecursosList() {
 
     const [filters, setFilters] = useState<ProfileListFilters>(initialFilters);
     const [applied, setApplied] = useState<ProfileListFilters>(initialFilters);
+    const [isLoading, setIsLoading] = useState(true);
     const [viewActive, setViewActive] = useState(true);
     const [page, setPage] = useState(0);
     const [pageSize, setPageSizeState] = useState(RECURSOS_PAGE_SIZE);
@@ -161,10 +162,11 @@ export function useRecursosList() {
 
     const activeProfiles = useMemo<UserProfile[]>(
         () => {
+            setIsLoading(true);
             const profiles = (activeProfilesQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
-
+            setIsLoading(false);
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
@@ -174,10 +176,12 @@ export function useRecursosList() {
 
     const inactiveProfiles = useMemo<UserProfile[]>(
         () => {
+            setIsLoading(true);
             const profiles = (inactiveProfilesQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             profiles.push(...(pendingProfilesQuery.data?.content ?? []).filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined));
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+            setIsLoading(false);
 
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
@@ -302,7 +306,8 @@ export function useRecursosList() {
         profiles: pageProfiles,
         totalElements,
         totalPages,
-        isLoading: catalogQuery.isLoading && !catalogQuery.data,
+        isLoading,
+        setIsLoading,
         isError: catalogQuery.isError,
         skillParam,
         clearSkillFilter,

@@ -27,6 +27,7 @@ export function RecursosList() {
         totalElements,
         totalPages,
         isLoading,
+        setIsLoading,
         isError,
         skillParam,
         projects,
@@ -78,7 +79,7 @@ export function RecursosList() {
             <div className="flex w-fit items-center gap-1 rounded-lg bg-slate-100 p-1">
                 <button
                     type="button"
-                    onClick={() => setViewActive(true)}
+                    onClick={() => {setViewActive(true); setIsLoading(true);}}
                     className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
                         viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                     }`}
@@ -87,7 +88,7 @@ export function RecursosList() {
                 </button>
                 <button
                     type="button"
-                    onClick={() => setViewActive(false)}
+                    onClick={() => {setViewActive(false); setIsLoading(true);}}
                     className={`rounded-md px-4 py-1.5 text-xs font-semibold transition-colors ${
                         !viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                     }`}
