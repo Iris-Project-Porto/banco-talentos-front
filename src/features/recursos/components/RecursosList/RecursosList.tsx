@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import { Card, ConfirmModal, Pagination } from "@/components/ui";
@@ -17,7 +17,6 @@ export function RecursosList() {
         setViewActive,
         filters,
         setFilter,
-        setStatusTab,
         applyFilters,
         clearFilters,
         page,
@@ -74,19 +73,6 @@ export function RecursosList() {
         }
     }
 
-    const activeStatus = filters.statusRecurso || "AVAILABLE";
-    const statusTabs = [
-        { value: "AVAILABLE" as const, label: "Disponível" },
-        { value: "ALLOCATED" as const, label: "Alocado" },
-        { value: "PENDING_REGISTRATION" as const, label: "Cadastro pendente" },
-    ];
-
-    useEffect(() => {
-        if (!filters.statusRecurso && setStatusTab) {
-            setStatusTab("AVAILABLE");
-        }
-    }, [filters.statusRecurso, setStatusTab]);
-
     return (
         <>
             <div className="flex w-fit items-center gap-1 rounded-lg bg-slate-100 p-1">
@@ -119,25 +105,6 @@ export function RecursosList() {
                 onApply={applyFilters}
                 onClear={clearFilters}
             />
-
-            <div className="flex gap-6 overflow-x-auto border-b border-slate-200" role="tablist" aria-label="Status dos recursos">
-                {statusTabs.map((tab) => (
-                    <button
-                        key={tab.value}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeStatus === tab.value}
-                        onClick={() => setStatusTab(tab.value)}
-                        className={`whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-medium transition-colors ${
-                            activeStatus === tab.value
-                                ? "border-pink text-pink"
-                                : "border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700"
-                        }`}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
 
             {skillParam && (
                 <div className="flex w-fit items-center gap-2 rounded-md border border-pink/20 bg-pink/10 px-3 py-1.5 text-pink">

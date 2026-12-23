@@ -25,8 +25,15 @@ export const profilesApi = {
         resourceStatus?: UserProfile["resourceStatus"],
     ) => {
         const params = new URLSearchParams({ page: String(page), size: String(size) });
-        if (skill) params.append("skill", skill);
-        if (resourceStatus) params.append("resourceStatus", resourceStatus);
+        if (skill && resourceStatus) {
+            return http.get(`/v1/admin/profiles?${params.toString()}&skill=${skill}&resourceStatus=${resourceStatus}`).then((r) => r.data);
+        }
+        if (skill) {
+            return http.get(`/v1/admin/profiles?${params.toString()}&skill=${skill}`).then((r) => r.data);
+        }
+        if (resourceStatus) {
+            return http.get(`/v1/admin/profiles?${params.toString()}&resourceStatus=${resourceStatus}`).then((r) => r.data);
+        }
         return http.get(`/v1/admin/profiles?${params.toString()}`).then((r) => r.data);
     },
 

@@ -111,20 +111,26 @@ export function useRecursosList() {
     }, [statusParam]);
 
     const selectedResourceStatus = applied.statusRecurso || "AVAILABLE";
-    const isPendingRegistrationTab = viewActive && selectedResourceStatus === "PENDING_REGISTRATION";
 
-    const activeOrPendingQuery = useQuery({
+    const activeProfilesQuery = useQuery({
+        queryKey: ["profiles-catalog", "active", selectedResourceStatus],
+        queryFn: () => profilesApi.getAtivos(0, 1000),
+        enabled: viewActive,
+        placeholderData: keepPreviousData,
+        staleTime: 0,
+        refetchOnMount: "always",
+    });
+
+    const pendingProfilesQuery = useQuery({
         queryKey: ["profiles-catalog", "active", selectedResourceStatus],
         queryFn: () =>
-            isPendingRegistrationTab
-                ? profilesApi.getAllProfiles(
+            profilesApi.getAllProfiles(
                     0,
                     1000,
                     undefined,
                     "PENDING_REGISTRATION",
-                )
-                : profilesApi.getAtivos(0, 1000),
-        enabled: viewActive,
+                ),
+        enabled: !viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
         refetchOnMount: "always",
@@ -139,7 +145,7 @@ export function useRecursosList() {
         refetchOnMount: "always",
     });
 
-    const catalogQuery = viewActive ? activeOrPendingQuery : inactiveProfilesQuery;
+    const catalogQuery = viewActive ? activeProfilesQuery : (inactiveProfilesQuery && pendingProfilesQuery);
 
     const projectsQuery = useQuery({
         queryKey: ["projects-active-filter"],
@@ -155,7 +161,7 @@ export function useRecursosList() {
 
     const activeProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = (activeOrPendingQuery.data?.content ?? [])
+            const profiles = (activeProfilesQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
@@ -163,20 +169,21 @@ export function useRecursosList() {
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [activeOrPendingQuery.data?.content],
+        [activeProfilesQuery.data?.content],
     );
 
     const inactiveProfiles = useMemo<UserProfile[]>(
         () => {
             const profiles = (inactiveProfilesQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
+            profiles.push(...(pendingProfilesQuery.data?.content ?? []).filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined));
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
 
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [inactiveProfilesQuery.data?.content],
+        [inactiveProfilesQuery.data?.content, pendingProfilesQuery.data?.content],
     );
 
     const currentProfiles = viewActive ? activeProfiles : inactiveProfiles;
