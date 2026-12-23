@@ -96,6 +96,7 @@ export function useRecursosList() {
 
     const [filters, setFilters] = useState<ProfileListFilters>(initialFilters);
     const [applied, setApplied] = useState<ProfileListFilters>(initialFilters);
+    const [isLoading, setIsLoading] = useState(true);
     const [viewActive, setViewActive] = useState(true);
     const [page, setPage] = useState(0);
     const [pageSize, setPageSizeState] = useState(RECURSOS_PAGE_SIZE);
@@ -110,21 +111,25 @@ export function useRecursosList() {
         }
     }, [statusParam]);
 
-    const selectedResourceStatus = applied.statusRecurso || "AVAILABLE";
-    const isPendingRegistrationTab = viewActive && selectedResourceStatus === "PENDING_REGISTRATION";
+    const activeProfilesQuery = useQuery({
+        queryKey: ["profiles-catalog", "active"],
+        queryFn: () => profilesApi.getAtivos(0, 1000),
+        enabled: viewActive,
+        placeholderData: keepPreviousData,
+        staleTime: 0,
+        refetchOnMount: "always",
+    });
 
-    const activeOrPendingQuery = useQuery({
-        queryKey: ["profiles-catalog", "active", selectedResourceStatus],
+    const pendingProfilesQuery = useQuery({
+        queryKey: ["profiles-catalog", "active", "PENDING_REGISTRATION"],
         queryFn: () =>
-            isPendingRegistrationTab
-                ? profilesApi.getAllProfiles(
+            profilesApi.getAllProfiles(
                     0,
                     1000,
                     undefined,
                     "PENDING_REGISTRATION",
-                )
-                : profilesApi.getAtivos(0, 1000),
-        enabled: viewActive,
+                ),
+        enabled: !viewActive,
         placeholderData: keepPreviousData,
         staleTime: 0,
         refetchOnMount: "always",
@@ -139,7 +144,7 @@ export function useRecursosList() {
         refetchOnMount: "always",
     });
 
-    const catalogQuery = viewActive ? activeOrPendingQuery : inactiveProfilesQuery;
+    const catalogQuery = viewActive ? activeProfilesQuery : (inactiveProfilesQuery && pendingProfilesQuery);
 
     const projectsQuery = useQuery({
         queryKey: ["projects-active-filter"],
@@ -155,28 +160,32 @@ export function useRecursosList() {
 
     const activeProfiles = useMemo<UserProfile[]>(
         () => {
-            const profiles = (activeOrPendingQuery.data?.content ?? [])
+            setIsLoading(true);
+            const profiles = (activeProfilesQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
-
+            setIsLoading(false);
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [activeOrPendingQuery.data?.content],
+        [activeProfilesQuery.data?.content],
     );
 
     const inactiveProfiles = useMemo<UserProfile[]>(
         () => {
+            setIsLoading(true);
             const profiles = (inactiveProfilesQuery.data?.content ?? [])
                 .filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined);
+            profiles.push(...(pendingProfilesQuery.data?.content ?? []).filter((profile: UserProfile) => deriveStatusRecurso(profile) !== undefined));
             const collator = new Intl.Collator("pt-BR", { sensitivity: "base" });
+            setIsLoading(false);
 
             return [...profiles].sort((a, b) =>
                 collator.compare(a.name?.trim() ?? "", b.name?.trim() ?? ""),
             );
         },
-        [inactiveProfilesQuery.data?.content],
+        [inactiveProfilesQuery.data?.content, pendingProfilesQuery.data?.content],
     );
 
     const currentProfiles = viewActive ? activeProfiles : inactiveProfiles;
@@ -295,7 +304,8 @@ export function useRecursosList() {
         profiles: pageProfiles,
         totalElements,
         totalPages,
-        isLoading: catalogQuery.isLoading && !catalogQuery.data,
+        isLoading,
+        setIsLoading,
         isError: catalogQuery.isError,
         skillParam,
         clearSkillFilter,
