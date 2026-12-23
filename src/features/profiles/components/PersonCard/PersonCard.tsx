@@ -94,13 +94,14 @@ export function PersonCard({
   const hardSkills = skills?.filter((ps) => ps.type !== "SOFT" && ps.skill?.type !== "SOFT") || [];
 
   const isPendingRegistration = resourceStatus === "PENDING_REGISTRATION";
+  const isInactive = isActive === false;
   const showDeactivate = Boolean(isActive && onDeactivate);
   const actionsPadding = showDeactivate && onDelete ? "pr-16" : showDeactivate || onDelete ? "pr-8" : "";
   const cardClassName = `bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all ${
     isPendingRegistration
-      ? "opacity-50 cursor-default"
+      ? "cursor-default"
       : "hover:shadow-card-hover hover:-translate-y-px cursor-pointer"
-  }`;
+  } ${isPendingRegistration || isInactive ? "opacity-50" : ""}`;
 
   const content = (
     <>
