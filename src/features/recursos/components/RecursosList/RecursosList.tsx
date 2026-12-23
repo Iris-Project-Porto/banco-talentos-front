@@ -106,7 +106,7 @@ export function RecursosList() {
                         !viewActive ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                     }`}
                 >
-                    Inativos / Histórico
+                    Pendentes / Inativos
                 </button>
             </div>
 
