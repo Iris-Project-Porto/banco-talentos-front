@@ -162,6 +162,55 @@ describe("Edição de recurso sem aprovação manual", () => {
         expect(await screen.findByRole("heading", { name: "Recursos" })).toBeInTheDocument();
     });
 
+    it("deve bloquear a edição do recurso inativo e reativá-lo pelo status ACTIVE", async () => {
+        const inactiveProfile: UserProfile = {
+            id: "recurso-inativo",
+            name: "Recurso inativo",
+            status: "INACTIVE",
+            registrationStatus: "NOT_REQUIRED",
+        };
+        const activeProfile: UserProfile = { ...inactiveProfile, status: "ACTIVE" };
+        vi.mocked(profilesApi.getProfileById)
+            .mockResolvedValueOnce(inactiveProfile)
+            .mockResolvedValue(activeProfile);
+        vi.mocked(profilesApi.updateProfile).mockResolvedValue(activeProfile);
+
+        const user = userEvent.setup();
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+        render(
+            <QueryClientProvider client={queryClient}>
+                <MemoryRouter initialEntries={["/admin/talentos/recurso-inativo"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                    <Routes>
+                        <Route path="/admin/talentos/:id" element={<TalentoDetalhe />} />
+                    </Routes>
+                </MemoryRouter>
+            </QueryClientProvider>,
+        );
+
+        expect(await screen.findByRole("heading", { name: "Recurso inativo" })).toBeInTheDocument();
+        expect(screen.getByLabelText("LinkedIn")).toBeDisabled();
+        expect(screen.queryByRole("button", { name: "Salvar alterações" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Reativar" })).toBeInTheDocument();
+
+        await user.click(screen.getByRole("button", { name: "Informações do Recurso" }));
+        expect(screen.getByLabelText("Status da Matrícula")).toBeDisabled();
+
+        await user.click(screen.getByRole("button", { name: "Reativar" }));
+        await waitFor(() => {
+            expect(profilesApi.updateProfile).toHaveBeenCalledWith(
+                "recurso-inativo",
+                { status: "ACTIVE" },
+            );
+        });
+
+        expect(await screen.findByRole("button", { name: "Salvar alterações" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Reativar" })).not.toBeInTheDocument();
+        expect(toast.success).toHaveBeenCalledWith("Recurso reativado com sucesso.");
+
+        await user.click(screen.getByRole("button", { name: "Dados Básicos" }));
+        expect(screen.getByLabelText("LinkedIn")).toBeEnabled();
+    });
+
     it("deve exibir a tag Alocado ao lado do nome quando resourceStatus for ALLOCATED", async () => {
         const profile = {
             id: "recurso-2",
