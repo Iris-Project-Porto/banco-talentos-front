@@ -37,6 +37,28 @@ describe('Componente StackInput', () => {
         expect(screen.getByText('Escala de nível')).toBeInTheDocument();
     });
 
+    it('deve ocultar a seta e bloquear edição quando desabilitado', () => {
+        const handleChange = vi.fn();
+        render(
+            <StackInput
+                value={[{ name: 'React', level: 7 }]}
+                onChange={handleChange}
+                skills={hardSkills}
+                placeholder={hardSkillsPlaceholder}
+                disabled
+            />,
+        );
+
+        expect(screen.getByPlaceholderText(hardSkillsPlaceholder)).toBeDisabled();
+        expect(screen.queryByRole('button', { name: 'Mostrar todas as sugestões' })).not.toBeInTheDocument();
+        expect(screen.getByTitle('Editar nível')).toBeDisabled();
+
+        const removeButton = screen.getByTitle('Remover');
+        expect(removeButton).toBeDisabled();
+        fireEvent.click(removeButton);
+        expect(handleChange).not.toHaveBeenCalled();
+    });
+
     it('deve mostrar a lista de sugestões filtradas ao digitar um valor correspondente', () => {
         const skills: Skill[] = [
             ...hardSkills,

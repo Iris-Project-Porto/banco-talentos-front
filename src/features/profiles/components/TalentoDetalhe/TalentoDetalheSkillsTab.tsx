@@ -12,6 +12,7 @@ interface Props {
     onSoftSkillsChange: (softSkills: StackItem[]) => void;
     saving: boolean;
     onSave: () => void;
+    isReadOnly?: boolean;
 }
 
 export function TalentoDetalheSkillsTab({
@@ -21,6 +22,7 @@ export function TalentoDetalheSkillsTab({
     onSoftSkillsChange,
     saving,
     onSave,
+    isReadOnly = false,
 }: Props) {
     const {
         data: activeSkillsPage,
@@ -50,6 +52,7 @@ export function TalentoDetalheSkillsTab({
                     onChange={setStacks}
                     skills={hardSkills}
                     placeholder="Ex: React, Python, Docker..."
+                    disabled={isReadOnly}
                 />
             </Section>
             <Section title="Avaliação de Soft Skills (Admin)">
@@ -63,14 +66,17 @@ export function TalentoDetalheSkillsTab({
                     onChange={onSoftSkillsChange}
                     skills={softSkills}
                     placeholder="Ex: Comunicação Assertiva, Trabalho em equipe e colaboração..."
+                    disabled={isReadOnly}
                 />
             </Section>
 
-            <FloatingActionButton
-                label={saving ? "Salvando..." : "Salvar alterações"}
-                loading={saving}
-                onClick={onSave}
-            />
+            {!isReadOnly && (
+                <FloatingActionButton
+                    label={saving ? "Salvando..." : "Salvar alterações"}
+                    loading={saving}
+                    onClick={onSave}
+                />
+            )}
         </div>
     );
 }
