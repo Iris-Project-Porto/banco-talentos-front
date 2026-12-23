@@ -24,7 +24,7 @@ interface Props {
 
 export function GeneralFields({ canEdit, dependencies }: Props) {
     const { register, control, formState: { errors } } = useFormContext<VagaFormData>();
-    const { projects, filteredSquads, loadingProjects, loadingSquads } = dependencies;
+    const { filteredProjects, filteredSquads, loadingProjects, loadingSquads } = dependencies;
 
     return (
         <div className="flex flex-col gap-5">
@@ -49,7 +49,7 @@ export function GeneralFields({ canEdit, dependencies }: Props) {
                             label="Projeto *"
                             options={[
                                 { value: "", label: loadingProjects ? "Carregando..." : "Selecione um projeto" },
-                                ...projects.map((p: { id: string; name: string }) => ({ value: p.id, label: p.name })),
+                                ...filteredProjects.map((p: { id: string; name: string }) => ({ value: p.id, label: p.name })),
                             ]}
                             error={errors.projectId?.message}
                             disabled={loadingProjects || !canEdit}

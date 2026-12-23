@@ -241,7 +241,7 @@ export function VagaWizard({ initial, saving, onSave, onCancel, onAllocationSucc
     }
 
     const formValues = methods.getValues();
-    const currentProjectName = (vagaDependencies.projects as Array<{ id: string; name?: string }>).find((p: { id: string; name?: string }) => p.id === formValues.projectId)?.name || initial.projectName;
+    const currentProjectName = (vagaDependencies.filteredProjects as Array<{ id: string; name?: string }>).find((p: { id: string; name?: string }) => p.id === formValues.projectId)?.name || initial.projectName;
     const currentSquadName = (vagaDependencies.filteredSquads as Array<{ id: string; name?: string }>).find((s: { id: string; name?: string }) => s.id === formValues.squadId)?.name || initial.squadName;
 
     const vagaSummary = {
