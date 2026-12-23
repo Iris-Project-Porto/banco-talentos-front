@@ -111,10 +111,8 @@ export function useRecursosList() {
         }
     }, [statusParam]);
 
-    const selectedResourceStatus = applied.statusRecurso || "AVAILABLE";
-
     const activeProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "active", selectedResourceStatus],
+        queryKey: ["profiles-catalog", "active"],
         queryFn: () => profilesApi.getAtivos(0, 1000),
         enabled: viewActive,
         placeholderData: keepPreviousData,
@@ -123,7 +121,7 @@ export function useRecursosList() {
     });
 
     const pendingProfilesQuery = useQuery({
-        queryKey: ["profiles-catalog", "active", selectedResourceStatus],
+        queryKey: ["profiles-catalog", "active", "PENDING_REGISTRATION"],
         queryFn: () =>
             profilesApi.getAllProfiles(
                     0,
