@@ -16,6 +16,10 @@ export function useVagaDependencies(selectedProjectId: string, selectedSquadId: 
     const projects = projectsData?.content || [];
     const allSquads = squadsData?.content || [];
 
+    const filteredProjects = useMemo(() => {
+        return projects.filter((p: any) => p.squads && p.squads.length > 0);
+    }, [projects]);
+
     const filteredSquads = useMemo(() => {
         return allSquads.filter((s: any) => s.projectId === selectedProjectId || s.project?.id === selectedProjectId);
     }, [allSquads, selectedProjectId]);
@@ -29,5 +33,5 @@ export function useVagaDependencies(selectedProjectId: string, selectedSquadId: 
         }
     }, [selectedProjectId, filteredSquads, selectedSquadId, setValue]);
 
-    return { projects, filteredSquads, loadingProjects, loadingSquads };
+    return { filteredProjects, filteredSquads, loadingProjects, loadingSquads };
 }

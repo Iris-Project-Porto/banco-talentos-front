@@ -11,7 +11,7 @@ const FormWrapper = ({ children, defaultValues = {} }: { children: React.ReactNo
 
 describe('GeneralFields Component', () => {
     const mockDependencies = {
-        projects: [{ id: 'p1', name: 'Projeto Alpha' }],
+        filteredProjects: [{ id: 'p1', name: 'Projeto Alpha' }],
         filteredSquads: [{ id: 's1', projectId: 'p1', name: 'Squad A' }],
         loadingProjects: false,
         loadingSquads: false,
