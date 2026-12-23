@@ -180,6 +180,23 @@ describe("AllocationStep Component", () => {
         expect(screen.queryByLabelText(/Dedicação/i)).not.toBeInTheDocument();
     });
 
+    it("deve limitar cargo/função a 100 caracteres sem contador", () => {
+        renderWithClient(
+            <AllocationStep
+                vaga={mockVaga}
+                selectedMatches={[mockMatches[0]]}
+                onConfirm={vi.fn()}
+            />
+        );
+
+        const role = screen.getByLabelText("Cargo/função");
+        expect(role).toHaveAttribute("maxLength", "100");
+        expect(screen.queryByText("0/100")).not.toBeInTheDocument();
+
+        fireEvent.change(role, { target: { value: "C".repeat(120) } });
+        expect(role).toHaveValue("C".repeat(100));
+    });
+
     it("não deve renderizar o botão Voltar", () => {
         renderWithClient(
             <AllocationStep
@@ -343,6 +360,25 @@ describe("AllocationStep Component", () => {
         expect(screen.getByText("Informe a data de início")).toBeInTheDocument();
         expect(toast).toHaveBeenCalledWith(FORM_VALIDATION_MESSAGE, expect.any(Object));
         expect(screen.getByText("Informe o cargo/função")).toBeInTheDocument();
+        expect(handleConfirm).not.toHaveBeenCalled();
+    });
+
+    it("deve impedir confirmação se o cargo/função carregado exceder 100 caracteres", async () => {
+        const handleConfirm = vi.fn();
+        const user = userEvent.setup();
+        const overLimitMatch = { ...mockMatches[0], description: "C".repeat(101) };
+
+        renderWithClient(
+            <AllocationStep
+                vaga={mockVaga}
+                selectedMatches={[overLimitMatch]}
+                onConfirm={handleConfirm}
+            />
+        );
+
+        await user.click(screen.getByRole("button", { name: "Confirmar Alocação de Lucas" }));
+
+        expect(screen.getByText("Cargo/função deve ter no máximo 100 caracteres")).toBeInTheDocument();
         expect(handleConfirm).not.toHaveBeenCalled();
     });
 

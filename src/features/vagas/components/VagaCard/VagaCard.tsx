@@ -115,7 +115,7 @@ export function VagaCard({ vaga, onEdit, onCancel, onDelete }: Props) {
             <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-400 mt-auto">
                 <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    Alocação: {vaga.estimatedAllocationWeeks} sem
+                    Alocação: {vaga.estimatedAllocationWeeks != null ? `${vaga.estimatedAllocationWeeks} sem` : "—"}
                 </span>
                 <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" />
