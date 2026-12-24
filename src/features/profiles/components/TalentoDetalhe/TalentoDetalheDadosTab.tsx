@@ -8,6 +8,7 @@ interface Props {
     updateField: ProfileFormUpdater;
     saving: boolean;
     onSave: () => void;
+    isReadOnly?: boolean;
 }
 
 export function TalentoDetalheDadosTab({
@@ -15,6 +16,7 @@ export function TalentoDetalheDadosTab({
     updateField,
     saving,
     onSave,
+    isReadOnly = false,
 }: Props) {
     return (
         <div className="flex w-full min-w-0 flex-col gap-4 pb-24">
@@ -67,11 +69,13 @@ export function TalentoDetalheDadosTab({
                 />
             </Section>
 
-            <FloatingActionButton
-                label="Salvar alterações"
-                loading={saving}
-                onClick={onSave}
-            />
+            {!isReadOnly && (
+                <FloatingActionButton
+                    label="Salvar alterações"
+                    loading={saving}
+                    onClick={onSave}
+                />
+            )}
         </div>
     );
 }

@@ -20,6 +20,7 @@ interface Props {
   updateField: ProfileFormUpdater;
   saving: boolean;
   onSave: () => void;
+  isReadOnly?: boolean;
 }
 
 export function TalentoDetalheCorporativaTab({
@@ -31,6 +32,7 @@ export function TalentoDetalheCorporativaTab({
   updateField,
   saving,
   onSave,
+  isReadOnly = false,
 }: Props) {
 
   return (
@@ -66,11 +68,13 @@ export function TalentoDetalheCorporativaTab({
         />
       </CorporateCard>
 
-      <FloatingActionButton
-        label={saving ? "Salvando..." : "Salvar alterações"}
-        loading={saving}
-        onClick={onSave}
-      />
+      {!isReadOnly && (
+        <FloatingActionButton
+          label={saving ? "Salvando..." : "Salvar alterações"}
+          loading={saving}
+          onClick={onSave}
+        />
+      )}
     </div>
   );
 }

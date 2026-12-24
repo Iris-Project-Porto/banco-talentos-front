@@ -83,9 +83,9 @@ export function PersonCard({
 }: Props) {
   const badgeVariant = nivel ? NIVEL_BADGE[nivel] : undefined;
 
-  const isInactive = status === "INACTIVE";
-  const resourceLabel = isInactive ? RESOURCE_STATUS_LABELS.INACTIVE : resourceStatus ? RESOURCE_STATUS_LABELS[resourceStatus] : undefined;
-  const resourceTagKind = isInactive ? RESOURCE_STATUS_TAG.INACTIVE : resourceStatus ? RESOURCE_STATUS_TAG[resourceStatus] : undefined;
+  const isInactiveStatus = status === "INACTIVE";
+  const resourceLabel = isInactiveStatus ? RESOURCE_STATUS_LABELS.INACTIVE : resourceStatus ? RESOURCE_STATUS_LABELS[resourceStatus] : undefined;
+  const resourceTagKind = isInactiveStatus ? RESOURCE_STATUS_TAG.INACTIVE : resourceStatus ? RESOURCE_STATUS_TAG[resourceStatus] : undefined;
 
   const allocationTagKind = allocationStatus ? ALOC_TAG[allocationStatus] : undefined;
   const allocationLabel = allocationStatus
@@ -98,13 +98,14 @@ export function PersonCard({
   const hardSkills = skills?.filter((ps) => ps.type !== "SOFT" && ps.skill?.type !== "SOFT") || [];
 
   const isPendingRegistration = resourceStatus === "PENDING_REGISTRATION";
+  const isInactive = isInactiveStatus || isActive === false;
   const showDeactivate = Boolean(isActive && onDeactivate);
   const actionsPadding = showDeactivate && onDelete ? "pr-16" : showDeactivate || onDelete ? "pr-8" : "";
   const cardClassName = `bg-white border border-slate-200 rounded-xl shadow-card p-5 flex flex-col gap-4 transition-all ${
     isPendingRegistration
-      ? "opacity-50 cursor-default"
+      ? "cursor-default"
       : "hover:shadow-card-hover hover:-translate-y-px cursor-pointer"
-  }`;
+  } ${isPendingRegistration || isInactive ? "opacity-50" : ""}`;
 
   const content = (
     <>

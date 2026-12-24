@@ -13,6 +13,7 @@ interface Props {
   onChange: (stacks: StackItem[]) => void;
   placeholder: string;
   skills?: Skill[];
+  disabled?: boolean;
 }
 
 function getLevelLabel(level: number): { label: string; color: string; bg: string } {
@@ -35,7 +36,7 @@ function LevelBadge({ level }: { level: number }) {
   );
 }
 
-export function StackInput({ skills, value, onChange, placeholder, error }: Props) {
+export function StackInput({ skills, value, onChange, placeholder, error, disabled = false }: Props) {
   const errorId = useId();
   const STACK_SUGGESTIONS = (skills ?? []).map((s) => s.name);
   const [inputVal, setInputVal] = useState("");
@@ -59,7 +60,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
     ).slice(0, 8)
     : [];
   const suggestions = showAllSuggestions ? availableSuggestions : filtered;
-  const suggestionsOpen = showSuggestions && suggestions.length > 0;
+  const suggestionsOpen = !disabled && showSuggestions && suggestions.length > 0;
 
   // Close suggestions on outside click
   useEffect(() => {
@@ -115,7 +116,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
   }
 
   const hasSelectedSuggestion =
-    selectedStack !== null && STACK_SUGGESTIONS.includes(selectedStack);
+    !disabled && selectedStack !== null && STACK_SUGGESTIONS.includes(selectedStack);
   const { label: levelLabel } = getLevelLabel(pendingLevel);
 
   const LEGEND = [
@@ -132,6 +133,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
           <div className="relative flex-1">
             <input
               ref={inputRef}
+              disabled={disabled}
               aria-invalid={!!error}
               aria-describedby={error ? errorId : undefined}
               type="text"
@@ -158,23 +160,25 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
               className="w-full rounded-lg px-3 py-2 pr-10 text-sm outline-none bg-white border border-gray-200 focus:border-pink-500 focus:ring-1 focus:ring-pink-500"
             />
 
-            <button
-              ref={suggestionsButtonRef}
-              type="button"
-              aria-label="Mostrar todas as sugestões"
-              aria-expanded={suggestionsOpen}
-              onClick={() => {
-                const shouldOpen = !showSuggestions;
-                setShowSuggestions(shouldOpen);
-                setShowAllSuggestions(!inputVal.trim() && shouldOpen);
-              }}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-pink-600 transition-colors"
-            >
-              <ChevronDown
-                size={18}
-                className={suggestionsOpen ? "rotate-180 transition-transform" : "transition-transform"}
-              />
-            </button>
+            {!disabled && (
+              <button
+                ref={suggestionsButtonRef}
+                type="button"
+                aria-label="Mostrar todas as sugestões"
+                aria-expanded={suggestionsOpen}
+                onClick={() => {
+                  const shouldOpen = !showSuggestions;
+                  setShowSuggestions(shouldOpen);
+                  setShowAllSuggestions(!inputVal.trim() && shouldOpen);
+                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-pink-600 transition-colors"
+              >
+                <ChevronDown
+                  size={18}
+                  className={suggestionsOpen ? "rotate-180 transition-transform" : "transition-transform"}
+                />
+              </button>
+            )}
 
             {suggestionsOpen && (
               <div
@@ -185,6 +189,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
                   <button
                     key={s}
                     type="button"
+                    disabled={disabled}
                     onMouseDown={() => selectSuggestion(s)}
                     className="flex h-10 w-full shrink-0 items-center text-left px-3 text-sm text-gray-700 hover:bg-pink-50 hover:text-pink-600 transition-colors"
                   >
@@ -206,6 +211,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
             </div>
             <input
               type="range"
+              disabled={disabled}
               min={1}
               max={10}
               value={pendingLevel}
@@ -222,6 +228,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
               type="button"
               onClick={confirmAdd}
               disabled={
+                disabled ||
                 !hasSelectedSuggestion ||
                 !!value.find(
                   (v) => v.name.toLowerCase() === selectedStack?.toLowerCase(),
@@ -251,6 +258,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
                 </span>
                 <button
                   type="button"
+                  disabled={disabled}
                   onClick={() => startEdit(stack.name)}
                   className="flex items-center justify-center px-3 border-l border-r border-gray-100 hover:opacity-80 transition-opacity"
                   style={{ color, backgroundColor: bg }}
@@ -260,6 +268,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
                 </button>
                 <button
                   type="button"
+                  disabled={disabled}
                   onClick={() => removeStack(i)}
                   className="pr-3.5 pl-2.5 py-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-r-full transition-colors flex items-center justify-center"
                   title="Remover"
@@ -267,7 +276,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
                   <span className="text-xs leading-none">✕</span>
                 </button>
 
-                {editingStackName === stack.name && (
+                {!disabled && editingStackName === stack.name && (
                   <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-20 w-64 p-4 border border-gray-100 shadow-xl rounded-2xl bg-white flex flex-col gap-3">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-semibold text-gray-700">Nível: {stack.name}</span>
@@ -275,6 +284,7 @@ export function StackInput({ skills, value, onChange, placeholder, error }: Prop
                     </div>
                     <input
                       type="range"
+                      disabled={disabled}
                       min={1}
                       max={10}
                       value={stack.level}

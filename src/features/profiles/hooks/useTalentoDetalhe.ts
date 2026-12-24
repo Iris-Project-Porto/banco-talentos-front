@@ -305,6 +305,21 @@ export function useTalentoDetalhe(id: string | undefined) {
       );
     },
   });
+  const reactivateMutation = useMutation({
+    mutationFn: (profileId: string) =>
+      profilesApi.updateProfile(profileId, { status: "ACTIVE" }),
+    onSuccess: async (_, profileId) => {
+      setProfile((current) => current ? { ...current, status: "ACTIVE" } : current);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["talento", profileId] }),
+        queryClient.invalidateQueries({ queryKey: ["profiles-catalog"] }),
+      ]);
+      toast.success("Recurso reativado com sucesso.");
+    },
+    onError: (error) => {
+      toast.error(getApiError(error, "Não foi possível reativar o recurso."));
+    },
+  });
   const deleteEquipmentMutation = useMutation({
     mutationFn: async ({ profileId, equipmentId }: { profileId: string; equipmentId: string }) => {
       if (equipmentId.startsWith(TEMP_EQUIPMENT_PREFIX)) return;
@@ -330,6 +345,11 @@ export function useTalentoDetalhe(id: string | undefined) {
   const confirmDeleteEquipment = () => {
     if (!id || !equipmentToDelete || deleteEquipmentMutation.isPending || saveMutation.isPending) return;
     deleteEquipmentMutation.mutate({ profileId: id, equipmentId: equipmentToDelete.id });
+  };
+
+  const reactivateProfile = () => {
+    if (!id || profile?.status !== "INACTIVE" || reactivateMutation.isPending) return;
+    reactivateMutation.mutate(id);
   };
 
   const handleSave = () => {
@@ -379,6 +399,8 @@ export function useTalentoDetalhe(id: string | undefined) {
     stacks,
     equipments,
     saving: saveMutation.isPending || deleteEquipmentMutation.isPending,
+    reactivating: reactivateMutation.isPending,
+    reactivateProfile,
     equipmentToDelete,
     setEquipmentToDelete,
     deletingEquipment: deleteEquipmentMutation.isPending,

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { showFormValidationErrors } from "@/utils/formValidation";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { ConfirmModal } from "@/components/ui";
+import { ArrowLeft, RotateCw } from "lucide-react";
+import { ConfirmModal, FloatingActionButton } from "@/components/ui";
 import {
   useTalentoDetalhe,
   ProfileTabButton,
@@ -24,6 +24,7 @@ export default function TalentoDetalhe() {
     stacks,
     equipments,
     saving,
+    reactivating,
     loading,
     setStacks,
     updateField,
@@ -33,12 +34,15 @@ export default function TalentoDetalhe() {
     deletingEquipment,
     confirmDeleteEquipment,
     handleSave,
+    reactivateProfile,
   } = useTalentoDetalhe(id);
 
   const [tab, setTab] = useState<Tab>("dados");
   const formRef = useRef<HTMLDivElement>(null);
+  const isReadOnly = profile?.status === "INACTIVE";
 
   function handleSubmit() {
+    if (isReadOnly) return;
     const firstError = handleSave();
     if (firstError) {
       setTab("corporativa");
@@ -76,36 +80,56 @@ export default function TalentoDetalhe() {
         </ProfileTabButton>
       </div>
 
-      {tab === "dados" && (
-        <TalentoDetalheDadosTab
-          form={form}
-          updateField={updateField}
-          saving={saving}
-          onSave={handleSubmit}
-        />
-      )}
+      <fieldset
+        disabled={isReadOnly}
+        className={`m-0 min-w-0 w-full border-0 p-0 ${
+          isReadOnly
+            ? "opacity-50 [&_:disabled]:opacity-100 [&_select:disabled]:appearance-none"
+            : ""
+        }`}
+      >
+        {tab === "dados" && (
+          <TalentoDetalheDadosTab
+            form={form}
+            updateField={updateField}
+            saving={saving}
+            onSave={handleSubmit}
+            isReadOnly={isReadOnly}
+          />
+        )}
 
-      {tab === "skills" && (
-        <TalentoDetalheSkillsTab
-          form={form}
-          stacks={stacks}
-          setStacks={setStacks}
-          onSoftSkillsChange={(softSkills) => updateField("softSkills", softSkills)}
-          saving={saving}
-          onSave={handleSubmit}
-        />
-      )}
+        {tab === "skills" && (
+          <TalentoDetalheSkillsTab
+            form={form}
+            stacks={stacks}
+            setStacks={setStacks}
+            onSoftSkillsChange={(softSkills) => updateField("softSkills", softSkills)}
+            saving={saving}
+            onSave={handleSubmit}
+            isReadOnly={isReadOnly}
+          />
+        )}
 
-      {tab === "corporativa" && (
-        <TalentoDetalheCorporativaTab
-          errors={errors}
-          equipments={equipments}
-          onSaveEquipment={upsertEquipment}
-          onDeleteEquipment={setEquipmentToDelete}
-          form={form}
-          updateField={updateField}
-          saving={saving}
-          onSave={handleSubmit}
+        {tab === "corporativa" && (
+          <TalentoDetalheCorporativaTab
+            errors={errors}
+            equipments={equipments}
+            onSaveEquipment={upsertEquipment}
+            onDeleteEquipment={setEquipmentToDelete}
+            form={form}
+            updateField={updateField}
+            saving={saving}
+            onSave={handleSubmit}
+            isReadOnly={isReadOnly}
+          />
+        )}
+      </fieldset>
+      {isReadOnly && (
+        <FloatingActionButton
+          label={reactivating ? "Reativando..." : "Reativar"}
+          icon={<RotateCw className="h-4 w-4" aria-hidden="true" />}
+          loading={reactivating}
+          onClick={reactivateProfile}
         />
       )}
       {equipmentToDelete && (

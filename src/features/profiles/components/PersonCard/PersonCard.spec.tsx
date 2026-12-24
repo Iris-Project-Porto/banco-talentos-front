@@ -146,4 +146,20 @@ describe('Componente PersonCard', () => {
 
         expect(screen.queryByRole('button', { name: 'Inativar Nuno Silva' })).not.toBeInTheDocument();
     });
+
+    it('deve mostrar o card inativo com opacidade reduzida e manter o link para o detalhe', () => {
+        render(
+            <MemoryRouter>
+                <PersonCard
+                    id={mockProfile.id}
+                    name={mockProfile.name!}
+                    isActive={false}
+                />
+            </MemoryRouter>
+        );
+
+        const cardLink = screen.getByRole('link', { name: /Nuno Silva/ });
+        expect(cardLink).toHaveClass('opacity-50');
+        expect(cardLink).toHaveAttribute('href', '/admin/talentos/perf-123');
+    });
 });
